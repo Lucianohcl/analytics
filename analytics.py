@@ -402,6 +402,16 @@ TODOS = list(dict.fromkeys(CAMPOS_DRE + CAMPOS_BAL + CAMPOS_FLUXO))
 MODELOS_ML = {"ARIMA":STATS_OK,"ExponentialSmoothing":STATS_OK,
               "SARIMAX":STATS_OK,"Holt":STATS_OK,"Prophet":PROPHET_OK,
               "Croston":True,"TSB":True,"Ensemble":True}
+# SEGUNDA ETAPA (modelos baratos de média/mediana): só entra na disputa dos produtos
+# em que o melhor modelo clássico errou mais que o LIMIAR, e só vence se errar pelo menos
+# 10% menos (MARGEM 0.90). Para desligar tudo: SEGUNDA_ETAPA_ML=False.
+SEGUNDA_ETAPA_ML=True
+LIMIAR_SEGUNDA_ETAPA=0.20
+MARGEM_SEGUNDA_ETAPA=0.90
+MODELOS_SEGUNDA_ETAPA=("Naive",)
+# TRAVA DO PROPHET: continua competindo em toda base, mas só vence se errar pelo menos
+# 10% menos que o melhor outro modelo (MARGEM_PROPHET=0.90). Use 1.0 para desligar a trava.
+MARGEM_PROPHET=0.90
 # Executor único, reaproveitado em todos os treinos de modelo (em vez de criar
 # um novo a cada chamada). max_workers=4 (não 1) de propósito: se um modelo
 # travar e estourar o timeout, a thread presa não bloqueia os próximos treinos,
@@ -2279,6 +2289,27 @@ def treinar(serie,modelo,n=6,buscar_ordem=False,normalizar_arima=False):
             return ExponentialSmoothing(s,**kw).fit().forecast(n)
         if modelo=="Holt" and STATS_OK:
             return Holt(s,damped_trend=True).fit().forecast(n)
+        if modelo=="Naive":
+            # Nível típico do produto (sem tendência nem sazonalidade), reta horizontal.
+            # Testa 4 variantes simples DENTRO do próprio treino (até 2 janelas de 6 meses) e
+            # usa a de menor erro: Média Móvel 3, Média Móvel 6, Mediana 6 e Mediana 12.
+            # Sem janela suficiente no treino, usa a Mediana 12.
+            _vn=s.values.astype(float)
+            _cand_naive={"mm3":lambda x:x[-3:].mean(),"mm6":lambda x:x[-6:].mean(),
+                         "med12":lambda x:np.median(x[-12:]),"med6":lambda x:np.median(x[-6:])}
+            _erro_naive={}
+            for _nome_n,_fn_n in _cand_naive.items():
+                _e_n=[]
+                for _off_n in (0,6):
+                    _fim_n=len(_vn)-_off_n
+                    if _fim_n-6<12: continue
+                    _real_n=_vn[_fim_n-6:_fim_n]
+                    _soma_n=float(np.sum(np.abs(_real_n)))
+                    if _soma_n>0:
+                        _e_n.append(float(np.sum(np.abs(_fn_n(_vn[:_fim_n-6])-_real_n)))/_soma_n)
+                if _e_n: _erro_naive[_nome_n]=sum(_e_n)/len(_e_n)
+            _esc_n=min(_erro_naive,key=_erro_naive.get) if _erro_naive else "med12"
+            return pd.Series([float(_cand_naive[_esc_n](_vn))]*n)
         if modelo=="Média Móvel":
             mm=s.rolling(3).mean().iloc[-1]; return pd.Series([mm]*n)
         if modelo=="Croston":
@@ -2709,7 +2740,7 @@ def treinar_backtest(serie,modelo,timeout_s=10,offset_meses=0):
     except:
         return float("inf"),None,None
 
-def melhor_modelo_multi_janela(serie,modelos,n_janelas=3,tamanho_janela=6):
+def melhor_modelo_multi_janela(serie,modelos,n_janelas=3,tamanho_janela=6,segunda_etapa=False):
     """Escolhe o modelo mais CONSISTENTE, testando contra várias janelas (não só
     a mais recente) — evita escolher um modelo que só acertou por coincidência
     numa janela específica. Pra cada modelo candidato, testa em n_janelas
@@ -2745,6 +2776,7 @@ def melhor_modelo_multi_janela(serie,modelos,n_janelas=3,tamanho_janela=6):
     medias={}
     for m in modelos_base:
         erros_m=[]
+        _melhor_ate_agora=min(medias.values()) if medias else None
         for _janela_idx in range(n_janelas):
             _offset=_janela_idx*tamanho_janela
             _,prev,real=treinar_backtest(serie,m,offset_meses=_offset)
@@ -2753,10 +2785,40 @@ def melhor_modelo_multi_janela(serie,modelos,n_janelas=3,tamanho_janela=6):
                 if _soma_real>0:
                     _wape=float(np.sum(np.abs(np.array(prev)-np.array(real))))/_soma_real
                     erros_m.append(_wape)
+                    # CORTE ANTECIPADO (sem mudar resultado): a média final é no mínimo
+                    # soma_parcial/n_janelas; se isso já passou do melhor modelo até agora,
+                    # esse modelo não tem como vencer — pula as janelas restantes (economiza tempo).
+                    if _melhor_ate_agora is not None and sum(erros_m)/n_janelas>_melhor_ate_agora:
+                        break
         if erros_m:
             medias[m]=sum(erros_m)/len(erros_m)
     if not medias: return "Média Móvel",medias
-    return min(medias,key=medias.get),medias
+    melhor_geral=min(medias,key=medias.get)
+    if segunda_etapa and melhor_geral=="Prophet" and medias["Prophet"]>LIMIAR_SEGUNDA_ETAPA:
+        _outros_p={m:v for m,v in medias.items() if m!="Prophet"}
+        if _outros_p:
+            _melhor_outro_p=min(_outros_p,key=_outros_p.get)
+            if medias["Prophet"]>MARGEM_PROPHET*_outros_p[_melhor_outro_p]:
+                melhor_geral=_melhor_outro_p
+    # SEGUNDA ETAPA: só para produtos em que o melhor modelo clássico ainda erra muito.
+    if segunda_etapa and medias[melhor_geral]>LIMIAR_SEGUNDA_ETAPA:
+        _wapes_2e={}
+        for _m2 in MODELOS_SEGUNDA_ETAPA:
+            _erros_2e=[]
+            for _j2 in range(n_janelas):
+                _,_prev2,_real2=treinar_backtest(serie,_m2,offset_meses=_j2*tamanho_janela)
+                if _prev2 is not None and _real2 is not None:
+                    _soma2=float(np.sum(np.abs(_real2)))
+                    if _soma2>0:
+                        _erros_2e.append(float(np.sum(np.abs(np.array(_prev2)-np.array(_real2))))/_soma2)
+            if _erros_2e:
+                _wapes_2e[_m2]=sum(_erros_2e)/len(_erros_2e)
+        if _wapes_2e:
+            _melhor_2e=min(_wapes_2e,key=_wapes_2e.get)
+            if _wapes_2e[_melhor_2e]<=MARGEM_SEGUNDA_ETAPA*medias[melhor_geral]:
+                medias[_melhor_2e]=_wapes_2e[_melhor_2e]
+                melhor_geral=_melhor_2e
+    return melhor_geral,medias
 
 def escolher_modelo_e_prever(serie, modelos_candidatos, n_prever, produto,
                               prev_lgbm_final, prev_lgbm_bt_janelas, reais_lgbm_bt_janelas,
@@ -2798,7 +2860,8 @@ def escolher_modelo_e_prever(serie, modelos_candidatos, n_prever, produto,
         rank={}
     else:
         melhor,rank=melhor_modelo_multi_janela(serie,modelos_candidatos,
-            n_janelas=n_janelas_disputa,tamanho_janela=tamanho_janela_disputa)
+            n_janelas=n_janelas_disputa,tamanho_janela=tamanho_janela_disputa,
+            segunda_etapa=(SEGUNDA_ETAPA_ML and not normalizar_arima))
 
     proj=None
 
@@ -3224,7 +3287,7 @@ def grafico_pareto_plotly(resultado, titulo, top_n=20):
       plot_bgcolor="white", paper_bgcolor="white",
       font=dict(color="#6B7280", size=11, family="Segoe UI, Arial"),
       margin=dict(l=10, r=10, t=50, b=110),
-      xaxis=dict(tickangle=-40, tickfont=dict(size=9, color="#4B5563"),
+      xaxis=dict(type="category", tickangle=-40, tickfont=dict(size=9, color="#4B5563"),
         showgrid=False, nticks=n_ticks, linecolor="#E5E7EB"),
       yaxis=dict(title=None, gridcolor="#F3F4F6", showline=False, zeroline=False,
         tickfont=dict(size=9)),
@@ -4136,14 +4199,34 @@ def detectar_produtos_declinio(df, produto_col, data_col, metrica_col, produtos_
             venda_anterior=sub[sub["_periodo_decl"].isin(meses_anterior_lista)][metrica_col].sum()
             media_recente=venda_recente/meses_recentes
             media_anterior=venda_anterior/meses_recentes
+            achou_declinio=False
             if media_anterior>0:
                 razao=media_recente/media_anterior
                 if razao<limite_pct:
+                    achou_declinio=True
                     resultado.append({
                         "Produto":prod,
                         "MediaAnoAnterior":round(float(media_anterior),2),
                         "MediaRecente":round(float(media_recente),2),
                         "QuedaPct":round((1-razao)*100,1),
+                        "Comparacao":"Mesmo período do ano passado",
+                    })
+            # Segunda regra (complemento): últimos 2 meses contra a média dos 6 meses
+            # anteriores a eles. Cobre o produto SEM ano anterior pra comparar (histórico
+            # curto) e a queda recente que a média de 3 meses esconde. Só roda se a
+            # primeira regra não marcou o produto.
+            if not achou_declinio:
+                meses_rec2=[corte_period-i for i in range(2)]
+                meses_base6=[corte_period-i for i in range(2,8)]
+                rec2=sub[sub["_periodo_decl"].isin(meses_rec2)][metrica_col].sum()/2
+                base6=sub[sub["_periodo_decl"].isin(meses_base6)][metrica_col].sum()/6
+                if base6>0 and (rec2/base6)<limite_pct:
+                    resultado.append({
+                        "Produto":prod,
+                        "MediaAnoAnterior":round(float(base6),2),
+                        "MediaRecente":round(float(rec2),2),
+                        "QuedaPct":round(float((1-rec2/base6)*100),1),
+                        "Comparacao":"6 meses anteriores",
                     })
         return resultado
     except Exception:
@@ -4391,6 +4474,942 @@ def load_resultado_compras(cid,filial=None):
     except: pass
     return res,cal,morto
 
+def path_historico_motor(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_historico_motor__{_sufixo_filial_compras(filial)}.csv")
+
+def aviso_estoque_desatualizado(cid,filial=None,dias_alerta=2):
+    """Texto de aviso se o estoque foi importado DEPOIS do último cálculo do Motor, ou se está velho. None se tudo em dia."""
+    try:
+        p_est=path_estoque_compras(cid)
+        if not os.path.exists(p_est): return None
+        t_est=os.path.getmtime(p_est)
+        p_res=_path_antigo_com_fallback(path_resultado_compras(cid,filial),os.path.join(PASTA,f"{gid(cid)}_resultado_compras.csv"),filial)
+        t_res=os.path.getmtime(p_res) if os.path.exists(p_res) else None
+        d_est=datetime.fromtimestamp(t_est).strftime("%d/%m/%Y %H:%M")
+        if t_res is not None and t_est>t_res+1:
+            return f"⚠️ <b>Estoque importado em {d_est}, depois do último cálculo do Motor</b> ({datetime.fromtimestamp(t_res).strftime('%d/%m/%Y %H:%M')}). A recomendação e o calendário abaixo ainda usam o estoque antigo — rode o Motor de novo."
+        idade=(time.time()-t_est)/86400
+        if idade>dias_alerta:
+            return f"⚠️ <b>Último estoque importado há {int(idade)} dias</b> ({d_est}). Se o estoque mudou, importe o arquivo novo e rode o Motor."
+    except Exception:
+        return None
+    return None
+
+def save_historico_motor(cid,df_res,df_cal,filial=None):
+    """Guarda uma 'foto' da rodada do Motor (1 por dia por filial; a mesma data é substituída). Nunca apaga rodadas de outros dias."""
+    try:
+        if df_res is None or df_res.empty or "Produto" not in df_res.columns: return
+        agora=datetime.now()
+        d=pd.DataFrame({"Data":agora.strftime("%Y-%m-%d"),"Hora":agora.strftime("%H:%M"),
+                        "Filial":filial if filial else "",
+                        "Produto":df_res["Produto"].astype(str)})
+        for col_dst,col_src in [("Classe","Classe"),("Fornecedor","Fornecedor"),("EstoqueAtual","EstoqueAtual"),
+                                ("DemandaPrevMes","DemandaPrevMes(un)"),("MinDias","MinDias"),("MaxDias","MaxDias"),
+                                ("LeadTimeDias","LeadTimeDias"),("Status","Status"),("QtdSugerida","QtdSugerida"),
+                                ("ValorSugerido","ValorSugerido"),("ModeloUsado","ModeloUsado"),
+                                ("MinUn","MinUn"),("MaxUn","MaxUn"),("OrigemMinMax","OrigemMinMax"),
+                                ("CustoUnitario","CustoUnitario"),("FolgaAtrasoDias","FolgaAtrasoDias")]:
+            d[col_dst]=df_res[col_src].values if col_src in df_res.columns else np.nan
+        d["PedidoAbertoUn"]=np.nan
+        try:
+            _pab=load_pedidos_abertos(cid)
+            if _pab is not None and not _pab.empty and {"Produto","Qtd Pedida"}.issubset(_pab.columns):
+                _pab=_pab.copy(); _pab["Produto"]=_pab["Produto"].astype(str)
+                _pab["_p"]=(pd.to_numeric(_pab["Qtd Pedida"],errors="coerce").fillna(0)-(pd.to_numeric(_pab["Qtd Recebida"],errors="coerce").fillna(0) if "Qtd Recebida" in _pab.columns else 0)).clip(lower=0)
+                d["PedidoAbertoUn"]=d["Produto"].map(_pab.groupby("Produto")["_p"].sum())
+        except Exception:
+            pass
+        if "EmTransitoUn" in df_res.columns: d["PedidoAbertoUn"]=df_res["EmTransitoUn"].values
+        d["PrimeiraCompraData"]=""; d["PrimeiraCompraQtd"]=np.nan
+        if df_cal is not None and not df_cal.empty and {"Produto","DataEvento","QtdComprar"}.issubset(df_cal.columns):
+            _c=df_cal.copy()
+            _c["_d"]=pd.to_datetime(_c["DataEvento"],format="%d/%m/%Y",errors="coerce")
+            _c=_c.sort_values("_d").drop_duplicates("Produto",keep="first")
+            _c["Produto"]=_c["Produto"].astype(str)
+            _mp_d=dict(zip(_c["Produto"],_c["_d"].dt.strftime("%Y-%m-%d")))
+            _mp_q=dict(zip(_c["Produto"],_c["QtdComprar"]))
+            d["PrimeiraCompraData"]=d["Produto"].map(_mp_d).fillna("")
+            d["PrimeiraCompraQtd"]=d["Produto"].map(_mp_q)
+        p=path_historico_motor(cid,filial)
+        if os.path.exists(p):
+            h=pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str})
+            h=h[h["Data"]!=d["Data"].iloc[0]]
+            d=pd.concat([h,d],ignore_index=True)
+        d.to_csv(p,sep=";",decimal=",",index=False,encoding="utf-8-sig")
+    except Exception as _e_hist:
+        try: addlog(f"Histórico do Motor não gravado: {_e_hist}")
+        except Exception: pass
+
+def load_historico_motor(cid,filial=None):
+    try:
+        p=path_historico_motor(cid,filial)
+        if os.path.exists(p): return pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str})
+    except Exception: pass
+    return None
+
+def path_perdas(cid): return os.path.join(PASTA,f"{gid(cid)}_perdas_baixas.csv")
+
+def load_perdas(cid):
+    """Perdas/baixas de estoque salvas (ou None). Colunas: Produto, Filial, Data, Quantidade, Motivo, Valor."""
+    try:
+        p=path_perdas(cid)
+        if not os.path.exists(p): return None
+        d=pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str,"Filial":str,"Motivo":str})
+        d["Data"]=pd.to_datetime(d["Data"],errors="coerce")
+        d["Filial"]=d["Filial"].fillna(""); d["Motivo"]=d["Motivo"].fillna("Não informado")
+        return d.dropna(subset=["Data"])
+    except Exception:
+        return None
+
+def preparar_perdas(df):
+    """Valida e padroniza a planilha de perdas. Retorna (df_padronizado, mensagem). df_padronizado=None se der erro."""
+    import unicodedata
+    def _n(x): return "".join(ch for ch in unicodedata.normalize("NFD",str(x).lower()) if ch.isalpha() and unicodedata.category(ch)!="Mn")
+    d=df.copy()
+    alias={"Produto":["produto","codigo","sku","item"],"Filial":["filial","loja","unidade"],
+           "Data":["data","databaixa","datadabaixa","datadebaixa","dtbaixa","emissao"],"Quantidade":["quantidade","qtd","qtde","quant"],
+           "Motivo":["motivo","tipo","conta","natureza"],"Valor":["valor","vlrtotal","valortotal","custototal"]}
+    ren={}
+    for dst,als in alias.items():
+        for c in d.columns:
+            if _n(c) in als and c not in ren and dst not in ren.values():
+                ren[c]=dst; break
+    d=d.rename(columns=ren)
+    faltam=[c for c in ["Produto","Data","Quantidade"] if c not in d.columns]
+    if faltam: return None,"Faltam colunas obrigatórias: "+", ".join(faltam)+". Use a planilha modelo."
+    n0=len(d)
+    d["Produto"]=d["Produto"].astype(str).str.strip()
+    _dt=pd.to_datetime(d["Data"],format="%d/%m/%Y",errors="coerce")
+    d["Data"]=_dt.fillna(pd.to_datetime(d["Data"],errors="coerce",dayfirst=True))
+    for c in ["Quantidade","Valor"]:
+        if c in d.columns: d[c]=pd.to_numeric(d[c].astype(str).str.replace(",",".",regex=False),errors="coerce")
+    if "Valor" not in d.columns: d["Valor"]=np.nan
+    d["Filial"]=d["Filial"].fillna("").astype(str).str.strip() if "Filial" in d.columns else ""
+    d["Motivo"]=d["Motivo"].fillna("Não informado").astype(str).str.strip() if "Motivo" in d.columns else "Não informado"
+    d=d.dropna(subset=["Data","Quantidade"]); d=d[d["Quantidade"]>0]
+    d=d[["Produto","Filial","Data","Quantidade","Motivo","Valor"]]
+    d=d.groupby(["Produto","Filial","Data","Motivo"],as_index=False).agg(Quantidade=("Quantidade","sum"),Valor=("Valor",lambda x:x.sum(min_count=1)))
+    desc=n0-int(len(d))
+    return d,(f" ({desc} linha(s) descartada(s) ou agrupada(s): data/quantidade inválida ou repetida)" if desc>0 else "")
+
+def save_perdas(cid,novo):
+    """Acumula: a mesma baixa (Produto+Filial+Data+Motivo) reenviada substitui a anterior; o resto é mantido."""
+    chave=["Produto","Filial","Data","Motivo"]
+    atual=load_perdas(cid)
+    if atual is not None and not atual.empty:
+        k_novo=set(map(tuple,novo[chave].astype(str).values))
+        manter=~atual[chave].astype(str).apply(tuple,axis=1).isin(k_novo)
+        novo=pd.concat([atual[manter],novo],ignore_index=True)
+    out=novo.copy(); out["Data"]=pd.to_datetime(out["Data"]).dt.strftime("%Y-%m-%d")
+    out.to_csv(path_perdas(cid),sep=";",decimal=",",index=False,encoding="utf-8-sig")
+
+def path_vendas_recentes(cid): return os.path.join(PASTA,f"{gid(cid)}_vendas_recentes.csv")
+
+def load_vendas_recentes(cid):
+    """Vendas recentes (só para acompanhar a previsão; NÃO entram no ML). Colunas: Produto, Filial, Data, Quantidade, Valor."""
+    try:
+        p=path_vendas_recentes(cid)
+        if not os.path.exists(p): return None
+        d=pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str,"Filial":str})
+        d["Data"]=pd.to_datetime(d["Data"],errors="coerce"); d["Filial"]=d["Filial"].fillna("")
+        return d.dropna(subset=["Data"])
+    except Exception:
+        return None
+
+def preparar_vendas_recentes(df):
+    """Valida e padroniza o arquivo de vendas recentes (mesmas colunas do arquivo de vendas). Retorna (df, mensagem)."""
+    import unicodedata
+    def _n(x): return "".join(ch for ch in unicodedata.normalize("NFD",str(x).lower()) if ch.isalpha() and unicodedata.category(ch)!="Mn")
+    d=df.copy()
+    alias={"Produto":["produto","codigo","sku","item"],"Filial":["filial","loja","unidade"],
+           "Data":["emissao","data","datavenda","dtvenda"],"Quantidade":["quantidade","qtd","qtde","quant"],
+           "Valor":["vlrtotal","valortotal","valor","total"]}
+    ren={}
+    for dst,als in alias.items():
+        for c in d.columns:
+            if _n(c) in als and c not in ren and dst not in ren.values():
+                ren[c]=dst; break
+    d=d.rename(columns=ren)
+    faltam=[c for c in ["Produto","Data","Quantidade"] if c not in d.columns]
+    if faltam: return None,"Faltam colunas obrigatórias: "+", ".join(faltam)+". Use o mesmo formato do arquivo de vendas (Produto, Emissao, Quantidade, Filial)."
+    n0=len(d)
+    d["Produto"]=d["Produto"].astype(str).str.strip()
+    _dt=pd.to_datetime(d["Data"],format="%d/%m/%Y",errors="coerce")
+    d["Data"]=_dt.fillna(pd.to_datetime(d["Data"],errors="coerce",dayfirst=True))
+    for c in ["Quantidade","Valor"]:
+        if c in d.columns: d[c]=pd.to_numeric(d[c].astype(str).str.replace(",",".",regex=False),errors="coerce")
+    if "Valor" not in d.columns: d["Valor"]=np.nan
+    d["Filial"]=d["Filial"].fillna("").astype(str).str.strip() if "Filial" in d.columns else ""
+    d=d.dropna(subset=["Data","Quantidade"]); d=d[d["Quantidade"]>0]
+    d=d[["Produto","Filial","Data","Quantidade","Valor"]]
+    d=d.groupby(["Produto","Filial","Data"],as_index=False).agg(Quantidade=("Quantidade","sum"),Valor=("Valor",lambda x:x.sum(min_count=1)))
+    desc=n0-int(len(d))
+    return d,(f" ({desc} linha(s) descartada(s) ou agrupada(s): data/quantidade inválida ou repetida)" if desc>0 else "")
+
+def save_vendas_recentes(cid,novo):
+    """Acumula: a mesma venda (Produto+Filial+Data) reenviada substitui a anterior; o resto é mantido."""
+    chave=["Produto","Filial","Data"]
+    atual=load_vendas_recentes(cid)
+    if atual is not None and not atual.empty:
+        k_novo=set(map(tuple,novo[chave].astype(str).values))
+        manter=~atual[chave].astype(str).apply(tuple,axis=1).isin(k_novo)
+        novo=pd.concat([atual[manter],novo],ignore_index=True)
+    out=novo.copy(); out["Data"]=pd.to_datetime(out["Data"]).dt.strftime("%Y-%m-%d")
+    out.to_csv(path_vendas_recentes(cid),sep=";",decimal=",",index=False,encoding="utf-8-sig")
+
+def path_alerta_previsao(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_alerta_previsao__{_sufixo_filial_compras(filial)}.json")
+
+def save_alerta_previsao(cid,filial,pct,n_prev,n_tot,d_base,d_atual,com_vr):
+    """Guarda o resultado da última comparação do Motor (% de produtos com falha de previsão) para o aviso."""
+    try:
+        import json
+        with open(path_alerta_previsao(cid,filial),"w",encoding="utf-8") as f:
+            json.dump({"pct":float(pct),"n_prev":int(n_prev),"n_tot":int(n_tot),
+                       "base":pd.Timestamp(d_base).strftime("%d/%m/%Y"),"atual":pd.Timestamp(d_atual).strftime("%d/%m/%Y"),"com_vr":bool(com_vr)},f)
+    except Exception:
+        pass
+
+def aviso_previsao(cid,filial=None):
+    """Aviso (só informativo, não bloqueia nada): amarelo se mais de 15% dos produtos tiveram falha de previsão, vermelho se mais de 30%."""
+    try:
+        import json
+        p=path_alerta_previsao(cid,filial)
+        if not os.path.exists(p): return
+        with open(p,encoding="utf-8") as f: d=json.load(f)
+        pct=float(d["pct"])
+        if pct<=15: return
+        cls,ico=("al-d","🔴") if pct>30 else ("al-w","🟡")
+        extra="" if d.get("com_vr") else " (indicativo: ainda sem vendas recentes importadas)"
+        st.markdown(f'<div class="{cls}">{ico} <b>Atenção: a previsão errou em {pct:.0f}% dos produtos</b> ({d["n_prev"]} de {d["n_tot"]}), comparando as rodadas de {d["base"]} e {d["atual"]}{extra}. '
+                    'Se continuar assim, vale recalibrar a previsão e rodar de novo: validação → config ML → Motor de compras.</div>',unsafe_allow_html=True)
+    except Exception:
+        pass
+
+def path_motor_opc(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_motor_opcoes__{_sufixo_filial_compras(filial)}.json")
+
+MM_SERV_PADRAO={"A":95,"B":90,"C":85,"D":80,"E":70}   # nível de serviço (%) por curva: quanto você aceita que o produto NÃO falte
+MM_CICLO_PADRAO={"A":14,"B":21,"C":30,"D":45,"E":60}   # a cada quantos dias, no mínimo, vale repor cada curva
+
+def minmax_por_produto(classe,lead,cv_pct,cv_classe_pct,serv,ciclo,folga_atraso=0.0):
+    """Mín/Máx em dias de UM produto, com o lead time e a variação de venda dele.
+    folga = z(nível de serviço da curva) × variação das vendas × √(30 × lead time); Mín = lead + folga; Máx = Mín + max(lead, ciclo da curva).
+    Sem variação medida (menos de 3 meses de venda) usa a mediana da curva. Variação limitada a 150%. Devolve (Mín, Máx, texto explicando)."""
+    from statistics import NormalDist
+    nivel=min(99.0,max(50.0,float(serv.get(classe,80))))
+    z=NormalDist().inv_cdf(nivel/100.0)
+    tem_cv=cv_pct is not None and pd.notna(cv_pct)
+    cv_b=float(cv_pct) if tem_cv else (float(cv_classe_pct) if (cv_classe_pct is not None and pd.notna(cv_classe_pct)) else 50.0)
+    cv=min(max(cv_b,0.0)/100.0,1.5)
+    lead=max(1.0,float(lead))
+    folga_seg=z*cv*(30.0*lead)**0.5
+    folga_atr=max(0.0,float(folga_atraso or 0))
+    folga=max(folga_seg,folga_atr)   # a folga de atraso do fornecedor é um piso: o Mín nunca fica abaixo do limite da ruptura (lead time + atraso)
+    mn=lead+folga
+    cic=max(lead,float(ciclo.get(classe,30)))
+    mx=mn+cic
+    mn_r=float(round(mn)); mx_r=float(max(round(mx),mn_r+1))
+    if folga_atr>folga_seg: txt=(f"Lead time {lead:g} + folga {folga_atr:.0f} (piso: atraso do fornecedor; a folga de segurança seria {folga_seg:.0f}: serviço {nivel:g}% da curva {classe}, variação das vendas {cv*100:.0f}%"+("" if tem_cv else ", mediana da curva")+f") = Mín {mn_r:.0f}. Ciclo {cic:g}. Máx {mx_r:.0f}.")
+    else: txt=(f"Lead time {lead:g} + folga {folga:.0f} (serviço {nivel:g}% da curva {classe}, variação das vendas {cv*100:.0f}%"+("" if tem_cv else ", mediana da curva")+f") = Mín {mn_r:.0f}. Ciclo {cic:g}. Máx {mx_r:.0f}.")
+    return mn_r,mx_r,txt
+
+def load_motor_opc(cid,filial=None):
+    """Opções do Motor por filial (tudo desligado por padrão): cong = aplicar congelamento; ab = descontar pedidos em aberto; ab_tol = dias de tolerância do atraso; wape = limite de WAPE (%) para tirar do Motor."""
+    opc={"cong":False,"ab":False,"ab_tol":1,"wape":50.0,"lt1":False,"lt2":False,"lote":False,"ltauto":False,"mmp":True,"mmz":dict(MM_SERV_PADRAO),"mmc":dict(MM_CICLO_PADRAO)}
+    try:
+        p=path_motor_opc(cid,filial)
+        if os.path.exists(p):
+            with open(p,"r",encoding="utf-8") as f: d=json.load(f)
+            opc["cong"]=bool(d.get("cong",False)); opc["ab"]=bool(d.get("ab",False))
+            opc["lt1"]=bool(d.get("lt1",False)); opc["lt2"]=bool(d.get("lt2",False)); opc["lote"]=bool(d.get("lote",False)); opc["ltauto"]=bool(d.get("ltauto",False))
+            opc["ab_tol"]=max(0,int(d.get("ab_tol",1))); opc["wape"]=float(d.get("wape",50.0))
+            opc["mmp"]=True   # regra do Motor: Mín/Máx sempre por produto (não é botão)
+            for _k_mm,_pad_mm in (("mmz",MM_SERV_PADRAO),("mmc",MM_CICLO_PADRAO)):
+                _d_mm=d.get(_k_mm) or {}
+                opc[_k_mm]={c:float(_d_mm.get(c,v)) for c,v in _pad_mm.items()}
+    except Exception:
+        pass
+    return opc
+
+def save_motor_opc(cid,opc,filial=None):
+    try:
+        with open(path_motor_opc(cid,filial),"w",encoding="utf-8") as f: json.dump(opc,f)
+    except Exception:
+        pass
+
+def _dias_ate_zerar(estoque,perfil,limite=999.0):
+    """Em quantos dias o estoque acaba, consumindo a demanda diária de cada mês (perfil = lista de demanda/dia por mês, 30 dias cada).
+    Depois do último mês previsto, continua com a demanda do último mês. Devolve `limite` se nunca acaba."""
+    try:
+        est=float(estoque); dec=0.0
+        if est<=0: return 0.0
+        for d in perfil:
+            if d>0 and est<=d*30: return min(limite,dec+est/d)
+            est-=max(d,0.0)*30; dec+=30
+        d=perfil[-1] if perfil else 0.0
+        if d>0: return min(limite,dec+est/d)
+        return limite
+    except Exception:
+        return limite
+
+def _demanda_janela(perfil,dias):
+    """Unidades que serão vendidas nos próximos `dias` dias, mês a mês (perfil = demanda/dia de cada mês)."""
+    try:
+        tot=0.0; rest=float(dias); i=0
+        while rest>0:
+            d=perfil[min(i,len(perfil)-1)] if perfil else 0.0
+            passo=min(30.0,rest); tot+=max(d,0.0)*passo; rest-=passo; i+=1
+        return tot
+    except Exception:
+        return 0.0
+
+def path_motor_rodada(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_motor_rodada__{_sufixo_filial_compras(filial)}.json")
+
+def save_motor_rodada(cid,opc,filial=None):
+    """Guarda com quais opções o Motor de Compras foi rodado nesta filial (para a tela avisar se alguma opção mudou depois)."""
+    try:
+        with open(path_motor_rodada(cid,filial),"w",encoding="utf-8") as f: json.dump({k:bool(opc.get(k,False)) for k in ("cong","ab","lt1","lt2","lote","ltauto","mmp")},f)
+    except Exception:
+        pass
+
+def load_motor_rodada(cid,filial=None):
+    try:
+        p=path_motor_rodada(cid,filial)
+        if os.path.exists(p):
+            with open(p,"r",encoding="utf-8") as f: return json.load(f)
+    except Exception:
+        pass
+    return None
+
+def mapa_lead_aprendido(cid,min_pedidos=3):
+    """Lead time REAL medido nos pedidos já recebidos (Data Real − Data Pedido): mediana por produto e por fornecedor.
+    Só usa quem tem pelo menos min_pedidos pedidos. Retorna ({produto:(dias,n)}, {FORNECEDOR em maiúsculas:(dias,n)})."""
+    mp={}; mf={}
+    try:
+        d=load_pedidos_fornecedores(cid) if cid else None
+        if d is None or d.empty or not {"Fornecedor","Pedido","Produto","Data Real","Data Pedido"}.issubset(d.columns): return mp,mf
+        d=d.copy()
+        d["Data Real"]=pd.to_datetime(d["Data Real"],errors="coerce"); d["Data Pedido"]=pd.to_datetime(d["Data Pedido"],errors="coerce")
+        d=d.dropna(subset=["Data Real","Data Pedido"])
+        d["_lt"]=(d["Data Real"]-d["Data Pedido"]).dt.days
+        d=d[(d["_lt"]>=1)&(d["_lt"]<=365)]
+        d["Produto"]=d["Produto"].astype(str); d["_f"]=d["Fornecedor"].astype(str).str.strip().str.upper()
+        d=d.groupby(["_f","Pedido","Produto"],as_index=False)["_lt"].first()
+        for p,g in d.groupby("Produto"):
+            if len(g)>=min_pedidos: mp[str(p)]=(float(g["_lt"].median()),int(len(g)))
+        for f,g in d.groupby("_f"):
+            if f and len(g.drop_duplicates("Pedido"))>=min_pedidos: mf[str(f)]=(float(g.drop_duplicates("Pedido")["_lt"].median()),int(len(g.drop_duplicates("Pedido"))))
+    except Exception:
+        pass
+    return mp,mf
+
+def caixas_do_calendario(cid,filial,df_cal):
+    """Coluna Caixas do calendário: Quantidade ÷ quantos vêm por caixa. Só com o botão de lote ligado nesta filial e
+    para produto/fornecedor com mais de 1 unidade por caixa. Calculada na hora de mostrar (vale também para compra congelada)."""
+    try:
+        if df_cal is None or df_cal.empty: return None
+        _vazio=pd.Series(np.nan,index=df_cal.index)   # a coluna aparece sempre; fica vazia até cadastrar e ligar o botão
+        if not cid or not filial or filial=="(Todas as filiais)": return _vazio
+        if not load_motor_opc(cid,filial).get("lote"): return _vazio
+        mp,mf=mapa_lote_compras(cid)
+        if not mp and not mf: return _vazio
+        def _um(p,f):
+            if str(p) in mp: return mp[str(p)][1]
+            return mf.get(str(f).strip().casefold(),(0,0))[1]
+        m=pd.Series([_um(p,f) for p,f in zip(df_cal["Produto"],df_cal["Fornecedor"])],index=df_cal.index,dtype=float)
+        q=pd.to_numeric(df_cal["QtdComprar"],errors="coerce")
+        return (q/m).where(m>1).round(1)
+    except Exception:
+        return None
+
+def path_lote_compras(cid): return os.path.join(PASTA,f"{gid(cid)}_lote_compras.csv")
+
+def load_lote_compras(cid):
+    """Cadastro de lote mínimo e múltiplo de embalagem: Tipo (Fornecedor/Produto), Chave, LoteMin, Multiplo."""
+    cols=["Tipo","Chave","LoteMin","Multiplo"]
+    try:
+        p=path_lote_compras(cid)
+        if cid and os.path.exists(p):
+            d=pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Chave":str,"Tipo":str})
+            for c in cols:
+                if c not in d.columns: d[c]=None
+            return d[cols]
+    except Exception:
+        pass
+    return pd.DataFrame({"Tipo":pd.Series(dtype=str),"Chave":pd.Series(dtype=str),"LoteMin":pd.Series(dtype=float),"Multiplo":pd.Series(dtype=float)})
+
+def save_lote_compras(cid,df):
+    try:
+        d=df.copy()
+        d["Chave"]=d["Chave"].fillna("").astype(str).str.strip()
+        d=d[d["Chave"]!=""]
+        d.to_csv(path_lote_compras(cid),sep=";",decimal=",",index=False,encoding="utf-8-sig")
+        return True
+    except Exception:
+        return False
+
+def mapa_lote_compras(cid):
+    """({produto:(lote_min,multiplo)}, {fornecedor em minúsculas:(lote_min,multiplo)}). O produto vale mais que o fornecedor."""
+    mp={}; mf={}
+    try:
+        d=load_lote_compras(cid)
+        for r in d.itertuples():
+            lm=pd.to_numeric(r.LoteMin,errors="coerce"); lm=0.0 if pd.isna(lm) else float(lm)
+            mu=pd.to_numeric(r.Multiplo,errors="coerce"); mu=0.0 if pd.isna(mu) else float(mu)
+            ch=str(r.Chave).strip()
+            if not ch or (lm<=0 and mu<=0): continue
+            if mu>0: lm=lm*mu   # o cadastro informa o mínimo em CAIXAS; por dentro tudo é em unidades
+            if str(r.Tipo).strip().casefold().startswith("prod"): mp[ch]=(lm,mu)
+            else: mf[ch.casefold()]=(lm,mu)
+    except Exception:
+        pass
+    return mp,mf
+
+def _ajusta_lote(qtd,lote_min,multiplo):
+    """Leva a quantidade sugerida ao que o fornecedor vende: no mínimo o lote mínimo e sempre múltipla da embalagem (arredonda para cima)."""
+    try:
+        q=float(qtd)
+        if q<=0: return q
+        if lote_min and lote_min>0 and q<lote_min: q=float(lote_min)
+        if multiplo and multiplo>0: q=float(np.ceil(q/multiplo-1e-9)*multiplo)
+        return q
+    except Exception:
+        return qtd
+
+def _checagem_sanidade(df):
+    """Avisos sobre dado ou sugestão suspeita no resultado do Motor. Só informa, nunca bloqueia."""
+    out={"custo":[],"preco":[],"estneg":[],"alta":[]}
+    try:
+        d=df.copy()
+        def _nm(r):
+            f=str(getattr(r,"Filial","") or "")
+            return f"{r.Produto}"+(f" ({f})" if f and f!="nan" else "")
+        if "CustoUnitario" in d.columns:
+            out["custo"]=[_nm(r) for r in d[~(pd.to_numeric(d["CustoUnitario"],errors="coerce")>0)].itertuples()]
+        if "PrecoVenda" in d.columns:
+            out["preco"]=[_nm(r) for r in d[~(pd.to_numeric(d["PrecoVenda"],errors="coerce")>0)].itertuples()]
+        if "EstoqueAtual" in d.columns:
+            out["estneg"]=[_nm(r) for r in d[pd.to_numeric(d["EstoqueAtual"],errors="coerce")<0].itertuples()]
+        if {"QtdSugerida","DemandaPrevMes(un)"}.issubset(d.columns):
+            q=pd.to_numeric(d["QtdSugerida"],errors="coerce"); m=pd.to_numeric(d["DemandaPrevMes(un)"],errors="coerce")
+            out["alta"]=[_nm(r) for r in d[(q>0)&(m>0)&(q>6*m)].itertuples()]
+    except Exception:
+        pass
+    return out
+
+def path_cong_regras(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_congelamento_regras__{_sufixo_filial_compras(filial)}.csv")
+def path_plano_travado(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_plano_travado__{_sufixo_filial_compras(filial)}.csv")
+def path_mud_pendentes(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_mudancas_pendentes__{_sufixo_filial_compras(filial)}.csv")
+def path_cal_bruto(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_calendario_bruto__{_sufixo_filial_compras(filial)}.csv")
+
+def load_cong_regras(cid,filial=None):
+    """Regras de congelamento (Tipo: Produto/Classe/Categoria/Fornecedor; Valor; Dias). Sem arquivo = nada congelado."""
+    vazio=pd.DataFrame(columns=["Tipo","Valor","Dias"])
+    try:
+        p=path_cong_regras(cid,filial)
+        if not os.path.exists(p): return vazio
+        d=pd.read_csv(p,sep=";",encoding="utf-8-sig",dtype=str).fillna("")
+        d["Dias"]=pd.to_numeric(d["Dias"],errors="coerce").fillna(0).astype(int)
+        return d[["Tipo","Valor","Dias"]]
+    except Exception:
+        return vazio
+
+def save_cong_regras(cid,df,filial=None):
+    p=path_cong_regras(cid,filial)
+    if df is None or df.empty:
+        if os.path.exists(p):
+            try: os.remove(p)
+            except Exception: pass
+        return
+    df[["Tipo","Valor","Dias"]].to_csv(p,sep=";",index=False,encoding="utf-8-sig")
+
+def load_plano_travado(cid,filial=None):
+    """Plano travado: {produto: {Data, Qtd, TravadoEm, IgnData, IgnQtd}}."""
+    out={}
+    try:
+        p=path_plano_travado(cid,filial)
+        if not os.path.exists(p): return out
+        d=pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str})
+        for c in ["Data","TravadoEm","IgnData"]: d[c]=pd.to_datetime(d[c],errors="coerce")
+        for r in d.itertuples():
+            out[str(r.Produto)]={"Data":r.Data,"Qtd":float(r.Qtd),"TravadoEm":r.TravadoEm,"IgnData":r.IgnData,"IgnQtd":(float(r.IgnQtd) if pd.notna(r.IgnQtd) else np.nan)}
+    except Exception:
+        pass
+    return out
+
+def save_plano_travado(cid,trav,filial=None):
+    p=path_plano_travado(cid,filial)
+    if not trav:
+        if os.path.exists(p):
+            try: os.remove(p)
+            except Exception: pass
+        return
+    d=pd.DataFrame([{"Produto":k,"Data":v["Data"],"Qtd":v["Qtd"],"TravadoEm":v.get("TravadoEm"),"IgnData":v.get("IgnData"),"IgnQtd":v.get("IgnQtd")} for k,v in trav.items()])
+    for c in ["Data","TravadoEm","IgnData"]: d[c]=pd.to_datetime(d[c],errors="coerce").dt.strftime("%Y-%m-%d")
+    d.to_csv(p,sep=";",decimal=",",index=False,encoding="utf-8-sig")
+
+def load_mud_pendentes(cid,filial=None):
+    try:
+        p=path_mud_pendentes(cid,filial)
+        if not os.path.exists(p): return pd.DataFrame()
+        d=pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str})
+        for c in ["DataTravada","DataNova"]: d[c]=pd.to_datetime(d[c],errors="coerce")
+        return d
+    except Exception:
+        return pd.DataFrame()
+
+def mapa_cat_cong():
+    """Produto -> Categoria, a partir do arquivo de vendas (se tiver a coluna Categoria)."""
+    try:
+        dv=get_vendas_df()
+        if dv is None or dv.empty: return {}
+        cp=next((c for c in dv.columns if str(c).strip().lower() in ["produto","codigo","código","sku"]),None)
+        cc=next((c for c in dv.columns if str(c).strip().lower() in ["categoria","category","grupo"]),None)
+        if not cp or not cc: return {}
+        m=dv[[cp,cc]].dropna().drop_duplicates(cp)
+        return dict(zip(m[cp].astype(str),m[cc].astype(str)))
+    except Exception:
+        return {}
+
+def aplicar_congelamento(cid,filial,df_res,df_cal):
+    """Trava a 1ª compra dos produtos congelados (dentro da janela de dias da regra). O que o Motor sugere de diferente vira
+    'mudança pendente' (o comprador aceita ou mantém). Retorna o calendário com o plano travado."""
+    try:
+        if not load_motor_opc(cid,filial)["cong"]: return df_cal   # botão do Calendário desligado: calendário puro do Motor
+        regras=load_cong_regras(cid,filial)
+        rd={(str(r.Tipo),str(r.Valor).strip().casefold()):int(r.Dias) for r in regras.itertuples() if int(r.Dias)>0}
+        p_pend=path_mud_pendentes(cid,filial)
+        if not rd or df_res is None or df_res.empty:
+            if os.path.exists(p_pend):
+                try: os.remove(p_pend)
+                except Exception: pass
+            return df_cal
+        cat=mapa_cat_cong()
+        hoje=pd.Timestamp.now().normalize()
+        res=df_res.copy(); res["Produto"]=res["Produto"].astype(str); res=res.drop_duplicates("Produto").set_index("Produto")
+        cal=df_cal.copy() if df_cal is not None else pd.DataFrame()
+        prim={}
+        if not cal.empty and {"Produto","DataEvento","QtdComprar"}.issubset(cal.columns):
+            cal["Produto"]=cal["Produto"].astype(str)
+            cal["DtAux"]=pd.to_datetime(cal["DataEvento"],format="%d/%m/%Y",errors="coerce")
+            cal=cal.dropna(subset=["DtAux"]).sort_values("DtAux")
+            prim={str(r.Produto):(r.DtAux,float(r.QtdComprar)) for r in cal.drop_duplicates("Produto",keep="first").itertuples()}
+        trav=load_plano_travado(cid,filial)
+        novo_trav={}; travados={}; pend=[]
+        def _dias(p,r):
+            for tp,v in (("Produto",p),("Categoria",cat.get(p,"")),("Classe",r.get("Classe","")),("Fornecedor",r.get("Fornecedor",""))):
+                k=(tp,str(v).strip().casefold())
+                if k in rd: return rd[k]
+            return 0
+        for p,r in res.iterrows():
+            n=_dias(p,r)
+            if n<=0: continue
+            novo=prim.get(p); t=trav.get(p)
+            if t is not None and t["Data"]<hoje: t=None   # a data já passou: considera comprado
+            if t is not None and t["Data"]<=hoje+pd.Timedelta(days=n):
+                travados[p]=t; novo_trav[p]=t
+                igual=(novo is not None and novo[0]==t["Data"] and abs(novo[1]-t["Qtd"])<0.5)
+                if igual:
+                    t["IgnData"]=pd.NaT; t["IgnQtd"]=np.nan
+                    continue
+                if novo is None:
+                    ign=(pd.isna(t.get("IgnData")) and t.get("IgnQtd")==-1)
+                    tipo="Compra deixou de ser necessária"
+                else:
+                    ign=(pd.notna(t.get("IgnData")) and t["IgnData"]==novo[0] and pd.notna(t.get("IgnQtd")) and abs(t["IgnQtd"]-novo[1])<0.5)
+                    if novo[0]>t["Data"]: tipo="Adiou"
+                    elif novo[0]<t["Data"]: tipo="Antecipou"
+                    else: tipo="Quantidade"
+                if not ign:
+                    st_=str(r.get("Status",""))
+                    pend.append({"Produto":p,"Fornecedor":r.get("Fornecedor",""),"Classe":r.get("Classe",""),"Status":st_,"Tipo":tipo,
+                                 "DataTravada":t["Data"],"QtdTravada":t["Qtd"],"DataNova":(novo[0] if novo else pd.NaT),"QtdNova":(novo[1] if novo else np.nan),
+                                 "DiasMudanca":((novo[0]-t["Data"]).days if novo else np.nan),"Ruptura":("RUPTURA" in st_.upper())})
+            else:
+                if novo is not None:
+                    novo_trav[p]={"Data":novo[0],"Qtd":novo[1],"TravadoEm":hoje,"IgnData":pd.NaT,"IgnQtd":np.nan}
+                    if novo[0]<=hoje+pd.Timedelta(days=n): travados[p]=novo_trav[p]
+        save_plano_travado(cid,novo_trav,filial)
+        if pend:
+            dp=pd.DataFrame(pend)
+            for c in ["DataTravada","DataNova"]: dp[c]=pd.to_datetime(dp[c],errors="coerce").dt.strftime("%Y-%m-%d")
+            dp.to_csv(p_pend,sep=";",decimal=",",index=False,encoding="utf-8-sig")
+        elif os.path.exists(p_pend):
+            try: os.remove(p_pend)
+            except Exception: pass
+        if not travados: return df_cal
+        # Overlay: troca a 1ª compra dos travados pela travada
+        base=cal.copy() if not cal.empty else pd.DataFrame(columns=(df_cal.columns if df_cal is not None else []))
+        if not base.empty:
+            base["Produto"]=base["Produto"].astype(str)
+            if "DtAux" not in base.columns: base["DtAux"]=pd.to_datetime(base["DataEvento"],format="%d/%m/%Y",errors="coerce")
+            base=base.sort_values("DtAux")
+            idx_prim=base[base["Produto"].isin(list(travados.keys()))].drop_duplicates("Produto",keep="first").index
+            base=base.drop(index=idx_prim)
+        novas=[]
+        for p,t in travados.items():
+            dias_ate=(t["Data"]-hoje).days
+            rr=res.loc[p]
+            custo=float(rr.get("CustoUnitario",0) or 0)
+            linha={c:np.nan for c in base.columns}
+            linha.update({"Produto":p,"Filial":rr.get("Filial",filial),"DataEvento":t["Data"].strftime("%d/%m/%Y"),"MesHorizonte":max(1,int(dias_ate//30)+1),
+                          "QtdComprar":round(t["Qtd"],0),"ValorCompra":round(t["Qtd"]*custo,2),
+                          "Urgencia":("🚨 Urgente (até 7 dias)" if dias_ate<=7 else ("🔴 Prioritário (até 30 dias)" if dias_ate<=30 else "🟡 Planejado")),
+                          "Classe":rr.get("Classe",""),"Fornecedor":rr.get("Fornecedor",""),"DtAux":t["Data"]})
+            novas.append(linha)
+        out=pd.concat([base,pd.DataFrame(novas)],ignore_index=True) if novas else base
+        out["Congelado"]=out["Produto"].astype(str).isin(list(travados.keys())).map({True:"🧊",False:""})
+        out=out.sort_values("DtAux").drop(columns=["DtAux"]).reset_index(drop=True)
+        return out
+    except Exception as _e_cg:
+        try: addlog(f"Congelamento não aplicado: {_e_cg}")
+        except Exception: pass
+        return df_cal
+
+def congelar_agora(cid,filial):
+    """Reaplica o congelamento no último resultado salvo (sem rodar o Motor). Usa o calendário bruto do Motor como proposta."""
+    dr,dc,dm=load_resultado_compras(cid,filial)
+    if dr is None: return
+    try:
+        pb=path_cal_bruto(cid,filial)
+        bruto=pd.read_csv(pb,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str}) if os.path.exists(pb) else dc
+    except Exception:
+        bruto=dc
+    novo=aplicar_congelamento(cid,filial,dr,bruto)
+    save_resultado_compras(cid,dr,novo,dm,filial)
+    st.session_state["compras_calendario"]=novo
+
+def decidir_mudancas(cid,filial,decisoes):
+    """decisoes: {produto: 'Aceitar' | 'Manter'}. Aceitar troca o plano travado pelo novo; Manter guarda o plano e silencia aquela proposta."""
+    pend=load_mud_pendentes(cid,filial)
+    if pend.empty or not decisoes: return 0
+    trav=load_plano_travado(cid,filial); hoje=pd.Timestamp.now().normalize(); n=0
+    for r in pend.itertuples():
+        dec=decisoes.get(str(r.Produto))
+        if dec not in ("Aceitar","Manter") or str(r.Produto) not in trav: continue
+        cancelou=pd.isna(r.DataNova)
+        if dec=="Aceitar":
+            if cancelou: trav.pop(str(r.Produto),None)
+            else: trav[str(r.Produto)]={"Data":r.DataNova,"Qtd":float(r.QtdNova),"TravadoEm":hoje,"IgnData":pd.NaT,"IgnQtd":np.nan}
+        else:
+            t=trav[str(r.Produto)]
+            t["IgnData"]=(pd.NaT if cancelou else r.DataNova); t["IgnQtd"]=(-1 if cancelou else float(r.QtdNova))
+        n+=1
+    save_plano_travado(cid,trav,filial)
+    congelar_agora(cid,filial)
+    return n
+
+def mapa_pedidos_abertos(cid,filial=None):
+    """Pedidos em aberto por produto, para o Motor descontar mercadoria a caminho.
+    Só conta pedido que informa a Filial (coluna opcional do arquivo de fornecedores). Retorna ({produto:(un_pendentes,data_prevista_mais_proxima)}, n_pedidos_sem_filial)."""
+    try:
+        d=load_pedidos_abertos(cid) if cid else None
+        if d is None or d.empty or not {"Produto","Qtd Pedida"}.issubset(d.columns): return {},0
+        d=d.copy(); d["Produto"]=d["Produto"].astype(str)
+        d["_un"]=(pd.to_numeric(d["Qtd Pedida"],errors="coerce").fillna(0)-(pd.to_numeric(d["Qtd Recebida"],errors="coerce").fillna(0) if "Qtd Recebida" in d.columns else 0)).clip(lower=0)
+        d["_dt"]=pd.to_datetime(d["Data Prevista"],errors="coerce") if "Data Prevista" in d.columns else pd.NaT
+        d=d[d["_un"]>0]
+        fil=d["Filial"].fillna("").astype(str).str.strip() if "Filial" in d.columns else pd.Series("",index=d.index)
+        n_sem=int((fil=="").sum())
+        d=d[fil!=""]; fil=fil[fil!=""]
+        if filial and filial!="(Todas as filiais)":
+            d=d[fil.str.casefold()==str(filial).strip().casefold()]
+        g=d.groupby("Produto").agg(_un=("_un","sum"),_dt=("_dt","min"))
+        return {p:(float(r["_un"]),r["_dt"]) for p,r in g.iterrows()},n_sem
+    except Exception:
+        return {},0
+
+def ui_congelamento():
+    """Painel de congelamento de compras: regras por Produto/Classe/Categoria/Fornecedor e mudanças pendentes."""
+    cid=st.session_state.get("cid"); filial=st.session_state.get("compras_filial_sel")
+    with st.expander("🧊 Congelamento de compras — travar o que já está planejado"):
+        st.caption("Por padrão nada é congelado. Ao congelar, a próxima compra do produto, se cair dentro dos dias escolhidos, fica travada (data e quantidade). Se o Motor passar a sugerir outra coisa, aparece aqui como mudança pendente para você aceitar ou manter.")
+        if not cid or not filial or filial=="(Todas as filiais)":
+            st.info("ℹ️ Escolha uma filial específica (não 'Todas as filiais') para usar o congelamento.")
+            return
+        dr_,dc_,_dm=load_resultado_compras(cid,filial)
+        if dr_ is None or dr_.empty:
+            st.info("ℹ️ Rode o Motor de Compras desta filial primeiro.")
+            return
+        _cong_on=load_motor_opc(cid,filial)["cong"]
+        if not _cong_on: st.markdown('<div class="al-w">⚠️ Congelamento desligado: as regras ficam guardadas, mas só valem quando você liga "🧊 Aplicar congelamento" nas Opções do Motor, no Calendário de Compras (logo acima).</div>',unsafe_allow_html=True)
+        regras=load_cong_regras(cid,filial)
+        cat_map=mapa_cat_cong()
+        tipos=["Produto","Classe","Categoria","Fornecedor"]
+        c1,c2,c3,c4=st.columns([1.2,2,1,1])
+        tp=c1.selectbox("Congelar por",tipos,key="cg_tp")
+        if tp=="Produto": ops=sorted(dr_["Produto"].astype(str).unique())
+        elif tp=="Classe": ops=sorted(dr_["Classe"].dropna().astype(str).unique()) if "Classe" in dr_.columns else []
+        elif tp=="Fornecedor": ops=sorted([x for x in dr_["Fornecedor"].dropna().astype(str).unique() if x.strip()]) if "Fornecedor" in dr_.columns else []
+        else: ops=sorted(set(cat_map.get(str(p),"") for p in dr_["Produto"].astype(str))-{""})
+        if tp=="Categoria" and not ops:
+            c2.selectbox("Valor",["(arquivo de vendas sem coluna Categoria)"],key="cg_val_x",disabled=True)
+            val=None
+        else:
+            val=c2.selectbox("Valor",ops,key=f"cg_val_{tp}")
+        dias=c3.number_input("Dias",min_value=1,max_value=90,value=7,step=1,key="cg_dias")
+        c4.write(""); c4.write("")
+        if c4.button("🧊 Congelar",key="cg_add",use_container_width=True) and val:
+            r2=regras[~((regras["Tipo"]==tp)&(regras["Valor"].astype(str).str.casefold()==str(val).casefold()))]
+            r2=pd.concat([r2,pd.DataFrame([{"Tipo":tp,"Valor":str(val),"Dias":int(dias)}])],ignore_index=True)
+            save_cong_regras(cid,r2,filial); congelar_agora(cid,filial); st.rerun()
+        if regras.empty:
+            st.markdown('<div class="al-i">ℹ️ Nenhum congelamento ativo. Tudo segue o que o Motor sugerir.</div>',unsafe_allow_html=True)
+        else:
+            st.markdown("**Regras ativas** (se houver mais de uma para o mesmo produto, vale a mais específica: Produto > Categoria > Classe > Fornecedor)")
+            for i,r in regras.reset_index(drop=True).iterrows():
+                a,b=st.columns([5,1])
+                a.write(f"🧊 {r['Tipo']}: **{r['Valor']}** — {int(r['Dias'])} dias")
+                if b.button("Remover",key=f"cg_rm_{i}"):
+                    r2=regras.reset_index(drop=True).drop(index=i)
+                    save_cong_regras(cid,r2,filial); congelar_agora(cid,filial); st.rerun()
+        trav=load_plano_travado(cid,filial)
+        if trav:
+            hoje=pd.Timestamp.now().normalize()
+            st.caption(f"{len(trav)} compra(s) no plano travado.")
+        if not _cong_on: return
+        pend=load_mud_pendentes(cid,filial)
+        st.markdown("---")
+        if pend.empty:
+            st.markdown('<div class="al-ok">✅ Nenhuma mudança pendente: o plano travado e o Motor estão de acordo.</div>',unsafe_allow_html=True)
+            return
+        st.markdown(f"**📌 Mudanças pendentes ({len(pend)})** — o Motor sugere algo diferente do plano travado.")
+        nrup=int(pend["Ruptura"].astype(str).str.lower().isin(["true","1"]).sum())
+        if nrup: st.markdown(f'<div class="al-r">🚨 {nrup} produto(s) com ruptura iminente têm mudança pendente. Veja primeiro.</div>',unsafe_allow_html=True)
+        try:
+            _cu=dr_.assign(Produto=dr_["Produto"].astype(str)).drop_duplicates("Produto").set_index("Produto")["CustoUnitario"]
+            _vt=(pend["QtdTravada"]*pend["Produto"].astype(str).map(_cu)).sum(); _vn=(pend["QtdNova"].fillna(0)*pend["Produto"].astype(str).map(_cu)).sum()
+            st.caption(f"Efeito em R$ se aceitar todas: {'+' if _vn-_vt>=0 else '−'}{fmt(abs(_vn-_vt))} no valor das compras (de {fmt(float(_vt))} para {fmt(float(_vn))}).".replace("$","\\$"))
+        except Exception:
+            pass
+        f1,f2,f3,f4=st.columns(4)
+        ft=f1.multiselect("Tipo",sorted(pend["Tipo"].unique()),key="cg_ft")
+        ff=f2.multiselect("Fornecedor",sorted([x for x in pend["Fornecedor"].dropna().astype(str).unique() if x.strip()]),key="cg_ff")
+        fc=f3.multiselect("Classe",sorted(pend["Classe"].dropna().astype(str).unique()),key="cg_fc")
+        fr=f4.checkbox("Só ruptura",key="cg_fr")
+        v=pend.copy()
+        v["Ruptura"]=v["Ruptura"].astype(str).str.lower().isin(["true","1"])
+        if ft: v=v[v["Tipo"].isin(ft)]
+        if ff: v=v[v["Fornecedor"].astype(str).isin(ff)]
+        if fc: v=v[v["Classe"].astype(str).isin(fc)]
+        if fr: v=v[v["Ruptura"]]
+        v=v.sort_values(["Ruptura","DiasMudanca"],ascending=[False,False]).reset_index(drop=True)
+        show=pd.DataFrame({
+            "Produto":v["Produto"].astype(str),"Fornecedor":v["Fornecedor"].astype(str),"Classe":v["Classe"].astype(str),
+            "🚨":v["Ruptura"].map({True:"🚨",False:""}),"Mudança":v["Tipo"],
+            "Data travada":v["DataTravada"].dt.strftime("%d/%m/%Y").fillna("—"),"Qtd travada":v["QtdTravada"].round(0).astype(int),
+            "Data nova":v["DataNova"].dt.strftime("%d/%m/%Y").fillna("—"),
+            "Qtd nova":v["QtdNova"].apply(lambda x: "—" if pd.isna(x) else str(int(round(x)))),
+            "Decisão":"Pendente"})
+        ed=st.data_editor(show,hide_index=True,use_container_width=True,height=min(520,60+36*len(show)),key=f"cg_ed_{len(show)}",
+            disabled=[c for c in show.columns if c!="Decisão"],
+            column_config={"Decisão":st.column_config.SelectboxColumn("Decisão",options=["Pendente","Aceitar","Manter"],required=True)})
+        b1,b2,b3=st.columns(3)
+        if b1.button("✔ Aplicar decisões marcadas",key="cg_ap",use_container_width=True):
+            dec={str(r["Produto"]):r["Decisão"] for _,r in ed.iterrows() if r["Decisão"] in ("Aceitar","Manter")}
+            n=decidir_mudancas(cid,filial,dec); st.success(f"{n} decisão(ões) aplicada(s)."); st.rerun()
+        if b2.button(f"✅ Aceitar todas as filtradas ({len(show)})",key="cg_ac",use_container_width=True):
+            n=decidir_mudancas(cid,filial,{p:"Aceitar" for p in show["Produto"]}); st.success(f"{n} aceita(s)."); st.rerun()
+        if b3.button(f"🔒 Manter todas as filtradas ({len(show)})",key="cg_mt",use_container_width=True):
+            n=decidir_mudancas(cid,filial,{p:"Manter" for p in show["Produto"]}); st.success(f"{n} mantida(s)."); st.rerun()
+
+def ultima_rodada_motor(cid):
+    """Data da rodada mais recente do Motor em qualquer filial (ou None)."""
+    try:
+        import glob
+        ds=[]
+        for f in glob.glob(os.path.join(PASTA,f"{gid(cid)}_historico_motor__*.csv")):
+            x=pd.read_csv(f,sep=";",decimal=",",encoding="utf-8-sig",usecols=["Data"])
+            ds.append(pd.to_datetime(x["Data"],errors="coerce").max())
+        ds=[d for d in ds if pd.notna(d)]
+        return max(ds) if ds else None
+    except Exception:
+        return None
+
+def perdas_enriquecidas(p,cid):
+    """Acrescenta Fornecedor, Custo e ValorPerda (Valor informado ou Quantidade × custo unitário do estoque)."""
+    p=p.copy(); p["Produto"]=p["Produto"].astype(str)
+    est=load_estoque_compras(cid)
+    p["Custo"]=np.nan; p["Fornecedor"]=""
+    if est is not None and not est.empty and "Produto" in est.columns:
+        est=est.copy(); est["Produto"]=est["Produto"].astype(str)
+        if "CustoUnitario" not in est.columns: est["CustoUnitario"]=np.nan
+        if "Fornecedor" not in est.columns: est["Fornecedor"]=""
+        e1=est.drop_duplicates("Produto")[["Produto","CustoUnitario","Fornecedor"]].rename(columns={"CustoUnitario":"_c1","Fornecedor":"_f1"})
+        p=p.merge(e1,on="Produto",how="left")
+        p["Custo"]=pd.to_numeric(p["_c1"],errors="coerce"); p["Fornecedor"]=p["_f1"].fillna("")
+        if "Filial" in est.columns:
+            e2=est.drop_duplicates(["Produto","Filial"])[["Produto","Filial","CustoUnitario","Fornecedor"]].rename(columns={"CustoUnitario":"_c2","Fornecedor":"_f2"})
+            e2["Filial"]=e2["Filial"].astype(str)
+            p=p.merge(e2,on=["Produto","Filial"],how="left")
+            p["Custo"]=pd.to_numeric(p["_c2"],errors="coerce").combine_first(p["Custo"])
+            p["Fornecedor"]=p["_f2"].combine_first(p["Fornecedor"]).fillna("")
+        p=p.drop(columns=[c for c in ["_c1","_f1","_c2","_f2"] if c in p.columns])
+    p["ValorPerda"]=p["Valor"].where(p["Valor"].notna(),p["Quantidade"]*p["Custo"])
+    return p
+
+def _ini_periodo_orc(k):
+    """Dia em que começa o período k (Mês 1 = hoje; cada período tem 30 dias, como o Mês do Motor)."""
+    return pd.Timestamp.now().normalize()+pd.Timedelta(days=30*(int(k)-1))
+
+def priorizar_orcamento(df_cal,df_res,modo,orcamento,meses=None):
+    """Distribui um orçamento sobre os eventos do calendário de compras, por prioridade.
+    Grupo 1 = risco de falta (🚨/🔴 na 1ª compra do produto, ou pedido urgente até 7 dias); Grupo 2 = resto.
+    Dentro do grupo: curva A→E, depois data. modo: 'total' (um valor para o horizonte) ou 'mensal' (valor por mês; o que não cabe é adiado)."""
+    c=df_cal.copy()
+    c["Produto"]=c["Produto"].astype(str)
+    c["_dt"]=pd.to_datetime(c["DataEvento"],format="%d/%m/%Y",errors="coerce")
+    c=c.dropna(subset=["_dt"]).sort_values("_dt").reset_index(drop=True)
+    st_map={}
+    if df_res is not None and "Status" in df_res.columns and "Produto" in df_res.columns:
+        st_map=dict(zip(df_res["Produto"].astype(str),df_res["Status"].astype(str)))
+    c["Status"]=c["Produto"].map(st_map).fillna("")
+    prim=~c.duplicated("Produto",keep="first")
+    risco=c["Status"].str.contains("RUPTURA|Comprar agora",case=False,na=False)
+    urg=c["Urgencia"].astype(str).str.contains("Urgente",na=False) if "Urgencia" in c.columns else pd.Series(False,index=c.index)
+    c["Grupo"]=np.where((risco&prim)|urg,1,3)
+    _cong=(c["Congelado"].astype(str).str.contains("🧊",na=False)&prim) if "Congelado" in c.columns else pd.Series(False,index=c.index)
+    c["Grupo"]=np.where((c["Grupo"]==3)&_cong,2,c["Grupo"])   # 1=risco de falta, 2=congelada sem risco, 3=resto
+    c["_cg"]=np.where(_cong,0,1)                              # dentro do risco, as congeladas vêm primeiro
+    c["_cl"]=c["Classe"].astype(str).map({"A":1,"B":2,"C":3,"D":4,"E":5}).fillna(9)
+    c["Valor"]=pd.to_numeric(c["ValorCompra"],errors="coerce").fillna(0.0)
+    _ini=pd.Timestamp.now().normalize()
+    _n=int(meses) if meses else (int(pd.to_numeric(c["MesHorizonte"],errors="coerce").max()) if "MesHorizonte" in c.columns and c["MesHorizonte"].notna().any() else 6)
+    _fim=_ini+pd.Timedelta(days=30*_n-1)
+    _p0,_p1=_ini.to_period("M"),_fim.to_period("M")
+    c["_mes"]=c["_dt"].dt.to_period("M")
+    c.loc[c["_mes"]<_p0,"_mes"]=_p0; c.loc[c["_mes"]>_p1,"_mes"]=_p1
+    chave=["Grupo","_cl","_dt"]
+    c["MesFinanciado"]=np.nan; c["Situacao"]=""; _resumo=None
+    if modo=="total":
+        c=c.sort_values(chave).reset_index(drop=True)
+        acum=0.0; fin=[]
+        for v in c["Valor"]:
+            if acum+v<=orcamento: acum+=v; fin.append(True)
+            else: fin.append(False)
+        c["Dentro"]=fin
+        c["Situacao"]=np.where(c["Dentro"],"✅ Dentro do orçamento","❌ Fora do orçamento")
+        c["MesFinanciado"]=c["_mes"].where(c["Dentro"])
+    else:
+        meses_l=list(pd.period_range(_p0,_p1,freq="M"))
+        carry=c.iloc[0:0].copy(); sobra=0.0; partes=[]; _resumo=[]
+        for _i,m in enumerate(meses_l):
+            propria=c[c["_mes"]==m]; veio=float(carry["Valor"].sum())
+            pool=pd.concat([carry,propria],ignore_index=True).sort_values(chave).reset_index(drop=True)
+            _d0=max(_ini,m.start_time); _d1=min(_fim,m.end_time.normalize()); _dias=int((_d1-_d0).days)+1
+            disp=orcamento*_dias/30.0+sobra; acum=0.0; fin=[]
+            for v in pool["Valor"]:
+                if acum+v<=disp: acum+=v; fin.append(True)
+                else: fin.append(False)
+            pool["Dentro"]=fin
+            ok=pool[pool["Dentro"]].copy(); ok["MesFinanciado"]=m
+            partes.append(ok); carry=pool[~pool["Dentro"]].drop(columns=["Dentro"]).copy()
+            _ult=(_i==len(meses_l)-1); _sob=float(carry["Valor"].sum())
+            _resumo.append({"Periodo":m,"Rotulo":(m.strftime("%m/%Y")+(f" ({_d0.strftime('%d/%m')} a {_d1.strftime('%d/%m')})" if _dias<m.days_in_month else "")),"Necessidade":float(propria["Valor"].sum()),"VeioAdiado":veio,"Verba":float(disp),
+                            "Dentro":float(acum),"Sobra":float(disp-acum),"Adiado":0.0 if _ult else _sob,"Fora":_sob if _ult else 0.0})
+            sobra=disp-acum
+        resto=carry.copy(); resto["Dentro"]=False
+        c=pd.concat(partes+[resto],ignore_index=True)
+        def _sit(r):
+            if not r["Dentro"]: return "❌ Fora do orçamento (não coube em nenhum mês)"
+            if r["MesFinanciado"]==r["_mes"]: return "✅ Dentro do orçamento"
+            return f"⏩ Adiada para {r['MesFinanciado'].strftime('%m/%Y')}"
+        c["Situacao"]=c.apply(_sit,axis=1)
+    c["Prioridade"]=np.arange(1,len(c)+1)
+    c["Acumulado"]=c["Valor"].cumsum()
+    c["RiscoAdiado"]=(c["Grupo"]==1)&(~c["Dentro"]|(c["MesFinanciado"].notna()&(c["MesFinanciado"]!=c["_mes"])))
+    if _resumo is not None: c.attrs["resumo"]=pd.DataFrame(_resumo)
+    return c
+
+def path_orc_cfg(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_orcamento_cfg__{_sufixo_filial_compras(filial)}.json")
+def path_orc_hist(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_plano_orcamento_hist__{_sufixo_filial_compras(filial)}.csv")
+
+def load_orc_cfg(cid,filial=None):
+    """Orçamento da filial: {ativo, modo ('total'|'mensal'), valor}. Sem arquivo = sem orçamento."""
+    try:
+        p=path_orc_cfg(cid,filial)
+        if os.path.exists(p):
+            with open(p,"r",encoding="utf-8") as f: d=json.load(f)
+            _m="mensal" if d.get("modo")=="mensal" else "total"; _v=float(d.get("valor",0) or 0)
+            return {"ativo":bool(d.get("ativo",False)),"modo":_m,"valor":_v,"valor_t":float(d.get("valor_t",_v if _m=="total" else 0) or 0),"valor_m":float(d.get("valor_m",_v if _m=="mensal" else 0) or 0),"meses":int(d.get("meses",0) or 0),"cal":bool(d.get("cal",False))}
+    except Exception:
+        pass
+    return {"ativo":False,"modo":"total","valor":0.0,"valor_t":0.0,"valor_m":0.0,"meses":0}
+
+def save_orc_cfg(cid,cfg,filial=None):
+    try:
+        with open(path_orc_cfg(cid,filial),"w",encoding="utf-8") as f: json.dump(cfg,f)
+    except Exception:
+        pass
+
+def cfg_orc_vigente(cid,filial,meses=None):
+    """Orçamento valendo agora: o do arquivo, mas com o que está na tela (modo, valor, botão do calendário) se a filial é a mesma."""
+    cfg=load_orc_cfg(cid,filial)
+    try:
+        if cid and filial and filial!="(Todas as filiais)":
+            cfg=dict(cfg)
+            if st.session_state.get("orc_fil_ref")==(cid,filial):
+                _m="mensal" if st.session_state.get("orc_modo")=="Por mês" else "total"
+                _v=st.session_state.get("orc_val_m" if _m=="mensal" else "orc_val_t")
+                cfg["modo"]=_m
+                if _v is not None: cfg["valor"]=float(_v)
+            if st.session_state.get("cal_fil_ref")==(cid,filial): cfg["cal"]=bool(st.session_state.get("cal_usar_orc",cfg.get("cal",False)))
+        if meses: cfg["meses"]=int(meses)
+    except Exception:
+        pass
+    return cfg
+
+def plano_com_orcamento(df_cal,df_res,cfg):
+    """Aplica o orçamento ao calendário: fica só o que está dentro; o que foi adiado vai para o 1º dia do mês financiado."""
+    try:
+        if df_cal is None or df_cal.empty or not cfg or not cfg.get("ativo") or float(cfg.get("valor",0))<=0: return df_cal
+        if not {"Produto","DataEvento","ValorCompra"}.issubset(df_cal.columns): return df_cal
+        pri=priorizar_orcamento(df_cal,df_res,cfg["modo"],float(cfg["valor"]),(cfg.get("meses") or None))
+        pri=pri[pri["Dentro"]].copy()
+        mv=pri["MesFinanciado"].notna()&(pri["MesFinanciado"]!=pri["_mes"])
+        if mv.any():
+            pri.loc[mv,"_dt"]=pri.loc[mv,"MesFinanciado"].apply(lambda m: m.to_timestamp())
+        pri["DataEvento"]=pri["_dt"].dt.strftime("%d/%m/%Y")
+        pri=pri.sort_values("_dt")
+        cols=[c for c in df_cal.columns if c in pri.columns]
+        return pri[cols].reset_index(drop=True)
+    except Exception:
+        return df_cal
+
+def load_resultado_compras_plano(cid,filial=None):
+    """Igual a load_resultado_compras, mas o calendário já vem com o orçamento aplicado (se a filial tem orçamento ativo)."""
+    res,cal,morto=load_resultado_compras(cid,filial)
+    try:
+        if filial and filial!="(Todas as filiais)" and cal is not None:
+            cal=plano_com_orcamento(cal,res,load_orc_cfg(cid,filial))
+    except Exception:
+        pass
+    return res,cal,morto
+
+def save_plano_orc_hist(cid,filial,pri):
+    """Foto diária do plano com orçamento (1 por dia; a do mesmo dia é substituída)."""
+    try:
+        hoje=pd.Timestamp.now().strftime("%Y-%m-%d")
+        n=pd.DataFrame({"Data":hoje,"Produto":pri["Produto"].astype(str).values,"DataCompra":pri["_dt"].dt.strftime("%Y-%m-%d").values,
+                        "Valor":pri["Valor"].round(2).values,"Dentro":pri["Dentro"].astype(int).values,
+                        "MesFinanciado":pri["MesFinanciado"].apply(lambda m: m.strftime("%Y-%m") if pd.notna(m) else "").values})
+        p=path_orc_hist(cid,filial)
+        if os.path.exists(p):
+            a=pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str,"Data":str,"MesFinanciado":str}).fillna({"MesFinanciado":""})
+            ult=a[a["Data"]==hoje]
+            if len(ult)==len(n) and ult["Valor"].round(2).tolist()==n["Valor"].tolist() and ult["Dentro"].tolist()==n["Dentro"].tolist(): return
+            a=a[a["Data"]!=hoje]; n=pd.concat([a,n],ignore_index=True)
+        n.to_csv(p,sep=";",decimal=",",index=False,encoding="utf-8-sig")
+    except Exception:
+        pass
+
+def load_plano_orc_hist(cid,filial=None):
+    try:
+        p=path_orc_hist(cid,filial)
+        if os.path.exists(p):
+            return pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str,"Data":str,"MesFinanciado":str}).fillna({"MesFinanciado":""})
+    except Exception:
+        pass
+    return pd.DataFrame()
+
 def save_resultado_ml(cid,df):
     if df is not None:
         df_save=df.copy()
@@ -4440,6 +5459,19 @@ def save_pedidos_fornecedores(cid,df):
 
 def load_pedidos_fornecedores(cid):
     p=path_pedidos_fornecedores(cid)
+    if not os.path.exists(p): return None
+    try: return pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig")
+    except: return None
+
+def path_pedidos_abertos(cid): return os.path.join(PASTA,f"{gid(cid)}_pedidos_abertos.csv")
+
+def save_pedidos_abertos(cid,df):
+    # Pedidos AINDA NÃO RECEBIDOS (Data Real em branco). Ficam em arquivo separado
+    # para não entrar no Prazo/Qualidade/OTIF do fornecedor, que só contam pedido fechado.
+    df.to_csv(path_pedidos_abertos(cid),sep=";",decimal=",",index=False,encoding="utf-8-sig")
+
+def load_pedidos_abertos(cid):
+    p=path_pedidos_abertos(cid)
     if not os.path.exists(p): return None
     try: return pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig")
     except: return None
@@ -4966,6 +5998,206 @@ def ui_mapeador_colunas(cols,tipo,cid,chave):
             save_mapeamento_colunas(cid,_d); st.toast("✅ Mapeamento salvo. Ele será aplicado neste e nos próximos envios."); st.rerun()
     return _pronto
 
+def path_minmax_un(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_minmax_unidades__{_sufixo_filial_compras(filial)}.csv")
+
+def save_minmax_un(cid,df,filial=None):
+    # Mín/Máx MANUAL por produto, em unidades (vale mais que o calculado pela previsão). Salva a tabela inteira; vazia apaga o arquivo.
+    p=path_minmax_un(cid,filial)
+    if df is None or df.empty:
+        if os.path.exists(p):
+            try: os.remove(p)
+            except: pass
+        return
+    df[["Produto","MinUn","MaxUn"]].to_csv(p,sep=";",decimal=",",index=False,encoding="utf-8-sig")
+
+def load_minmax_un(cid,filial=None):
+    p=path_minmax_un(cid,filial)
+    if not os.path.exists(p): return None
+    try:
+        df=pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str})   # código como TEXTO (não perde zero à esquerda)
+        df["Produto"]=df["Produto"].astype(str)
+        return df
+    except: return None
+
+def mapa_minmax_un(cid,filial=None):
+    df=load_minmax_un(cid,filial) if cid else None
+    if df is None or df.empty: return {}
+    return {str(r["Produto"]):(float(r["MinUn"]),float(r["MaxUn"])) for _,r in df.iterrows() if pd.notna(r["MinUn"]) and pd.notna(r["MaxUn"])}
+
+def ui_minmax_unidades(df_res,df_est):
+    # Aba "Mín/Máx (unidades)": tabela com o Mín/Máx SUGERIDO pela previsão e um campo MANUAL por produto.
+    # O manual vale mais que o sugerido; produtos sem previsão (menos de 6 meses) também podem receber Mín/Máx manual.
+    cid=st.session_state.cid
+    filial=st.session_state.get("compras_filial_sel")
+    sec("📐 Mínimo e Máximo por produto (em unidades)")
+    st.markdown('<div class="al-i">Cada produto mostra o Mín/Máx <b>sugerido</b> pela previsão de demanda. Se você digitar um Mín/Máx <b>manual</b>, ele '
+        '<b>vale mais que o sugerido</b> no Motor de Compras. Serve para produtos estratégicos, de pouco histórico ou sem previsão. '
+        'Compra quando o estoque chega ao Mín e repõe até o Máx. Depois de salvar, <b>rode o Motor desta filial</b> para aplicar.</div>',unsafe_allow_html=True)
+    if df_est is None or df_est.empty:
+        st.markdown('<div class="al-w">Importe o estoque em Configurar para usar esta aba.</div>',unsafe_allow_html=True); return
+    _cf=col_filial(df_est)
+    _n_fil=df_est[_cf].nunique() if _cf else 1
+    if (not filial or filial=="(Todas as filiais)") and _n_fil>1:
+        st.markdown('<div class="al-w">Escolha uma <b>filial específica</b> no seletor acima da tela. O Mín/Máx em unidades é definido por filial, porque o estoque e a venda mudam de loja para loja.</div>',unsafe_allow_html=True); return
+    st.markdown('<div class="al-i">✏️ <b>Como entram no Motor:</b> (1) Produtos que você <b>enviou ao Motor</b> (histórico curtíssimo ou WAPE acima de 50%): rode o Motor desta filial e a sugestão de Mín/Máx aparece aqui. Você pode alterar ou não, digitando o manual. (2) Produtos <b>sem sugestão</b> (menos de 6 meses de histórico): digite o Mín e o Máx nas colunas <b>manual</b> e clique em "💾 Salvar".</div>',unsafe_allow_html=True)
+    _msg=st.session_state.pop("mmun_msg",None)
+    if _msg: st.markdown(f'<div class="al-s">{_msg}</div>',unsafe_allow_html=True)
+    if "mmun_ver" not in st.session_state: st.session_state["mmun_ver"]=0
+    _man=mapa_minmax_un(cid,filial)
+    # Base: todos os produtos do estoque; previsão e sugestão vêm do último resultado do Motor (se houver)
+    base=pd.DataFrame({"Produto":df_est["Produto"].astype(str).drop_duplicates().values})
+    if "EstoqueAtual" in df_est.columns:
+        _est=df_est.assign(Produto=df_est["Produto"].astype(str)).groupby("Produto")["EstoqueAtual"].sum()
+        base["Estoque atual"]=base["Produto"].map(_est).round(0)
+    else:
+        base["Estoque atual"]=np.nan
+    r=None
+    if df_res is not None and not df_res.empty and "Produto" in df_res.columns:
+        r=df_res.copy(); r["Produto"]=r["Produto"].astype(str)
+        if "Filial" in r.columns and filial and filial!="(Todas as filiais)":
+            r=r[r["Filial"].astype(str)==str(filial)]
+        r=r.drop_duplicates("Produto").set_index("Produto")
+    _pend=set()
+    _pdf=load_cfgml_pendentes(cid,filial) if cid else None
+    if _pdf is not None and not _pdf.empty and "_ProdutoUnico" in _pdf.columns:
+        _pend=set(_pdf["_ProdutoUnico"].astype(str))
+    _alto=load_wape_alto(cid,filial) if cid else {}
+    _lib_sit=(load_wape_liberados(cid,filial)&set(load_wape_alto(cid,filial,incluir_liberados=True))) if cid else set()
+    def _sit(p):
+        if p in _alto: return "Produtos com WAPE maior que 50%"
+        if p in _lib_sit: return "Produtos com WAPE maior que 50% (enviado ao Motor)"
+        if r is not None and p in r.index:
+            _fp=str(r.at[p,"FontePrevisao"]) if "FontePrevisao" in r.columns else ""
+            if _fp.startswith("Mín/Máx manual"): return "Sem previsão (usa só o manual)"
+            _hc=r.at[p,"HistoricoCurto"] if "HistoricoCurto" in r.columns else ""
+            return _hc if isinstance(_hc,str) and _hc else "Com previsão"
+        if p in _pend: return "Histórico curto (menos de 12 meses): não enviado ao Motor"
+        return "Sem previsão"
+    base["Situação"]=base["Produto"].map(_sit)
+    _n_alto_tab=int((base["Situação"]=="Produtos com WAPE maior que 50%").sum())
+    if _n_alto_tab>0:
+        st.markdown(f'<div class="al-w">🚨 {_n_alto_tab} produto(s) estão como <b>"Produtos com WAPE maior que 50%"</b>: a previsão deles errou demais na Validação e eles '
+            f'<b>ainda não foram enviados ao Motor</b>, então ficam fora e sem sugestão. Para entrar, envie pela tabela "enviar ao Motor" (Config Avançado → Resultado) ou digite o Mín e o Máx manual dele. '
+            f'Use o filtro "Só WAPE maior que 50%" para ver só esses.</div>',unsafe_allow_html=True)
+    def _col(nome):
+        return base["Produto"].map(r[nome]) if (r is not None and nome in r.columns) else pd.Series([np.nan]*len(base))
+    _dem=pd.to_numeric(_col("DemandaPrevMes(un)"),errors="coerce")
+    base["Demanda prev./mês (un)"]=_dem.round(0)
+    _ms=pd.to_numeric(_col("MinSugUn"),errors="coerce"); _xs=pd.to_numeric(_col("MaxSugUn"),errors="coerce")
+    _mc=(pd.to_numeric(_col("MinDias"),errors="coerce")*_dem/30); _xc=(pd.to_numeric(_col("MaxDias"),errors="coerce")*_dem/30)
+    _is_man=base["Produto"].isin(list(_man.keys()))
+    base["Mín sugerido (un)"]=_ms.where(_ms.notna(),_mc.where(~_is_man)).round(0)
+    base["Máx sugerido (un)"]=_xs.where(_xs.notna(),_xc.where(~_is_man)).round(0)
+    _m_alto=base["Produto"].isin(list(_alto.keys()))
+    for _c_alto in ["Demanda prev./mês (un)","Mín sugerido (un)","Máx sugerido (un)"]:
+        base.loc[_m_alto,_c_alto]=np.nan
+    base["Mín manual (un)"]=base["Produto"].map(lambda p:_man[p][0] if p in _man else np.nan)
+    base["Máx manual (un)"]=base["Produto"].map(lambda p:_man[p][1] if p in _man else np.nan)
+    # Informativas: a curva do produto e os dias de Mín/Máx que ela define (em branco quando o produto tem Mín/Máx manual ou WAPE alto)
+    base["Classe"]=_col("Classe").fillna("").astype(str)
+    base["Mín (dias)"]=pd.to_numeric(_col("MinDias"),errors="coerce").where(~_is_man)
+    base["Máx (dias)"]=pd.to_numeric(_col("MaxDias"),errors="coerce").where(~_is_man)
+    base.loc[_m_alto,["Mín (dias)","Máx (dias)"]]=np.nan
+    _cm_mm=_col("ComoMinMax").fillna("").astype(str); _lg_mm=_col("MinMaxLogica").fillna("").astype(str)
+    base["Como foi calculado"]=np.where(_cm_mm!="",_cm_mm,np.where(_lg_mm=="Por curva","Dias da curva (política manual por Curva ligada, ou o Motor foi rodado antes desta regra: rode o Motor de novo).",""))
+    base.loc[_is_man|_m_alto,"Como foi calculado"]=""
+    base.loc[_lg_mm.eq("Exceção por produto").values&~(_is_man|_m_alto).values,"Como foi calculado"]="Exceção por produto (definida por você ou pelo Fator de Risco)"
+    with st.expander("📐 Como o Mín e o Máx de cada produto são calculados (e a base teórica)"):
+        st.markdown(
+            "**Passo a passo, para cada produto:**\n\n"
+            "1. **Lead time** (o prazo do fornecedor): o que você informou; se não houver, o aprendido dos pedidos (botão 🎯); se não houver, o estimado (marcado como estimado).\n"
+            "2. **Variação das vendas**: desvio ÷ média das vendas mensais em R$ do próprio produto (mínimo 3 meses; limitada a 150%). Sem 3 meses, usa a mediana da curva.\n"
+            "3. **Folga** = a **maior** entre (a) a **folga de segurança** = fator do nível de serviço da curva × variação × √(30 × lead time) e (b) a **folga de atraso do fornecedor** (a que você já cadastra). "
+            "Os fatores são 1,64 (95%), 1,28 (90%), 1,04 (85%), 0,84 (80%) e 0,52 (70%); os níveis padrão são A 95%, B 90%, C 85%, D 80%, E 70% (tabela nas Opções do Motor).\n"
+            "4. **Mín (dias)** = lead time + folga. É o ponto em que o Motor manda comprar.\n"
+            "5. **Ciclo** = o maior entre o lead time e o ciclo da curva (A 14, B 21, C 30, D 45, E 60 dias).\n"
+            "6. **Máx (dias)** = Mín + ciclo. É até onde a compra repõe.\n\n"
+            "Exemplo: curva A, lead time 15, variação 40%, fornecedor sem folga de atraso: folga = 1,64 × 0,40 × √450 = 14; Mín = 29; ciclo = 15; Máx = 44.\n\n"
+            "**Em unidades:** Mín e Máx sugeridos = esses dias × a demanda prevista por dia. O Mín/Máx manual vence qualquer cálculo. A coluna **Como foi calculado** mostra a conta de cada produto.\n\n"
+            "**Por que assim:** o Mín é o *ponto de pedido* (cobre a venda durante a entrega mais uma margem de segurança) e o Máx é o nível até onde se repõe (o ponto de pedido mais o consumo de um ciclo de compra). "
+            "É a política clássica de estoque **(s, S)**, também chamada Mín/Máx. A curva ABC só decide quanto aceitar faltar (nível de serviço) e de quanto em quanto tempo repor.\n\n"
+            "**Referências:**\n\n"
+            "- Silver, E. A.; Pyke, D. F.; Peterson, R. *Inventory Management and Production Planning and Scheduling*. Wiley, 3ª ed., 1998 (ponto de pedido, estoque de segurança, nível de serviço e política (s, S)).\n"
+            "- Chopra, S.; Meindl, P. *Supply Chain Management: Strategy, Planning, and Operation*. Pearson (estoque de segurança e nível de serviço).\n"
+            "- Nahmias, S. *Production and Operations Analysis*. McGraw-Hill (modelos de reposição com ponto de pedido).\n"
+            "- Harris, F. W. *How Many Parts to Make at Once*. Factory, The Magazine of Management, 1913 (lote econômico, base da ideia de ciclo de reposição).\n\n"
+            "**O que é adaptação do sistema:** a fórmula clássica usa o desvio-padrão da demanda por período; aqui usamos a variação (desvio ÷ média) das vendas mensais do próprio produto, convertida em dias, porque é o dado mais confiável que existe. "
+            "Os níveis de serviço por curva, os ciclos por curva e a folga de atraso como piso são escolhas do sistema. É uma aproximação prática, e não um cálculo exato.")
+    _bm=base[(base["Classe"]!="")&base["Mín (dias)"].notna()]
+    if len(_bm)>0:
+        with st.expander("📊 Mediana de dias por curva (só para visualizar)"):
+            _rm=_bm.groupby("Classe").agg(Produtos=("Produto","count"),Min_medio=("Mín (dias)","median"),Min_de=("Mín (dias)","min"),Min_ate=("Mín (dias)","max"),Max_medio=("Máx (dias)","median"),Max_de=("Máx (dias)","min"),Max_ate=("Máx (dias)","max")).reset_index()
+            _rm["Mín (dias): mediana"]=_rm["Min_medio"].round(0).astype(int).astype(str)+" (de "+_rm["Min_de"].round(0).astype(int).astype(str)+" a "+_rm["Min_ate"].round(0).astype(int).astype(str)+")"
+            _rm["Máx (dias): mediana"]=_rm["Max_medio"].round(0).astype(int).astype(str)+" (de "+_rm["Max_de"].round(0).astype(int).astype(str)+" a "+_rm["Max_ate"].round(0).astype(int).astype(str)+")"
+            st.dataframe(_rm[["Classe","Produtos","Mín (dias): mediana","Máx (dias): mediana"]],hide_index=True,use_container_width=True)
+            st.caption("A mediana (o produto do meio) é só para ver o conjunto. O Motor usa o Mín/Máx de cada produto (ou os dias da política manual por Curva, se ela estiver ligada). Produto com Mín/Máx manual não entra na mediana.")
+    c1,c2,c3=st.columns([2,2,1])
+    _busca=c1.text_input("🔎 Buscar produto",key="mmun_busca",placeholder="Digite parte do código ou nome")
+    _modo=c2.selectbox("Mostrar",["Todos","Só com Mín/Máx manual","Só sem previsão","Só histórico curto","Só WAPE maior que 50%"],key="mmun_modo")
+    c3.metric("Com manual",len(_man))
+    v=base
+    if _busca: v=v[v["Produto"].str.upper().str.contains(_busca.strip().upper(),na=False,regex=False)]
+    if _modo=="Só com Mín/Máx manual": v=v[v["Produto"].isin(list(_man.keys()))]
+    elif _modo=="Só sem previsão": v=v[v["Situação"].str.startswith("Sem previsão")]
+    elif _modo=="Só histórico curto": v=v[v["Situação"].str.startswith("Histórico curto")]
+    elif _modo=="Só WAPE maior que 50%": v=v[v["Situação"].str.startswith("Produtos com WAPE maior que 50%")]
+    _LIM=1000
+    if len(v)>_LIM: st.caption(f"Mostrando os primeiros {_LIM} de {len(v)} produtos. Use a busca para achar os outros.")
+    v=v.head(_LIM).reset_index(drop=True)
+    _disp=v.copy()
+    for _c_num in ["Estoque atual","Demanda prev./mês (un)","Mín sugerido (un)","Máx sugerido (un)","Mín (dias)","Máx (dias)"]:
+        _disp[_c_num]=_disp[_c_num].map(lambda x:"" if pd.isna(x) else f"{x:.0f}").astype(object)
+    for _c_man in ["Mín manual (un)","Máx manual (un)"]:
+        _disp[_c_man]=_disp[_c_man].map(lambda x:"" if pd.isna(x) else (f"{x:.0f}" if float(x)==int(float(x)) else f"{x}")).astype(object)
+    _cfg_cols={"Mín manual (un)":st.column_config.TextColumn("Mín manual (un)",help="Digite um número (unidades). Deixe em branco para usar o sugerido."),
+               "Máx manual (un)":st.column_config.TextColumn("Máx manual (un)",help="Digite um número (unidades). Deixe em branco para usar o sugerido.")}
+    _cfg_cols["Classe"]=st.column_config.TextColumn("Classe",help="Curva do produto. É ela que define os dias de Mín e Máx abaixo.")
+    _cfg_cols["Mín (dias)"]=st.column_config.TextColumn("Mín (dias)",help="Dias de estoque em que a política da curva manda comprar. Vezes a demanda por dia dá o Mín sugerido em unidades. Em branco se o produto tem Mín/Máx manual ou ficou fora da previsão.")
+    _cfg_cols["Máx (dias)"]=st.column_config.TextColumn("Máx (dias)",help="Dias de estoque até onde a compra repõe. Vezes a demanda por dia dá o Máx sugerido em unidades. Em branco se o produto tem Mín/Máx manual ou ficou fora da previsão.")
+    _cfg_cols["Como foi calculado"]=st.column_config.TextColumn("Como foi calculado",help="A conta do Mín/Máx em dias deste produto: lead time + folga de segurança, ciclo e Máx. Aparece depois de rodar o Motor de Compras.",width="large")
+    _ed=st.data_editor(_disp,hide_index=True,use_container_width=True,height=min(520,45+35*max(1,len(v))),
+        key=f"mmun_ed_{st.session_state['mmun_ver']}_{abs(hash((_busca,_modo)))}",
+        disabled=["Produto","Situação","Estoque atual","Demanda prev./mês (un)","Mín sugerido (un)","Máx sugerido (un)","Classe","Mín (dias)","Máx (dias)","Como foi calculado"],column_config=_cfg_cols,
+        column_order=["Produto","Classe","Estoque atual","Situação","Demanda prev./mês (un)","Mín (dias)","Máx (dias)","Mín sugerido (un)","Máx sugerido (un)","Mín manual (un)","Máx manual (un)","Como foi calculado"])
+    _tx=lambda c:_ed[c].fillna("").astype(str).str.strip().replace({"None":"","nan":""}).str.replace(",",".",regex=False)
+    _t_mn=_tx("Mín manual (un)"); _t_mx=_tx("Máx manual (un)")
+    _mn=pd.to_numeric(_t_mn.replace({"":np.nan}),errors="coerce"); _mx=pd.to_numeric(_t_mx.replace({"":np.nan}),errors="coerce")
+    _texto_ruim=((_t_mn!="")&_mn.isna())|((_t_mx!="")&_mx.isna())
+    _meio=(_mn.notna()!=_mx.notna())&~_texto_ruim
+    _inv=(_mn.notna()&_mx.notna()&(_mx<_mn))|(_mn<0)|(_mx<0)|_texto_ruim
+    if _meio.any(): st.markdown(f'<div class="al-w">⚠️ {int(_meio.sum())} produto(s) com só um dos campos preenchido. Preencha Mín e Máx, ou apague os dois.</div>',unsafe_allow_html=True)
+    if _inv.any(): st.markdown(f'<div class="al-w">⚠️ {int(_inv.sum())} produto(s) com valor inválido (texto, negativo ou Máximo menor que o Mínimo). Corrija para poder salvar.</div>',unsafe_allow_html=True)
+    b1,b2,b3=st.columns(3)
+    _salvar=b1.button("💾 Salvar Mín/Máx manual",key="mmun_salvar",use_container_width=True,disabled=bool(_meio.any() or _inv.any()))
+    _copiar=b2.button("📋 Usar o sugerido como manual (itens exibidos)",key="mmun_copiar",use_container_width=True)
+    _conf=b3.checkbox("Confirmo apagar todos os manuais desta filial",key="mmun_conf_limpar")
+    _limpar=b3.button("🗑️ Limpar todos os manuais",key="mmun_limpar",use_container_width=True,disabled=not _conf)
+    def _gravar(novo):
+        _d=pd.DataFrame([{"Produto":k,"MinUn":a,"MaxUn":b} for k,(a,b) in novo.items()])
+        if cid: save_minmax_un(cid,_d,filial)
+        st.session_state["mmun_ver"]+=1
+    if _salvar:
+        novo=dict(_man)
+        for i,p in enumerate(_ed["Produto"].tolist()):
+            if pd.notna(_mn.iloc[i]) and pd.notna(_mx.iloc[i]): novo[p]=(float(_mn.iloc[i]),float(_mx.iloc[i]))
+            else: novo.pop(p,None)
+        _gravar(novo)
+        st.session_state["mmun_msg"]=f"✅ Mín/Máx manual salvo: {len(novo)} produto(s) nesta filial. Rode o Motor desta filial para aplicar."
+        st.rerun()
+    if _copiar:
+        novo=dict(_man); n=0
+        for i,p in enumerate(v["Produto"].tolist()):
+            a=v.at[i,"Mín sugerido (un)"]; b=v.at[i,"Máx sugerido (un)"]
+            if pd.notna(a) and pd.notna(b): novo[p]=(float(a),float(b)); n+=1
+        _gravar(novo)
+        st.session_state["mmun_msg"]=f"✅ {n} produto(s) receberam o sugerido como Mín/Máx manual. Edite o que quiser e rode o Motor desta filial."
+        st.rerun()
+    if _limpar:
+        _gravar({})
+        st.session_state["mmun_msg"]="✅ Todos os Mín/Máx manuais desta filial foram apagados. Rode o Motor desta filial para voltar ao sugerido."
+        st.rerun()
+
+
 def path_config_compras(cid): return os.path.join(PASTA,f"{gid(cid)}_config_compras.json")
 
 def save_config_compras(cid):
@@ -5123,6 +6355,8 @@ def save_leadtime_compras(cid,filial=None):
         "categoria":[[k[0],k[1],v] for k,v in st.session_state.get("compras_leadtime_categoria",{}).items()],
         "fornecedor":st.session_state.get("compras_leadtime_fornecedor",{}),
         "catalogo":st.session_state.get("compras_leadtime_catalogo",15),
+        "folga_global":st.session_state.get("compras_folga_atraso_global",0),
+        "folga_fornecedor":st.session_state.get("compras_folga_atraso_fornecedor",{}),
         "ultimo_nivel":st.session_state.get("compras_nivel_lead"),
     }
     with open(path_leadtime_compras(cid,filial),"w",encoding="utf-8") as f:
@@ -5139,6 +6373,8 @@ def load_leadtime_compras(cid,filial=None):
             "compras_leadtime_categoria":{(item[0],item[1]):item[2] for item in dados.get("categoria",[])},
             "compras_leadtime_fornecedor":dados.get("fornecedor",{}),
             "compras_leadtime_catalogo":dados.get("catalogo",15),
+            "compras_folga_atraso_global":dados.get("folga_global",0),
+            "compras_folga_atraso_fornecedor":dados.get("folga_fornecedor",{}),
         }
         if dados.get("ultimo_nivel"):
             resultado["compras_nivel_lead"]=dados["ultimo_nivel"]
@@ -6042,6 +7278,9 @@ def preparar_cenario_motor(df_res,politica=None):
                 _mn=_mn.where(~_tem_exc,_emin)
                 _mx=_mx.where(~_tem_exc,_emax)
                 _n_exc_pol=int(d.loc[_tem_exc,"Produto"].nunique())
+            if "MinMaxLogica" in d.columns:
+                _pp=d["MinMaxLogica"].astype(str).eq("Por produto")   # botão "Mín/Máx por produto": vale o Mín/Máx de cada produto, não o da curva
+                _mn=_mn.where(~_pp,pd.to_numeric(d["MinDias"],errors="coerce")); _mx=_mx.where(~_pp,pd.to_numeric(d["MaxDias"],errors="coerce"))
             _okc=_mn.notna()&_mx.notna()
             d["MinDiasEf"]=_mn.where(_okc,d["MinDias"])
             d["DiasAlvo"]=((_mn+_mx)/2).where(_okc,d["DiasAlvo"])
@@ -6191,6 +7430,45 @@ def load_cfgml_fora_previsao(cid,filial=None):
     if not os.path.exists(p): return None
     try:
         return pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig")
+    except: return None
+
+def path_cfgml_pendentes(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_cfgml_pendentes__{_sufixo_filial(filial)}.csv")
+
+def save_cfgml_pendentes(cid,df,filial=None,remover=None):
+    # Produtos de 6 a 11 meses aguardando a decisão do usuário (enviar ou não ao Motor de Compras).
+    # Upsert por _ProdutoUnico: troca as linhas dos produtos recalculados e tira os de "remover".
+    p=path_cfgml_pendentes(cid,filial)
+    df_antigo=None
+    if os.path.exists(p):
+        try: df_antigo=pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig")
+        except: df_antigo=None
+    df_novo=df.copy() if df is not None else pd.DataFrame()
+    for col in ["previsao","rank"]:
+        if col in df_novo.columns:
+            df_novo[col]=df_novo[col].apply(lambda x: json.dumps(x) if x is not None else None)
+    tirar=set(remover or [])
+    if not df_novo.empty and "_ProdutoUnico" in df_novo.columns: tirar|=set(df_novo["_ProdutoUnico"])
+    if df_antigo is not None and "_ProdutoUnico" in df_antigo.columns:
+        df_antigo=df_antigo[~df_antigo["_ProdutoUnico"].isin(tirar)]
+        df_final=pd.concat([df_antigo,df_novo],ignore_index=True) if not df_novo.empty else df_antigo
+    else:
+        df_final=df_novo
+    if df_final is None or df_final.empty:
+        if os.path.exists(p):
+            try: os.remove(p)
+            except: pass
+        return
+    df_final.to_csv(p,sep=";",decimal=",",index=False,encoding="utf-8-sig")
+
+def load_cfgml_pendentes(cid,filial=None):
+    p=path_cfgml_pendentes(cid,filial)
+    if not os.path.exists(p): return None
+    try:
+        df=pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig")
+        for col in ["previsao","rank"]:
+            if col in df.columns:
+                df[col]=df[col].apply(lambda x: json.loads(x) if pd.notna(x) and x else None)
+        return df
     except: return None
 
 def path_validacao_full(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_validacao_ml_full__{_sufixo_filial(filial)}.json")
@@ -6807,14 +8085,10 @@ with st.sidebar:
     st.markdown('<div style="background:#0F6E56;color:#9FE1CB;font-size:.68rem;font-weight:700;'
                 'letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:5px;'
                 'display:inline-block;margin-bottom:4px">IMPORTAR</div>',unsafe_allow_html=True)
-    if st.button("🧭 Assistente de Conexão", key="sb_assistente", use_container_width=True): ir("assistente_conexao")
-    if st.button("📊 Financeiro",  key="sb_importar",   use_container_width=True): ir("importar")
-    if st.button("🔗 ERP",  key="sb_erp",         use_container_width=True): ir("erp")
-    if st.button("📈 Vendas", key="sb_importar_vendas", use_container_width=True): ir("importar_vendas")
-    if st.button("📦 Fornecedores (Prazo/Qualidade/OTIF)", key="sb_importar_fornecedores", use_container_width=True): ir("importar_fornecedores")
+    # Importação organizada: Financeiro, ERP, Vendas, Fornecedores e Recebidos ficam DENTRO do Assistente de Conexão.
     _n_pend_sb=len(load_pendentes(st.session_state.cid)) if st.session_state.cid else 0
-    _label_pend_sb=f"📬 Recebidos ({_n_pend_sb})" if _n_pend_sb else "📬 Recebidos"
-    if st.button(_label_pend_sb, key="sb_recebidos", use_container_width=True): ir("recebidos")
+    _label_ass_sb=f"🧭 Assistente de Conexão · 📬 {_n_pend_sb}" if _n_pend_sb else "🧭 Assistente de Conexão"
+    if st.button(_label_ass_sb, key="sb_assistente", use_container_width=True): ir("assistente_conexao")
 
     st.divider()
     st.markdown('<div style="background:#0F6E56;color:#9FE1CB;font-size:.68rem;font-weight:700;'
@@ -6866,6 +8140,98 @@ st.markdown("""<style>
 section[data-testid="stSidebar"],section[data-testid="stSidebar"]>div,div[data-testid="stSidebarContent"]{
   background:linear-gradient(180deg,#0B1A33 0%,#050D1C 100%)!important;background-color:#0B1A33!important;}
 </style>""",unsafe_allow_html=True)
+
+def path_wape_alto(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_wape_alto__{_sufixo_filial_compras(filial)}.csv")
+
+def path_wape_liberados(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_wape_alto_liberados__{_sufixo_filial_compras(filial)}.csv")
+
+def load_wape_liberados(cid,filial=None):
+    # Produtos com WAPE acima de 50% que o usuário mandou para o Motor de Compras (usam a previsão do Cenário).
+    p=path_wape_liberados(cid,filial)
+    if not cid or not os.path.exists(p): return set()
+    try:
+        return set(pd.read_csv(p,sep=";",encoding="utf-8-sig",dtype={"Produto":str})["Produto"].astype(str))
+    except: return set()
+
+def save_wape_liberados(cid,liberados,filial=None):
+    if not cid: return
+    p=path_wape_liberados(cid,filial)
+    if not liberados:
+        if os.path.exists(p):
+            try: os.remove(p)
+            except: pass
+        return
+    pd.DataFrame({"Produto":sorted(str(x) for x in liberados)}).to_csv(p,sep=";",index=False,encoding="utf-8-sig")
+
+def path_obsoletos(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_produtos_obsoletos__{_sufixo_filial_compras(filial)}.csv")
+
+def load_obsoletos(cid,filial=None):
+    # Produtos que o comprador marcou como obsoletos / fora de linha (por filial). O Motor de Compras não sugere compra deles.
+    p=path_obsoletos(cid,filial)
+    if not cid or not os.path.exists(p): return set()
+    try:
+        return set(pd.read_csv(p,sep=";",encoding="utf-8-sig",dtype={"Produto":str})["Produto"].astype(str))
+    except: return set()
+
+def save_obsoletos(cid,obsoletos,filial=None):
+    if not cid: return
+    p=path_obsoletos(cid,filial)
+    if not obsoletos:
+        if os.path.exists(p):
+            try: os.remove(p)
+            except: pass
+        return
+    pd.DataFrame({"Produto":sorted(str(x) for x in obsoletos)}).to_csv(p,sep=";",index=False,encoding="utf-8-sig")
+
+def load_wape_alto(cid,filial=None,incluir_liberados=False):
+    # Produtos que a Validação achou com WAPE acima de 50% (por filial). Devolve {produto: WAPE}.
+    p=path_wape_alto(cid,filial)
+    if not cid or not os.path.exists(p): return {}
+    try:
+        df=pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str})   # código como TEXTO (senão vira número e perde o zero / ganha ".0")
+        _d_alto={str(_p):float(_w) for _p,_w in zip(df["Produto"],df["WAPE"]) if pd.notna(_w)}
+        if not incluir_liberados:
+            _lib_alto=load_wape_liberados(cid,filial)
+            _d_alto={_k:_v for _k,_v in _d_alto.items() if _k not in _lib_alto}
+        return _d_alto
+    except: return {}
+
+def save_wape_alto(cid,validados,altos,filial=None):
+    # Troca só os produtos DESTA validação (os de outras categorias/curvas ficam como estavam).
+    if not cid: return
+    atual=load_wape_alto(cid,filial,incluir_liberados=True)
+    novo={k:v for k,v in atual.items() if k not in validados}
+    novo.update({str(k):round(float(v),1) for k,v in altos.items()})
+    if novo==atual: return
+    p=path_wape_alto(cid,filial)
+    if not novo:
+        if os.path.exists(p):
+            try: os.remove(p)
+            except: pass
+        return
+    pd.DataFrame({"Produto":list(novo.keys()),"WAPE":list(novo.values())}).to_csv(p,sep=";",decimal=",",index=False,encoding="utf-8-sig")
+
+def separar_wape_alto(df_val,limite=50):
+    """Tira da Validação os produtos com WAPE acima de `limite`% — previsão que errou demais não
+    deve contar como previsão. Eles ficam como os "sem previsão": fora do Motor de Compras, a
+    menos que o usuário defina um Mín/Máx manual pra eles. Devolve (df_sem_eles, tabela_dos_separados)."""
+    _vazio=pd.DataFrame()
+    if df_val is None or len(df_val)==0 or not {"Produto","Previsto","Real"}.issubset(df_val.columns):
+        return df_val,_vazio
+    _erro=(df_val["Previsto"]-df_val["Real"]).abs().groupby(df_val["Produto"]).sum()
+    _real=df_val["Real"].abs().groupby(df_val["Produto"]).sum()
+    _w=(_erro/_real.where(_real>0)*100)
+    _alto=_w[_w>limite].dropna()
+    if _alto.empty:
+        return df_val,_vazio
+    _t=pd.DataFrame({"Produto":_alto.index,"WAPE":_alto.values})
+    if "Modelo" in df_val.columns:
+        _t["Modelo"]=_t["Produto"].map(df_val.groupby("Produto")["Modelo"].first())
+    return df_val[~df_val["Produto"].isin(_alto.index)].copy(),_t.sort_values("WAPE",ascending=False).reset_index(drop=True)
+
+def voltar_assistente(chave):
+    # Atalho de volta ao Assistente de Conexão, nas páginas de importação.
+    if st.button("← Voltar ao Assistente de Conexão",key=f"voltar_ass_{chave}"): ir("assistente_conexao")
 
 def hdr(titulo,sub=""):
     st.markdown(f'''<div style="background:radial-gradient(120% 140% at 15% 0%,rgba(249,224,167,.35) 0%,rgba(249,224,167,0) 45%),linear-gradient(150deg,#7A5A1E 0%,#4A3510 55%,#7A5A1E 100%);border:1px solid rgba(217,189,130,.55);border-top:2px solid #D9BD82;
@@ -7282,7 +8648,7 @@ Cada base funciona sozinha, mas as análises ficam mais completas quando as base
         'arquivo de exemplo de cada tipo de dado manualmente. Isso confirma que os dados estão sendo entendidos '
         'corretamente <b>antes</b> de qualquer coisa rodar sozinha — automatizar um processo com dado errado é o '
         'maior risco de qualquer integração.</div>',unsafe_allow_html=True)
-    st.caption("O NetExame tem 6 pontos de entrada de dado — clique no que você quer enviar primeiro:")
+    st.caption("O NetExame tem 8 pontos de entrada de dado — clique no que você quer enviar primeiro:")
     ca1,ca2,ca3=st.columns(3)
     if ca1.button("📊 Financeiro\n(DRE/Balanço/Fluxo)",use_container_width=True): ir("importar")
     if ca2.button("📈 Vendas",use_container_width=True): ir("importar_vendas")
@@ -7291,6 +8657,12 @@ Cada base funciona sozinha, mas as análises ficam mais completas quando as base
     if ca4.button("💰 Contas a Pagar",use_container_width=True): ir("fluxo_compras")
     if ca5.button("💵 Contas a Receber",use_container_width=True): ir("fluxo_compras")
     if ca6.button("📦 Fornecedores\n(Prazo/Qualidade/OTIF)",use_container_width=True): ir("importar_fornecedores")
+    ca7,ca8,ca9=st.columns(3)
+    if ca7.button("📉 Perdas\n(opcional)",use_container_width=True): ir("importar_perdas")
+    if ca8.button("📈 Vendas recentes\n(acompanhar previsão)",use_container_width=True): ir("importar_vendas_recentes")
+    _n_pend_ass=len(load_pendentes(st.session_state.cid))
+    st.caption("Arquivos que chegam por e-mail ou pasta ficam numa fila até você confirmar cada um:")
+    if st.button(f"📬 Recebidos — fila de arquivos para confirmar ({_n_pend_ass})",use_container_width=True,key="ass_recebidos_fixo"): ir("recebidos")
 
     st.markdown("---")
     st.markdown("### 🧭 Depois do primeiro envio — como automatizar pra sempre")
@@ -7479,6 +8851,7 @@ elif pg=="config":
 # ── IMPORTAR ────────────────────────────────────────
 elif pg=="importar":
     hdr("📊 Financeiro","A IA lê qualquer layout — DRE horizontal, vertical, PDF, CSV, Excel")
+    voltar_assistente("importar")
     if not st.session_state.cid:
         st.markdown('<div class="al-w">⚠️ Cadastre e selecione um cliente primeiro.</div>',unsafe_allow_html=True); st.stop()
     if not st.session_state.api_key:
@@ -7858,18 +9231,108 @@ elif pg=="importar":
             st.dataframe(df_ex,use_container_width=True,height=400)
 
 # ── ERP ─────────────────────────────────────────────
+elif pg=="importar_perdas":
+    hdr("📉 Importar Perdas e Baixas","Quebra, vencimento, furto, avaria — alimenta a análise de perdas e o diagnóstico do estoque")
+    voltar_assistente("importar_perdas")
+    st.markdown('<div class="al-i">Perdas são baixas de estoque que não são venda: quebra, vencimento, furto, avaria. Suba o arquivo de baixas do ERP (1 linha por baixa) ou use o link de envio fornecido pela NetExame. <b>É opcional:</b> sem arquivo ou link, nada muda no resto do sistema.</div>',unsafe_allow_html=True)
+    _modelo_perd="Produto;Filial;Data;Quantidade;Motivo;Valor\nPC000001;Loja Centro;05/12/2026;2;Quebra;\n"
+    st.download_button("📥 Baixar planilha modelo de perdas",_modelo_perd.encode("utf-8-sig"),file_name="modelo_perdas.csv",key="perd_modelo",use_container_width=True)
+    st.caption("Obrigatórias: Produto, Data (dd/mm/aaaa) e Quantidade. Opcionais: Filial, Motivo e Valor (se vazio, usa Quantidade × custo unitário do estoque). "
+               "Reenviar a mesma baixa (Produto, Filial, Data e Motivo) substitui a anterior; as demais são mantidas.")
+    _up_perd=st.file_uploader("Envie o arquivo de perdas (.csv)",type=["csv"],key="perd_upload")
+    if _up_perd is not None:
+        try:
+            _raw_perd=pd.read_csv(_up_perd,sep=";",decimal=",",encoding="utf-8-sig",dtype=str)
+            _novo_perd,_msg_perd=preparar_perdas(_raw_perd)
+        except Exception as _e_perd:
+            _novo_perd,_msg_perd=None,f"Não consegui ler o arquivo: {_e_perd}"
+        if _novo_perd is None:
+            st.markdown(f'<div class="al-d">❌ {_msg_perd}</div>',unsafe_allow_html=True)
+        else:
+            st.markdown(f'<div class="al-s">✅ {len(_novo_perd)} baixas válidas de {_novo_perd["Produto"].nunique()} produtos{_msg_perd}.</div>',unsafe_allow_html=True)
+            st.dataframe(_novo_perd.head(20),use_container_width=True,hide_index=True)
+            if st.button("💾 Salvar perdas",key="perd_salvar",use_container_width=True) and st.session_state.cid:
+                save_perdas(st.session_state.cid,_novo_perd)
+                st.markdown('<div class="al-s">✅ Perdas salvas.</div>',unsafe_allow_html=True)
+    _perd_ok=load_perdas(st.session_state.cid) if st.session_state.cid else None
+    st.markdown("---")
+    if _perd_ok is not None and not _perd_ok.empty:
+        st.markdown(f'<div class="al-s">📂 Perdas salvas neste cliente: <b>{len(_perd_ok)}</b> baixas de <b>{_perd_ok["Produto"].nunique()}</b> produtos, de {_perd_ok["Data"].min().strftime("%d/%m/%Y")} a {_perd_ok["Data"].max().strftime("%d/%m/%Y")}.</div>',unsafe_allow_html=True)
+        if st.button("📊 Ver a análise de perdas (tela de Compras)",key="perd_ver_analise",use_container_width=True): ir("compras")
+        _sn_perd=st.text_input("Senha master para apagar todas as perdas",type="password",key="perd_senha")
+        if st.button("🗑 Apagar todas as perdas",key="perd_apagar"):
+            if _sn_perd==SENHA_MASTER:
+                try: os.remove(path_perdas(st.session_state.cid))
+                except Exception: pass
+                st.rerun()
+            else:
+                st.error("❌ Senha master incorreta — nada foi apagado.")
+    else:
+        st.markdown('<div class="al-i">ℹ️ Nenhuma perda salva ainda neste cliente.</div>',unsafe_allow_html=True)
+
+elif pg=="importar_vendas_recentes":
+    hdr("📈 Importar Vendas Recentes","Só para acompanhar a previsão: separa venda real de perda sem registro. Não entra no ML nem no Motor")
+    voltar_assistente("importar_vendas_recentes")
+    st.markdown('<div class="al-i">Suba aqui as vendas <b>feitas depois da última rodada do Motor</b>, no mesmo formato do arquivo de vendas (Produto, Emissao, Quantidade, Vlr.Total, Filial). '
+                'Elas servem para comparar a venda real com a prevista e descobrir se a diferença de estoque foi venda, perda ou erro. '
+                '<b>Não alteram o histórico de vendas nem a previsão.</b> Quando o mês fechar, envie o arquivo de vendas completo de sempre e rode o Motor de novo.</div>',unsafe_allow_html=True)
+    _ult_rod=ultima_rodada_motor(st.session_state.cid) if st.session_state.cid else None
+    if _ult_rod is not None:
+        st.markdown(f'<div class="al-s">📅 Última rodada do Motor: <b>{_ult_rod.strftime("%d/%m/%Y")}</b>. Só as vendas depois dessa data entram na comparação.</div>',unsafe_allow_html=True)
+    else:
+        st.markdown('<div class="al-w">⚠️ Nenhuma rodada do Motor encontrada ainda. Rode o Motor de compras antes.</div>',unsafe_allow_html=True)
+    _modelo_vr="Produto;Categoria;Emissao;Quantidade;Vlr.Total;Filial\nPC000001;Motor;08/12/2026;2;336,50;Loja Centro\n"
+    st.download_button("📥 Baixar planilha modelo de vendas recentes",_modelo_vr.encode("utf-8-sig"),file_name="modelo_vendas_recentes.csv",key="vr_modelo",use_container_width=True)
+    st.caption("Obrigatórias: Produto, Emissao (dd/mm/aaaa) e Quantidade. Opcionais: Filial e Vlr.Total. Reenviar a mesma venda (Produto, Filial e data) substitui a anterior; as demais são mantidas.")
+    _up_vr=st.file_uploader("Envie o arquivo de vendas recentes (.csv)",type=["csv"],key="vr_upload")
+    if _up_vr is not None:
+        try:
+            _raw_vr=pd.read_csv(_up_vr,sep=";",decimal=",",encoding="utf-8-sig",dtype=str)
+            _novo_vr,_msg_vr=preparar_vendas_recentes(_raw_vr)
+        except Exception as _e_vr:
+            _novo_vr,_msg_vr=None,f"Não consegui ler o arquivo: {_e_vr}"
+        if _novo_vr is None:
+            st.markdown(f'<div class="al-d">❌ {_msg_vr}</div>',unsafe_allow_html=True)
+        else:
+            st.markdown(f'<div class="al-s">✅ {len(_novo_vr)} linhas válidas de {_novo_vr["Produto"].nunique()} produtos, de {_novo_vr["Data"].min().strftime("%d/%m/%Y")} a {_novo_vr["Data"].max().strftime("%d/%m/%Y")}{_msg_vr}.</div>',unsafe_allow_html=True)
+            if _ult_rod is not None:
+                _n_antes=int((_novo_vr["Data"]<_ult_rod).sum())
+                if _n_antes>0:
+                    st.markdown(f'<div class="al-w">⚠️ {_n_antes} linha(s) são de antes da última rodada do Motor. Elas serão guardadas, mas só entram se você comparar rodadas mais antigas.</div>',unsafe_allow_html=True)
+            st.dataframe(_novo_vr.head(20),use_container_width=True,hide_index=True)
+            if st.button("💾 Salvar vendas recentes",key="vr_salvar",use_container_width=True) and st.session_state.cid:
+                save_vendas_recentes(st.session_state.cid,_novo_vr)
+                st.markdown('<div class="al-s">✅ Vendas recentes salvas. Abra o "Histórico do Motor" na tela de Compras para ver a comparação com a venda real.</div>',unsafe_allow_html=True)
+    _vr_ok=load_vendas_recentes(st.session_state.cid) if st.session_state.cid else None
+    st.markdown("---")
+    if _vr_ok is not None and not _vr_ok.empty:
+        st.markdown(f'<div class="al-s">📂 Vendas recentes salvas neste cliente: <b>{len(_vr_ok)}</b> linhas de <b>{_vr_ok["Produto"].nunique()}</b> produtos, de {_vr_ok["Data"].min().strftime("%d/%m/%Y")} a {_vr_ok["Data"].max().strftime("%d/%m/%Y")}.</div>',unsafe_allow_html=True)
+        if st.button("📊 Ver a comparação (tela de Compras)",key="vr_ver",use_container_width=True): ir("compras")
+        _sn_vr=st.text_input("Senha master para apagar as vendas recentes",type="password",key="vr_senha")
+        if st.button("🗑 Apagar todas as vendas recentes",key="vr_apagar"):
+            if _sn_vr==SENHA_MASTER:
+                try: os.remove(path_vendas_recentes(st.session_state.cid))
+                except Exception: pass
+                st.rerun()
+            else:
+                st.error("❌ Senha master incorreta — nada foi apagado.")
+    else:
+        st.markdown('<div class="al-i">ℹ️ Nenhuma venda recente salva ainda neste cliente.</div>',unsafe_allow_html=True)
+
 elif pg=="importar_fornecedores":
     hdr("📦 Importar Desempenho de Fornecedores","Calcula Prazo, Qualidade e OTIF automaticamente a partir dos pedidos reais — não é mais preciso digitar o percentual de cabeça")
+    voltar_assistente("importar_fornecedores")
 
     st.markdown('<div class="al-i">Em vez de estimar o percentual de cada fornecedor, suba uma planilha com os '
         'pedidos recebidos (1 linha por produto do pedido) e o sistema calcula os 3 indicadores a partir do fato: '
         '<b>Prazo</b> = % dos pedidos entregues até a data prevista; <b>Qualidade</b> = % dos itens recebidos sem '
         'divergência/defeito; <b>OTIF</b> = % dos pedidos que vieram completos E no prazo, ao mesmo tempo.</div>',unsafe_allow_html=True)
 
-    _modelo_forn_csv=("Fornecedor;Pedido;Produto;Qtd Pedida;Qtd Recebida;Qtd Divergencia;Data Prevista;Data Real;Data Pedido\n"
-        "Fornecedor Exemplo;P0001;Produto Exemplo;100;100;0;10/01/2025;09/01/2025;02/01/2025\n")
+    _modelo_forn_csv=("Fornecedor;Pedido;Produto;Qtd Pedida;Qtd Recebida;Qtd Divergencia;Data Prevista;Data Real;Data Pedido;Filial\n"
+        "Fornecedor Exemplo;P0001;Produto Exemplo;100;100;0;10/01/2025;09/01/2025;02/01/2025;Loja Centro\n")
     st.download_button("📥 Baixar planilha modelo",_modelo_forn_csv.encode("utf-8-sig"),
         file_name="modelo_pedidos_fornecedores.csv",use_container_width=True)
+    st.caption("A coluna Filial é opcional, mas **necessária para pedidos em aberto** (Data Real em branco): sem ela, o Motor não sabe de qual loja é a mercadoria a caminho e não desconta da compra.")
     st.caption("A coluna Data Pedido (data em que o pedido foi feito) é opcional: com ela, o sistema mede também o lead time real de cada fornecedor.")
     st.caption("Datas no formato dd/mm/aaaa. Se um pedido tiver vários produtos, repita o Pedido numa linha pra "
         "cada Produto — Qtd Pedida/Recebida/Divergência ficam por linha (por produto), as datas são as mesmas "
@@ -7888,14 +9351,18 @@ elif pg=="importar_fornecedores":
                     'Baixe a planilha modelo acima e preencha nela.</div>',unsafe_allow_html=True)
             else:
                 df_forn_raw["Data Prevista"]=pd.to_datetime(df_forn_raw["Data Prevista"],format="%d/%m/%Y",errors="coerce")
+                _real_vazia_forn=df_forn_raw["Data Real"].isna()
                 df_forn_raw["Data Real"]=pd.to_datetime(df_forn_raw["Data Real"],format="%d/%m/%Y",errors="coerce")
                 if "Data Pedido" in df_forn_raw.columns:   # opcional: linha sem data do pedido continua valendo para Prazo, Qualidade e OTIF
                     df_forn_raw["Data Pedido"]=pd.to_datetime(df_forn_raw["Data Pedido"],format="%d/%m/%Y",errors="coerce")
-                _n_datas_invalidas=df_forn_raw["Data Prevista"].isna().sum()+df_forn_raw["Data Real"].isna().sum()
+                _n_datas_invalidas=df_forn_raw["Data Prevista"].isna().sum()+(df_forn_raw["Data Real"].isna()&~_real_vazia_forn).sum()
                 if _n_datas_invalidas>0:
                     st.markdown(f'<div class="al-w">⚠️ {_n_datas_invalidas} data(s) não reconhecida(s) (formato '
                         'esperado: dd/mm/aaaa) — essas linhas serão ignoradas no cálculo.</div>',unsafe_allow_html=True)
+                _abertos_forn=df_forn_raw[_real_vazia_forn&df_forn_raw["Data Prevista"].notna()].copy()
                 df_forn_raw=df_forn_raw.dropna(subset=["Data Prevista","Data Real"])
+                if len(_abertos_forn)>0:
+                    st.markdown(f'<div class="al-i">📦 {len(_abertos_forn)} linha(s) de pedido ainda <b>em aberto</b> (Data Real em branco). Elas não entram no Prazo/Qualidade/OTIF; ficam guardadas para avisar atraso na comparação do Motor.</div>',unsafe_allow_html=True)
 
                 st.markdown("**📋 Prévia dos dados enviados:**")
                 st.dataframe(df_forn_raw.head(20),use_container_width=True,hide_index=True)
@@ -7961,6 +9428,18 @@ elif pg=="importar_fornecedores":
                         df_sc_acumulado_forn=pd.DataFrame(_linhas_sc_acum_forn)
 
                         save_pedidos_fornecedores(st.session_state.cid,_df_acumulado_forn)
+                        _kk_ab=["Fornecedor","Pedido","Produto"]
+                        _ab_old=load_pedidos_abertos(st.session_state.cid)
+                        _ab_new=_abertos_forn.copy()
+                        if _ab_old is not None and not _ab_old.empty:
+                            _ab_old["Data Prevista"]=pd.to_datetime(_ab_old["Data Prevista"],errors="coerce")
+                            _k_fora=set(map(tuple,_df_acumulado_forn[_kk_ab].astype(str).values))|set(map(tuple,_ab_new[_kk_ab].astype(str).values))
+                            _ab_old=_ab_old[~pd.Series(list(map(tuple,_ab_old[_kk_ab].astype(str).values)),index=_ab_old.index).isin(_k_fora)]
+                            _ab_new=pd.concat([_ab_old,_ab_new],ignore_index=True)
+                        else:
+                            _k_fech=set(map(tuple,_df_acumulado_forn[_kk_ab].astype(str).values))
+                            if len(_ab_new)>0: _ab_new=_ab_new[~pd.Series(list(map(tuple,_ab_new[_kk_ab].astype(str).values)),index=_ab_new.index).isin(_k_fech)]
+                        save_pedidos_abertos(st.session_state.cid,_ab_new)
                         save_scorecard_forn(st.session_state.cid,df_sc_acumulado_forn)
                         addlog(f"Importação de Desempenho de Fornecedores: +{len(df_forn_raw)} linha(s) de pedido "
                             f"(histórico total: {len(_df_acumulado_forn)} linha(s), {len(df_sc_acumulado_forn)} fornecedor(es)).")
@@ -7980,6 +9459,7 @@ elif pg=="importar_fornecedores":
     st.stop()
 elif pg=="erp":
     hdr("🔗 ERP","Omie, Conta Azul e TOTVS/Protheus")
+    voltar_assistente("erp")
     if not st.session_state.cid:
         st.markdown('<div class="al-w">⚠️ Selecione um cliente primeiro.</div>',unsafe_allow_html=True); st.stop()
     erp=st.radio("ERP:",["🟠 Omie","🔵 Conta Azul","🟣 TOTVS/Protheus"],horizontal=True)
@@ -8100,6 +9580,7 @@ elif pg=="erp":
 # ── ARQUIVOS RECEBIDOS (fila de confirmação) ─────────
 elif pg=="recebidos":
     hdr("📬 Recebidos","Fila de confirmação — nada entra nos dashboards sem revisão")
+    voltar_assistente("recebidos")
     if not st.session_state.cid:
         st.markdown('<div class="al-w">⚠️ Cadastre e selecione um cliente primeiro.</div>',unsafe_allow_html=True); st.stop()
 
@@ -8805,7 +10286,7 @@ elif pg=="dash_fin_antigo":
     sec("🔗 Ponte entre o comercial e o financeiro")
     _df_res_fd=_df_cal_fd=_df_mrt_fd=None
     if st.session_state.cid:
-        try: _df_res_fd,_df_cal_fd,_df_mrt_fd=load_resultado_compras(st.session_state.cid,filial_sel_fd)
+        try: _df_res_fd,_df_cal_fd,_df_mrt_fd=load_resultado_compras_plano(st.session_state.cid,filial_sel_fd)
         except Exception: _df_res_fd=None
     if _df_res_fd is None or _df_res_fd.empty:
         st.markdown('<div class="al-w">⚠️ Rode o <b>Motor de Compras</b> para esta filial para ver aqui a ligação entre estoque, plano de compras e caixa.</div>',unsafe_allow_html=True)
@@ -9108,7 +10589,7 @@ elif pg=="dash_fin":
     _projs_fd=load_projecoes_ml(st.session_state.cid,filial_sel_fd) if st.session_state.cid else None
     _df_res_fd=_df_cal_fd=_df_mrt_fd=None
     if st.session_state.cid:
-        try: _df_res_fd,_df_cal_fd,_df_mrt_fd=load_resultado_compras(st.session_state.cid,filial_sel_fd)
+        try: _df_res_fd,_df_cal_fd,_df_mrt_fd=load_resultado_compras_plano(st.session_state.cid,filial_sel_fd)
         except Exception: _df_res_fd=None
     _tem_com=_df_res_fd is not None and not _df_res_fd.empty
     # Compras implícitas no balanço = estoque final + CMV − estoque inicial
@@ -12701,6 +14182,7 @@ alternativo, não o principal.
 
 elif pg=="importar_vendas":
     hdr("📈 Vendas","Base de vendas para Curva de Pareto e ML por Produto (ex: exportação do ERP)")
+    voltar_assistente("importar_vendas")
     if not st.session_state.cid:
         st.markdown('<div class="al-w">⚠️ Cadastre e selecione um cliente primeiro.</div>',unsafe_allow_html=True); st.stop()
     arq_v=st.file_uploader("Selecione o arquivo (CSV ou Excel)",type=["csv","xlsx","xls"],key="up_vendas")
@@ -13084,6 +14566,21 @@ elif pg=="pareto":
 
                         _cores_quad={"⭐ Estrela":"#0F6E56","💵 Gerador de Caixa":"#A9762F",
                             "💎 Joia":"#2B6CB0","⚠️ Candidato a Corte":"#B23B3B"}
+                        _g_gmroi["_perda_gm"]=0.0; _tem_perda_gm=False
+                        try:
+                            _perd_gm=load_perdas(st.session_state.cid) if st.session_state.cid else None
+                            if _perd_gm is not None and not _perd_gm.empty:
+                                _pg_gm=perdas_enriquecidas(_perd_gm,st.session_state.cid)
+                                if _filial_ativa_gm: _pg_gm=_pg_gm[(_pg_gm["Filial"].str.strip().str.casefold()==str(_filial_ativa_gm).strip().casefold())|(_pg_gm["Filial"]=="")]
+                                _pg_gm=_pg_gm[(_pg_gm["Data"]>=_data_ini_gm)&(_pg_gm["Data"]<=_data_fim_gmroi)]
+                                if not _pg_gm.empty:
+                                    _pg_gm["Produto"]=_pg_gm["Produto"].astype(str).str.strip()
+                                    _g_gmroi["_perda_gm"]=_g_gmroi["Produto"].astype(str).str.strip().map(_pg_gm.groupby("Produto")["ValorPerda"].sum()).fillna(0.0)
+                                    _tem_perda_gm=True
+                        except Exception:
+                            _tem_perda_gm=False
+                        if _tem_perda_gm:
+                            st.markdown('<div class="al-w">⚠️ <b>Perdas por quadrante (informativo, não altera o GMROI).</b> Verifique se essas perdas foram baixadas do estoque no sistema: perda não baixada deixa o estoque maior que o real e distorce o giro e o GMROI.</div>',unsafe_allow_html=True)
                         _cq1,_cq2,_cq3,_cq4=st.columns(4)
                         for _col_q,_nome_q in zip((_cq1,_cq2,_cq3,_cq4),
                             ["⭐ Estrela","💵 Gerador de Caixa","💎 Joia","⚠️ Candidato a Corte"]):
@@ -13114,6 +14611,10 @@ elif pg=="pareto":
 <div style="background:{_chip_bg};color:{_chip_fg};font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:10px;margin-bottom:10px;line-height:1.3">{_chip_txt}</div>
 <div style="border-top:1px solid #E8D9A8;padding-top:8px;font-size:.76rem;color:#5C4410;line-height:1.6"><b>{len(_sub_q)}</b> produto(s) · R&#36; {_cap_txt} em estoque<br>Margem média <b>{_margem_medio_q:.1f}%</b> <span style="color:#9A7B2F">({_m_pos} da mediana)</span><br>Giro médio <b>{_giro_medio_q:.2f}</b> <span style="color:#9A7B2F">({_g_pos} da mediana)</span></div>
 <div style="margin-top:10px;background:rgba(212,175,55,.16);border-radius:8px;padding:7px 9px;font-size:.74rem;color:#6B4E0E;font-weight:600">👉 {_acao_q}</div></div>''',unsafe_allow_html=True)
+                                if _tem_perda_gm:
+                                    _perda_q=float(_sub_q["_perda_gm"].sum())
+                                    _perda_pct_q=(_perda_q/_capital_q*100) if _capital_q>0 else 0.0
+                                    st.markdown(f'<div style="margin-top:6px;background:#FBE7E7;color:#8A2D2D;border-radius:8px;padding:6px 9px;font-size:.74rem;font-weight:700">📉 Perdas: R&#36; {_perda_q:,.0f} = {_perda_pct_q:.2f}% do estoque deste quadrante · verificar se foram baixadas do sistema</div>'.replace(",","."),unsafe_allow_html=True)
 
                         if not _motor_ok_gm:
                             st.markdown('<div class="al-w">⚠️ Sem resultado do Motor de Compras para este recorte. Rode o 📦 Motor de Compras (mesma filial e escopo) para ver aqui o estoque liberável e a falta, pela mesma régua do Simulador de Cenário.</div>',unsafe_allow_html=True)
@@ -15130,7 +16631,10 @@ elif pg=="ml_produtos":
     st.session_state["mlp_pct"]=pct_top
     _valor_atual_minper_mlp=st.session_state.get("mlp_minper",12)
     min_periodos=st.slider("Mínimo de meses de histórico",4,24,
-      value=_valor_atual_minper_mlp,key="mlp_minper_widget")
+      value=_valor_atual_minper_mlp,key="mlp_minper_widget",
+      help="Produtos com pelo menos esse número de meses COM venda entram na disputa completa de modelos. "
+           "De 12 meses até esse mínimo, entram com o modelo Naive (veja o quadro 'Produtos com histórico curto'). "
+           "Abaixo de 12 meses ficam fora; os de 6 a 11 meses aparecem numa tabela no Resultado do Config Avançado, onde você escolhe quais enviar ao Motor.")
     st.session_state["mlp_minper"]=min_periodos
 
     _meses_disp_mlp=[]
@@ -15698,7 +17202,14 @@ elif pg=="ml_produtos":
             _descartados_hist_val_mlp=_total_universo_val_mlp-_total_com_hist_val_mlp
             _msg_val_mlp=f'🔎 {len(top_produtos_val_mlp)} produtos elegíveis para validação (histórico mínimo de {min_periodos} meses).'
             if _descartados_hist_val_mlp>0:
-                _msg_val_mlp+=f' ⚠️ {_descartados_hist_val_mlp} de {_total_universo_val_mlp} produtos da base foram descartados por terem menos de {min_periodos} meses com venda registrada.'
+                _d_hist_val=n_periodos_val_mlp[(n_periodos_val_mlp<min_periodos)&n_periodos_val_mlp.index.isin(ranking_val_mlp["_ProdutoUnico"])]
+                _n_12_val=int((_d_hist_val>=12).sum()) if min_periodos>12 else 0
+                _n_6_val=int(((_d_hist_val>=6)&(_d_hist_val<12)).sum())
+                _n_0_val=_descartados_hist_val_mlp-_n_12_val-_n_6_val
+                _msg_val_mlp+=(f' ⚠️ {_descartados_hist_val_mlp} de {_total_universo_val_mlp} produtos (com venda até {data_corte_mlp}) ficaram fora da disputa por terem menos de {min_periodos} meses: '
+                    +(f'{_n_12_val} de 12 a {min_periodos-1} meses (Naive automático, quadro "Produtos com histórico curto"), ' if min_periodos>12 else '')
+                    +f'{_n_6_val} de 6 a 11 meses (tabela de decisão no Resultado do Config Avançado) e {_n_0_val} com menos de 6 meses (sem previsão, só com Mín/Máx manual). '
+                    f'Produtos que começaram a vender depois de {data_corte_mlp} não entram nesta conta; eles aparecem no Cenário.')
             st.markdown(f'<div class="al-i">{_msg_val_mlp}</div>',unsafe_allow_html=True)
 
             # Índices sazonais reais — calculados uma vez, com todos os produtos
@@ -15949,6 +17460,36 @@ elif pg=="ml_produtos":
             if df_val_mlp is not None:
                 st.session_state["mlp_validacao_resultado"]=df_val_mlp
 
+        _df_val_mlp_completo=df_val_mlp
+        df_val_mlp,_df_val_interr_mlp=separar_wape_alto(df_val_mlp)
+        if st.session_state.cid and _df_val_mlp_completo is not None and len(_df_val_mlp_completo)>0 and "Produto" in _df_val_mlp_completo.columns:
+            try:
+                save_wape_alto(st.session_state.cid,set(_df_val_mlp_completo["Produto"].astype(str)),
+                    ({str(_p):_w for _p,_w in zip(_df_val_interr_mlp["Produto"],_df_val_interr_mlp["WAPE"])} if len(_df_val_interr_mlp)>0 else {}),
+                    st.session_state.get("mlp_filial_sel"))
+            except Exception: pass
+        # Produtos de HISTÓRICO CURTO (12 a 23 meses, Naive) com WAPE maior que 50% também vão para a lista 🚨
+        _res_hc_pre=st.session_state.get("hist_curto_resultado")
+        _escopo_hc_pre=(data_corte_mlp,categoria_sel_mlp,curva_sel_mlp,st.session_state.get("mlp_filial_sel",""),min_periodos,n_meses_valid_mlp)
+        _arq_hc_pre=os.path.join(PASTA,f"{gid(st.session_state.cid or 'sem_cliente')}_hist_curto__{_sufixo_filial(str(st.session_state.get('mlp_filial_sel',''))+'__'+str(categoria_sel_mlp)+'__'+str(curva_sel_mlp))}.pkl")
+        if (_res_hc_pre is None or _res_hc_pre.get("escopo")!=_escopo_hc_pre) and st.session_state.cid and os.path.exists(_arq_hc_pre):
+            try:
+                _tmp_hc_pre=pd.read_pickle(_arq_hc_pre)
+                if _tmp_hc_pre["escopo"]==_escopo_hc_pre and "df_semreal" in _tmp_hc_pre:
+                    _res_hc_pre=_tmp_hc_pre
+            except Exception:
+                pass
+        if _res_hc_pre is not None and _res_hc_pre.get("escopo")==_escopo_hc_pre and "df_semreal" in _res_hc_pre and len(_res_hc_pre["df"])>0:
+            _dfh_pre=_res_hc_pre["df"]
+            _alto_hc_mlp=_dfh_pre[_dfh_pre["WAPE"]>50][["Produto","WAPE"]].copy()
+            _alto_hc_mlp["Modelo"]="Naive"
+            if st.session_state.cid:
+                try:
+                    save_wape_alto(st.session_state.cid,set(str(_p) for _p in list(_dfh_pre["Produto"])+list(_res_hc_pre["df_semreal"]["Produto"])),
+                        {str(_p):_w for _p,_w in zip(_alto_hc_mlp["Produto"],_alto_hc_mlp["WAPE"])},st.session_state.get("mlp_filial_sel"))
+                except Exception: pass
+            if len(_alto_hc_mlp)>0:
+                _df_val_interr_mlp=pd.concat([_df_val_interr_mlp,_alto_hc_mlp],ignore_index=True).sort_values("WAPE",ascending=False).reset_index(drop=True)
         if df_val_mlp is not None and not df_val_mlp.empty:
             mape_val_mlp=df_val_mlp["Erro %"].mean()
             n_produtos_val_mlp=df_val_mlp["Produto"].nunique()
@@ -15986,7 +17527,9 @@ elif pg=="ml_produtos":
                     _sr=g["Real"].abs().sum()
                     return (g["Previsto"]-g["Real"]).abs().sum()/_sr*100 if _sr>0 else None
                 _wape_por_prod_val=df_val_mlp.groupby("Produto").apply(_wape_prod_val)
-                _peso_por_prod_val=df_val_mlp.groupby("Produto")["MediaHistorica"].first().clip(lower=0)
+                # Peso = quanto o produto VENDEU (Real) nos próprios meses da Validação —
+                # peso e erro vêm do mesmo período, e faixas e Curvas usam o mesmo peso.
+                _peso_por_prod_val=df_val_mlp.groupby("Produto")["Real"].apply(lambda _s:_s.abs().sum())
                 _validos_wape=_wape_por_prod_val.notna()
                 _peso_total_wape=_peso_por_prod_val[_validos_wape].sum()
                 if _peso_total_wape>0:
@@ -16022,6 +17565,8 @@ elif pg=="ml_produtos":
                     return (g["Previsto"]-g["Real"]).abs().sum()/_soma_r*100 if _soma_r>0 else None
                 _prod_confiab_score=df_val_mlp.groupby("Produto").apply(_wape_por_produto_topo_mlp).reset_index(name="_wape_prod")
                 _prod_confiab_score["_confiab_prod"]=_prod_confiab_score["_wape_prod"].apply(_classificar_confiab_topo_mlp)
+                _real_por_prod_faixa=df_val_mlp.groupby("Produto")["Real"].apply(lambda _s:_s.abs().sum())
+                _prod_confiab_score["_real_prod"]=_prod_confiab_score["Produto"].map(_real_por_prod_faixa).fillna(0)
                 # Padronizado pra usar os ÚLTIMOS 3 MESES REAIS de venda (mesma base
                 # que "Top 30 por faturamento" mais abaixo usa) — antes usava
                 # "MediaHistorica" (vinda de dentro da Validação, presa ao corte de
@@ -16035,6 +17580,13 @@ elif pg=="ml_produtos":
                 _fat_por_prod_score=_df_fat3_score_mlp.groupby("_ProdutoUnico")[metrica_col].sum()/_n_meses_fat3_score
                 _prod_confiab_score["_fat_prod"]=_prod_confiab_score["Produto"].map(_fat_por_prod_score)
                 _fat_total_score=_prod_confiab_score["_fat_prod"].sum()
+                # Base do "Faturamento: %" = produtos validados + os tirados por WAPE maior que 50%,
+                # assim 🟢 + 🟡 + 🔴 + 🚨 somam 100% (senão a conta fica distorcida).
+                try:
+                    _fat_alto_base=float(_fat_por_prod_score.reindex(_df_val_interr_mlp["Produto"]).fillna(0).sum()) if (_df_val_interr_mlp is not None and len(_df_val_interr_mlp)>0) else 0.0
+                except Exception:
+                    _fat_alto_base=0.0
+                _fat_base_score=float(_fat_total_score)+_fat_alto_base
                 _prod_confiab_score["_transacoes_prod"]=_prod_confiab_score["Produto"].map(_media_transacoes_prod_mlp)
                 _cores_grupo={"🟢 Confiável":"#0F6E56","🟡 Moderado":"#8A6D1F","🔴 Baixa previsibilidade":"#7A2A2A"}
                 _colg1,_colg2,_colg3=st.columns(3)
@@ -16043,8 +17595,11 @@ elif pg=="ml_produtos":
                     _n_grupo=len(_sub_grupo)
                     _wape_medio_grupo=_sub_grupo["_wape_prod"].mean() if _n_grupo>0 else None
                     _wape_txt_grupo=f"{_wape_medio_grupo:.1f}%" if _wape_medio_grupo is not None else "—"
+                    _pg_w=_sub_grupo["_real_prod"]
+                    _wape_pond_grupo=((_sub_grupo["_wape_prod"]*_pg_w).sum()/_pg_w.sum()) if (_n_grupo>0 and _pg_w.sum()>0) else None
+                    _wape_pond_txt_grupo=f"{_wape_pond_grupo:.1f}%" if _wape_pond_grupo is not None else "—"
                     _fat_grupo=_sub_grupo["_fat_prod"].sum()
-                    _fat_pct_grupo=(_fat_grupo/_fat_total_score*100) if _fat_total_score>0 else 0
+                    _fat_pct_grupo=(_fat_grupo/_fat_base_score*100) if _fat_base_score>0 else 0
                     _transacoes_medio_grupo=_sub_grupo["_transacoes_prod"].mean() if _n_grupo>0 else None
                     _transacoes_txt_grupo=f"{_transacoes_medio_grupo:.1f}" if pd.notna(_transacoes_medio_grupo) else "—"
                     _colg.markdown(
@@ -16053,15 +17608,137 @@ elif pg=="ml_produtos":
                         f'<div style="font-size:.75rem;letter-spacing:1px;color:#EAF6F1;text-transform:uppercase">{_grupo}</div>'
                         f'<div style="font-size:1.6rem;font-weight:700;color:#fff;margin:4px 0">{_n_grupo} <span style="font-size:.9rem;font-weight:400">produto(s)</span></div>'
                         f'<div style="border:2px solid #fff;border-radius:6px;padding:6px 8px;margin:8px 0;'
-                        f'font-size:1.05rem;font-weight:700;color:#fff">WAPE médio: {_wape_txt_grupo}</div>'
+                        f'font-size:1.05rem;font-weight:700;color:#fff">WAPE ponderado: {_wape_pond_txt_grupo}</div>'
+                        f'<div style="font-size:.85rem;color:#EAF6F1">WAPE médio simples: {_wape_txt_grupo}</div>'
                         f'<div style="font-size:.85rem;color:#EAF6F1">Faturamento: {_fat_pct_grupo:.1f}%</div>'
                         f'<div style="font-size:.85rem;color:#EAF6F1">Transações/mês (méd. por produto): {_transacoes_txt_grupo}</div>'
                         f'</div>',unsafe_allow_html=True)
+
+            if _df_val_interr_mlp is not None and len(_df_val_interr_mlp)>0:
+                st.markdown(f'<div class="al-w">🚨 {len(_df_val_interr_mlp)} produto(s) com <b>WAPE maior que 50%</b> foram tirados da previsão e das contas '
+                    f'desta tela (WAPE e faixas): errar mais da metade não é previsão que se possa usar. Eles ficam como os "sem previsão" — '
+                    f'não entram no Motor de Compras, a menos que você defina um <b>Mín/Máx manual</b> para eles na aba "📐 Mín/Máx (unidades)". '
+                    f'Veja a lista "🚨 Produtos com WAPE maior que 50%" abaixo.</div>',unsafe_allow_html=True)
 
             cv1,=st.columns(1)
             _cor_wape_pond=("g" if (wape_pond_val_mlp or 999)<20 else ("y" if (wape_pond_val_mlp or 999)<30 else "r"))
             mc(cv1,"WAPE ponderado (erro médio previsto x real)",
                f"{wape_pond_val_mlp:.1f}%" if wape_pond_val_mlp is not None else "—",_cor_wape_pond)
+
+            with st.expander("🕒 Produtos com histórico curto (menos de 24 meses) e WAPE maior que 50%"):
+                st.markdown(f'<div class="al-i">Referência baseada em histórico curto: de 12 a {max(12,min_periodos-1)} meses com venda. Esses produtos já entram no Config Avançado e no Motor de Compras com o modelo Naive (os de 6 a 11 meses aparecem numa tabela no Resultado do Config Avançado, para você escolher quais enviar ao Motor).</div>',unsafe_allow_html=True)
+                # Quadro dos produtos com WAPE maior que 50% (tirados da previsão — ficam como os "sem previsão")
+                if _df_val_interr_mlp is not None and len(_df_val_interr_mlp)>0:
+                    _prods_alto_card=_df_val_interr_mlp["Produto"].tolist()
+                    _w_alto_card=float(_df_val_interr_mlp["WAPE"].mean())
+                    try:
+                        _fat_alto_card=float(_fat_por_prod_score.reindex(_prods_alto_card).fillna(0).sum())
+                        _fat_tot_card=_fat_alto_card+float(_fat_total_score)
+                        _pct_alto_txt=f"{(_fat_alto_card/_fat_tot_card*100) if _fat_tot_card>0 else 0.0:.1f}%"
+                    except Exception:
+                        _pct_alto_txt="—"
+                    _tr_alto_card=_media_transacoes_prod_mlp.reindex(_prods_alto_card).mean()
+                    _tr_alto_txt=f"{_tr_alto_card:.1f}" if pd.notna(_tr_alto_card) else "—"
+                    _col_alto_card=st.columns(4)[0]
+                    _col_alto_card.markdown(
+                        f'<div style="background:#8A3B12;border-radius:10px;padding:14px 12px;margin-bottom:14px;text-align:center;border:1px solid #A9762F">'
+                        f'<div style="font-size:.75rem;letter-spacing:1px;color:#EAF6F1;text-transform:uppercase">🚨 WAPE maior que 50%</div>'
+                        f'<div style="font-size:1.6rem;font-weight:700;color:#fff;margin:4px 0">{len(_prods_alto_card)} <span style="font-size:.9rem;font-weight:400">produto(s)</span></div>'
+                        f'<div style="border:2px solid #fff;border-radius:6px;padding:6px 8px;margin:8px 0;font-size:1.05rem;font-weight:700;color:#fff">WAPE médio: {_w_alto_card:.1f}%</div>'
+                        f'<div style="font-size:.85rem;color:#EAF6F1">Faturamento: {_pct_alto_txt}</div>'
+                        f'<div style="font-size:.85rem;color:#EAF6F1">Transações/mês (méd. por produto): {_tr_alto_txt}</div>'
+                        f'</div>',unsafe_allow_html=True)
+                    st.caption("Esses produtos saíram da previsão e das contas de erro (ficam como os 'sem previsão'). A lista completa está em '🚨 Produtos com WAPE maior que 50%' mais abaixo.")
+                _arq_hc=os.path.join(PASTA,f"{gid(st.session_state.cid or 'sem_cliente')}_hist_curto__{_sufixo_filial(str(st.session_state.get('mlp_filial_sel',''))+'__'+str(categoria_sel_mlp)+'__'+str(curva_sel_mlp))}.pkl")
+                _escopo_hc=(data_corte_mlp,categoria_sel_mlp,curva_sel_mlp,st.session_state.get("mlp_filial_sel",""),min_periodos,n_meses_valid_mlp)
+                if st.button("🕒 Calcular histórico curto",key="hist_curto_btn"):
+                    # Universo: TODOS os produtos fora da disputa completa (menos de
+                    # min_periodos meses com venda até o corte). De 12 meses em diante
+                    # usa o Naive direto; abaixo de 12 = histórico insuficiente.
+                    _hc=df_v.copy()
+                    _hc["_per_hc"]=pd.to_datetime(_hc[data_col],errors="coerce",dayfirst=True).dt.to_period("M")
+                    _hc=_hc.dropna(subset=["_per_hc"])
+                    _hc_trein=_hc[_hc["_per_hc"].astype(str)<=data_corte_mlp].copy()
+                    _hc_trein[metrica_col]=pd.to_numeric(_hc_trein[metrica_col],errors="coerce")
+                    _n_per_hc=_hc_trein.groupby("_ProdutoUnico")["_per_hc"].nunique()
+                    _fora_hc=_n_per_hc[_n_per_hc<min_periodos]
+                    _curtos_hc=_fora_hc[_fora_hc>=12].index.tolist()
+                    _insuf_hc=_fora_hc[_fora_hc<12].index.tolist()
+                    # Faturamento mensal médio dos últimos 3 meses (mesma base dos quadros de cima)
+                    _f3_hc=df_v.copy()
+                    _f3_hc["_p3_hc"]=pd.to_datetime(_f3_hc[data_col],errors="coerce",dayfirst=True).dt.to_period("M")
+                    _f3_hc=_f3_hc[_f3_hc["_p3_hc"].isin(_meses_recentes_curva_mlp)].copy()
+                    _f3_hc[metrica_col]=pd.to_numeric(_f3_hc[metrica_col],errors="coerce")
+                    _fat_hc=_f3_hc.groupby("_ProdutoUnico")[metrica_col].sum()/max(1,len(_meses_recentes_curva_mlp))
+                    _fat_total_hc=float(_fat_hc.sum())
+                    _grp_trein_hc=dict(tuple(_hc_trein[_hc_trein["_ProdutoUnico"].isin(_curtos_hc)].groupby("_ProdutoUnico")))
+                    _grp_full_hc=dict(tuple(df_v[df_v["_ProdutoUnico"].isin(_curtos_hc)].groupby("_ProdutoUnico")))
+                    _corte_ts_hc=pd.Period(data_corte_mlp).to_timestamp()
+                    _linhas_hc=[]; _sem_real_hc=[]
+                    for _prod_hc in _curtos_hc:
+                        _s_hc=serie_mensal_produto(_grp_trein_hc[_prod_hc],"_ProdutoUnico",_prod_hc,data_col,metrica_col)
+                        _s_hc=aplicar_correcao_precos(_s_hc,st.session_state.get(_chave_reaj_mlp,[]))
+                        _pr_hc=treinar(_s_hc,"Naive",n_meses_valid_mlp)
+                        if _pr_hc is None: _sem_real_hc.append(_prod_hc); continue
+                        _sf_hc=serie_mensal_produto(_grp_full_hc[_prod_hc],"_ProdutoUnico",_prod_hc,data_col,metrica_col)
+                        _real_hc=_sf_hc[_sf_hc.index>_corte_ts_hc].head(n_meses_valid_mlp)
+                        _k_hc=min(len(_pr_hc),len(_real_hc))
+                        if _k_hc==0: _sem_real_hc.append(_prod_hc); continue
+                        _soma_real_hc=float(np.abs(_real_hc.values[:_k_hc].astype(float)).sum())
+                        if _soma_real_hc<=0: _sem_real_hc.append(_prod_hc); continue
+                        _erro_hc=float(np.abs(np.asarray(_pr_hc)[:_k_hc].astype(float)-_real_hc.values[:_k_hc].astype(float)).sum())
+                        _w_hc=_erro_hc/_soma_real_hc*100
+                        _linhas_hc.append({"Produto":_prod_hc,"WAPE":_w_hc,"Fat":float(_fat_hc.get(_prod_hc,0.0)),"Trans":_media_transacoes_prod_mlp.get(_prod_hc),
+                            "Faixa":"🟢 Confiável" if _w_hc<=20 else ("🟡 Moderado" if _w_hc<=30 else "🔴 Baixa previsibilidade")})
+                    st.session_state["hist_curto_resultado"]={"escopo":_escopo_hc,"df":pd.DataFrame(_linhas_hc,columns=["Produto","WAPE","Fat","Trans","Faixa"]),
+                        "df_insuf":pd.DataFrame({"Produto":_insuf_hc,"Fat":[float(_fat_hc.get(_p_i,0.0)) for _p_i in _insuf_hc],"Trans":[_media_transacoes_prod_mlp.get(_p_i) for _p_i in _insuf_hc]}),
+                        "n_insuf":len(_insuf_hc),"trans_insuf":float(_media_transacoes_prod_mlp.reindex(_insuf_hc).mean()),"fat_insuf":float(_fat_hc.reindex(_insuf_hc).fillna(0).sum()),
+                        "fat_total":_fat_total_hc,"n_curtos":len(_curtos_hc),
+                        "df_semreal":pd.DataFrame({"Produto":_sem_real_hc,"Fat":[float(_fat_hc.get(_p_i,0.0)) for _p_i in _sem_real_hc],"Trans":[_media_transacoes_prod_mlp.get(_p_i) for _p_i in _sem_real_hc]})}
+                    try:
+                        pd.to_pickle(st.session_state["hist_curto_resultado"],_arq_hc)
+                    except Exception:
+                        pass
+                    st.rerun()   # recarrega a tela já com os produtos acima de 50% no quadro 🚨
+                _res_hc=st.session_state.get("hist_curto_resultado")
+                if (_res_hc is None or _res_hc["escopo"]!=_escopo_hc) and st.session_state.cid and os.path.exists(_arq_hc):
+                    try:
+                        _res_arq_hc=pd.read_pickle(_arq_hc)
+                        if _res_arq_hc["escopo"]==_escopo_hc and "df_semreal" in _res_arq_hc:
+                            st.session_state["hist_curto_resultado"]=_res_arq_hc
+                            _res_hc=_res_arq_hc
+                    except Exception:
+                        pass
+                if _res_hc is not None and "df_semreal" not in _res_hc:
+                    _res_hc=None
+                    st.session_state.pop("hist_curto_resultado",None)
+                if _res_hc is not None and _res_hc["escopo"]==_escopo_hc:
+                    _df_hc=_res_hc["df"][_res_hc["df"]["WAPE"]<=50]   # os acima de 50% vão para o quadro 🚨
+                    _cores_hc={"🟢 Confiável":"#0F6E56","🟡 Moderado":"#8A6D1F","🔴 Baixa previsibilidade":"#7A2A2A","⚪ Histórico insuficiente":"#4A4A4A"}
+                    _cols_hc=st.columns(4)
+                    for _col_hc,_grupo_hc in zip(_cols_hc,list(_cores_hc)):
+                        if _grupo_hc=="⚪ Histórico insuficiente":
+                            _n_g=_res_hc["n_insuf"]; _w_txt="—"; _fat_g=_res_hc["fat_insuf"]; _tr_g=_res_hc["trans_insuf"]
+                        else:
+                            _sub_hc=_df_hc[_df_hc["Faixa"]==_grupo_hc]
+                            _n_g=len(_sub_hc)
+                            _w_txt=f"{_sub_hc['WAPE'].mean():.1f}%" if _n_g>0 else "—"
+                            _fat_g=float(_sub_hc["Fat"].sum()); _tr_g=_sub_hc["Trans"].mean() if _n_g>0 else None
+                        _pct_g=(_fat_g/_res_hc["fat_total"]*100) if _res_hc["fat_total"]>0 else 0
+                        _tr_txt=f"{_tr_g:.1f}" if (_tr_g is not None and pd.notna(_tr_g)) else "—"
+                        _wape_html=(f'<div style="border:2px solid transparent;border-radius:6px;padding:6px 8px;margin:8px 0;font-size:1.05rem;font-weight:700;color:transparent">.</div>' if _grupo_hc=="⚪ Histórico insuficiente" else
+                            f'<div style="border:2px solid #fff;border-radius:6px;padding:6px 8px;margin:8px 0;font-size:1.05rem;font-weight:700;color:#fff">WAPE médio: {_w_txt}</div>')
+                        _col_hc.markdown(
+                            f'<div style="background:{_cores_hc[_grupo_hc]};border-radius:10px;padding:14px 12px;margin-bottom:14px;text-align:center;border:1px solid #A9762F">'
+                            f'<div style="font-size:.75rem;letter-spacing:1px;color:#EAF6F1;text-transform:uppercase">{_grupo_hc}</div>'
+                            f'<div style="font-size:1.6rem;font-weight:700;color:#fff;margin:4px 0">{_n_g} <span style="font-size:.9rem;font-weight:400">produto(s)</span></div>'
+                            f'{_wape_html}'
+                            f'<div style="font-size:.85rem;color:#EAF6F1">Faturamento: {_pct_g:.1f}%</div>'
+                            f'<div style="font-size:.85rem;color:#EAF6F1">Transações/mês (méd. por produto): {_tr_txt}</div>'
+                            f'</div>',unsafe_allow_html=True)
+                    st.caption(f"{_res_hc['n_curtos']-len(_res_hc['df'])} produto(s) de 12 a {min_periodos-1} meses ficaram de fora por não ter venda no período validado." if _res_hc['n_curtos']>len(_res_hc['df']) else "")
+                elif _res_hc is not None:
+                    st.caption("Os filtros mudaram desde o último cálculo — clique em Calcular de novo.")
 
             with st.expander("📉 O WAPE acima se sustenta em outros cortes? — teste de estabilidade"):
                 st.markdown('<div class="al-i"><b>Por que o teste principal usa um corte só:</b> a Validação '
@@ -16076,7 +17753,14 @@ elif pg=="ml_produtos":
                     'bom ou ruim pra um produto, o WAPE reportado herda essa sorte ou azar, mesmo sendo o mesmo '
                     'modelo. Este painel não substitui o corte único — ele audita se o resultado é representativo '
                     'ou só coincidência de um mês específico, testando o modelo já escolhido (sem competir de '
-                    'novo) contra outros 2 pedaços do passado, sem mudar o número oficial em nenhum momento.</div>',unsafe_allow_html=True)
+                    'novo) contra outros 2 pedaços do passado, sem mudar o número oficial em nenhum momento.<br><br>'
+                    '<b>Como o teste funciona — 3 janelas:</b> cada produto é testado em 3 janelas de 6 meses: a do '
+                    'corte oficial e outras duas, andando 6 e 12 meses para trás. Nos 🟢 Confiável, o teste vê se o '
+                    'produto <i>permaneceu</i> Confiável nas 3 janelas. Nos 🟡 Moderado e 🔴 Baixa previsibilidade, '
+                    'vê se ele <i>virou</i> Confiável em alguma janela e se já na mais recente (sinal de melhora). '
+                    'São testados até 30 produtos 🟢, 10 🟡 e 10 🔴, sempre os de maior faturamento, e só os que têm '
+                    'histórico para pelo menos 2 janelas. Os produtos com WAPE maior que 50% já saíram das contas (🚨) '
+                    'e não entram neste teste.</div>',unsafe_allow_html=True)
                 if st.button("📉 Testar Estabilidade do WAPE (até 30 Confiável + amostra das outras faixas)",key="sens_corte_btn"):
                     # Amostra por faixa, ordenada por faturamento (testa primeiro
                     # onde o dinheiro está). Confiável tem limite maior porque é
@@ -16221,27 +17905,12 @@ elif pg=="ml_produtos":
             # feedback acadêmico sem alterar nenhuma lógica de decisão existente.
             if "Estacionaria" in df_val_mlp.columns:
                 with st.expander("📐 Estacionariedade (Teste ADF) — diagnóstico + ajuste opcional por produto"):
-                    st.markdown('<div class="al-i">Testa uma forma ESPECÍFICA de não-estacionariedade — presença de '
-                        'raiz unitária (Augmented Dickey-Fuller) — não uma verificação completa de estacionariedade. '
-                        'O ADF não captura, por exemplo, quebras estruturais isoladas ou heterocedasticidade '
-                        '(variância mudando de forma que não seja tendência linear). É um diagnóstico específico e '
-                        'útil, mas não substitui uma análise completa de estacionariedade (que tipicamente '
-                        'combinaria ADF com KPSS — teste de hipótese nula OPOSTA — e inspeção visual de ACF/PACF). '
-                        'O teste em si NÃO muda qual modelo vence — isso continua sendo decidido pelo resultado '
-                        'real do backtest.<br><br>'
-                        '<b>Mas o Crescimento aplicado aqui embaixo AFETA o resultado final</b>, sim — ele entra na '
-                        'previsão desse produto específico, e essa correção é automaticamente considerada como '
-                        '"estado atual" por qualquer outra calibração que você rodar depois (Auto-Calibração, Viés), '
-                        'em qualquer ordem. Ou seja: aplicar aqui muda o WAPE de verdade, em cadeia com o resto do '
-                        'sistema — não é só um diagnóstico "de olhar e não mexer".</div>',unsafe_allow_html=True)
-                    st.markdown('<div class="al-i"><b>Por que isso é mais uma análise, além da Auto-Calibração:</b> '
-                        'a Auto-Calibração testa tendência de forma empírica — busca janelas de descoberta e vê '
-                        'se aplicar um crescimento melhora o resultado, por Curva/faixa inteira. O teste ADF funciona '
-                        'diferente: identifica ANTES, estatisticamente, se aquele produto específico tem uma '
-                        'tendência real (não é ruído normal) — mesmo quando essa tendência não aparece forte o '
-                        'suficiente na média da faixa inteira pra Auto-Calibração pegar sozinha. As duas se '
-                        'complementam: uma descobre por tentativa, a outra aponta candidato por diagnóstico '
-                        'estatístico direto, produto a produto.</div>',unsafe_allow_html=True)
+                    st.markdown('<div class="al-i"><b>Em resumo:</b> o teste ADF mostra se a venda de cada produto '
+                        'fica em torno de um nível estável (✅ estacionária) ou se o nível vem subindo ou caindo '
+                        '(⚠️ não estacionária). Ele só aponta: não troca o modelo nem muda a previsão.<br><br>'
+                        '<b>O ajuste de crescimento, mais abaixo, é opcional:</b> nos produtos não estacionários, você '
+                        'pode aplicar um fator que corrige a previsão do produto. O painel mostra o WAPE antes e depois. '
+                        'Se aplicar, o WAPE muda de verdade; se não aplicar, nada muda.</div>',unsafe_allow_html=True)
                     _df_adf_resumo=df_val_mlp.groupby("Produto").agg(
                         Estacionaria=("Estacionaria","first"),ADF_pvalor=("ADF_pvalor","first")).reset_index()
                     _n_estacionaria=(_df_adf_resumo["Estacionaria"]==True).sum()
@@ -16612,7 +18281,7 @@ elif pg=="ml_produtos":
                                     return _df_teste.groupby("Produto").apply(_wp)
 
                                 _wape_por_prod_jan=_wape_prod_jan_com_fator(_fator_jan_v)
-                                _peso_por_prod_jan=df_val_mlp.groupby("Produto")["MediaHistorica"].first().clip(lower=0)
+                                _peso_por_prod_jan=df_val_mlp.groupby("Produto")["Real"].apply(lambda _s:_s.abs().sum())
                                 _validos_jan=_wape_por_prod_jan.notna()
                                 _peso_total_jan=_peso_por_prod_jan[_validos_jan].sum()
                                 _wape_com_jan=None
@@ -16727,7 +18396,8 @@ elif pg=="ml_produtos":
                 _wape_prod_curva_mlp=_df_val_curva_mlp.groupby("Produto").apply(_wape_por_produto_curva)
 
                 if "MediaHistorica" in _df_val_curva_mlp.columns:
-                    _pesos_prod_curva_mlp=_df_val_curva_mlp.groupby("Produto")["MediaHistorica"].first().clip(lower=0)
+                    # Peso = Real da Validação (mesmo peso do WAPE ponderado geral e das faixas)
+                    _pesos_prod_curva_mlp=_df_val_curva_mlp.groupby("Produto")["Real"].apply(lambda _s:_s.abs().sum())
                     _erro_prod_curva_mlp=_df_val_curva_mlp.groupby("Produto")["Erro %"].mean()
                     _curva_prod_mlp=_df_val_curva_mlp.groupby("Produto")["_Curva"].first()
                     _tmp_curva_mlp=pd.DataFrame({"peso":_pesos_prod_curva_mlp,"erro":_erro_prod_curva_mlp,
@@ -16745,7 +18415,7 @@ elif pg=="ml_produtos":
                     _mape_por_curva_mlp=_df_val_curva_mlp.groupby("_Curva")["Erro %"].mean().sort_index()
                     _wape_por_curva_mlp=_df_val_curva_mlp.groupby("_Curva").apply(_wape_por_produto_curva).sort_index()
                 _cores_por_curva={"A":"#A9762F","B":"#BE8F4A","C":"#8B7355","D":"#9CA3AF","E":"#B8B6B0"}
-                if len(_wape_por_curva_mlp.dropna())>0:
+                if False and len(_wape_por_curva_mlp.dropna())>0:  # quadro "WAPE ponderado por Curva" desativado
                     st.markdown('<div style="font-size:.85rem;color:#6B7280;margin:10px 0 4px">WAPE ponderado por Curva:</div>',unsafe_allow_html=True)
                     _cols_curva_wape_mlp=st.columns(len(_wape_por_curva_mlp))
                     for _i_cv,(_curva_nome,_curva_wape) in enumerate(_wape_por_curva_mlp.items()):
@@ -16768,7 +18438,7 @@ elif pg=="ml_produtos":
                 return (g["Previsto"]-g["Real"]).abs().sum()/_sr*100 if _sr>0 else None
             def _wape_pond_grupo(g):
                 _wape_prod=g.groupby("Produto").apply(_wape_por_produto_modelo)
-                _peso_prod=g.groupby("Produto")["MediaHistorica"].first().clip(lower=0) if "MediaHistorica" in g.columns else None
+                _peso_prod=g.groupby("Produto")["Real"].apply(lambda _s:_s.abs().sum()) if "Real" in g.columns else None
                 if _peso_prod is None: return _wape_prod.mean() if len(_wape_prod.dropna())>0 else None
                 _validos=_wape_prod.notna()
                 _peso_total=_peso_prod[_validos].sum()
@@ -16923,13 +18593,70 @@ elif pg=="ml_produtos":
             _prod_erro_mlp=_prod_erro_mlp.rename(columns={"classe_abc":"Curva"})[
                 ["Produto","WAPE","Confiabilidade","Transações/mês (méd.)","Faturamento (média/mês, últ. 3 meses)","Curva","Participação (últ. 3 meses)"]]
 
+            if _df_val_interr_mlp is not None and len(_df_val_interr_mlp)>0:
+                with st.expander(f"🚨 Produtos com WAPE maior que 50% — fora da previsão ({len(_df_val_interr_mlp)} produtos)"):
+                    st.caption("Previsão que erra mais de 50% não serve. Esses produtos saíram das contas de erro e do Motor de Compras (ficam como os 'sem previsão'). "
+                               "Se quiser incluir algum, abra o Motor de Compras → aba '📐 Mín/Máx (unidades)' e digite o Mín e o Máx manual dele: a linha dele aparece lá "
+                               "como 'Produtos com WAPE maior que 50%', sem sugestão.")
+                    _t_alto=_df_val_interr_mlp.copy()
+                    _t_alto["WAPE"]=_t_alto["WAPE"].apply(lambda v: f"{v:.1f}%")
+                    if "_ProdutoUnico" in _ranking_curva_mlp.columns:
+                        _t_alto["Curva"]=_t_alto["Produto"].map(dict(zip(_ranking_curva_mlp["_ProdutoUnico"],_ranking_curva_mlp["classe_abc"]))).fillna("—")
+                    else:
+                        _t_alto["Curva"]="—"
+                    _t_alto["Faturamento (média/mês, últ. 3 meses)"]=_t_alto["Produto"].map(_fat3_por_produto).apply(lambda v: fmt(v) if pd.notna(v) else "—")
+                    _t_alto["Participação (últ. 3 meses)"]=_t_alto["Produto"].map(_part3_por_produto).apply(lambda v: f"{v:.2f}%" if pd.notna(v) else "—")
+                    st.dataframe(_t_alto,use_container_width=True,height=min(400,80+35*len(_t_alto)))
+                    st.download_button("⬇️ Exportar CSV",
+                        data=_t_alto.to_csv(index=False,sep=";",decimal=",").encode("utf-8-sig"),
+                        file_name=f"wape_maior_50_{data_corte_mlp}.csv",mime="text/csv",
+                        key="mlp_download_wape_alto")
+
             with st.expander(f"📋 Produtos por erro — Curva e Participação ({len(_prod_erro_mlp)} produtos)"):
-                st.dataframe(_prod_erro_mlp,use_container_width=True,
-                  height=min(500,80+35*len(_prod_erro_mlp)))
+                _opc_confiab_erro=["🟢 Confiável","🟡 Moderado","🔴 Baixa previsibilidade"]
+                _sel_confiab_erro=st.multiselect("Filtrar por confiabilidade",_opc_confiab_erro,default=_opc_confiab_erro,key="mlp_filtro_confiab_erro")
+                _prod_erro_show=_prod_erro_mlp[_prod_erro_mlp["Confiabilidade"].isin(_sel_confiab_erro)] if _sel_confiab_erro else _prod_erro_mlp
+                st.caption(f"{len(_prod_erro_show)} de {len(_prod_erro_mlp)} produto(s) exibidos.")
+                st.dataframe(_prod_erro_show,use_container_width=True,
+                  height=min(500,80+35*len(_prod_erro_show)))
                 st.download_button("⬇️ Exportar CSV",
-                    data=_prod_erro_mlp.to_csv(index=False,sep=";",decimal=",").encode("utf-8-sig"),
+                    data=_prod_erro_show.to_csv(index=False,sep=";",decimal=",").encode("utf-8-sig"),
                     file_name=f"produtos_por_erro_{data_corte_mlp}.csv",mime="text/csv",
                     key="mlp_download_produtos_erro")
+
+            _res_tab_hc=st.session_state.get("hist_curto_resultado")
+            _ok_tab_hc=_res_tab_hc is not None and _res_tab_hc["escopo"]==(data_corte_mlp,categoria_sel_mlp,curva_sel_mlp,st.session_state.get("mlp_filial_sel",""),min_periodos,n_meses_valid_mlp)
+            _n_tab_hc=(int((_res_tab_hc["df"]["WAPE"]<=50).sum())+len(_res_tab_hc["df_insuf"])+len(_res_tab_hc["df_semreal"])) if _ok_tab_hc else None
+            with st.expander("📋 Produtos com histórico curto — Curva e Participação"+(f" ({_n_tab_hc} produtos)" if _n_tab_hc is not None else "")):
+                _res_tab_hc=st.session_state.get("hist_curto_resultado")
+                if _res_tab_hc is None or _res_tab_hc["escopo"]!=(data_corte_mlp,categoria_sel_mlp,curva_sel_mlp,st.session_state.get("mlp_filial_sel",""),min_periodos,n_meses_valid_mlp):
+                    st.caption("Clique em 'Calcular histórico curto' no quadro acima para preencher esta lista.")
+                else:
+                    _t_hc=pd.concat([
+                        _res_tab_hc["df"][_res_tab_hc["df"]["WAPE"]<=50][["Produto","WAPE","Fat","Trans","Faixa"]].rename(columns={"Faixa":"Confiabilidade"}),
+                        _res_tab_hc["df_insuf"].assign(WAPE=np.nan,Confiabilidade="⚪ Histórico insuficiente")[["Produto","WAPE","Fat","Trans","Confiabilidade"]],
+                        _res_tab_hc["df_semreal"].assign(WAPE=np.nan,Confiabilidade="⚪ Sem venda no período validado")[["Produto","WAPE","Fat","Trans","Confiabilidade"]]],
+                        ignore_index=True)
+                    if "_ProdutoUnico" in _ranking_curva_mlp.columns:
+                        _curva_hc=_ranking_curva_mlp.set_index("_ProdutoUnico")["classe_abc"].to_dict()
+                        _t_hc["Curva"]=_t_hc["Produto"].map(_curva_hc).fillna("—")
+                    else:
+                        _t_hc["Curva"]="—"
+                    _t_hc["Participação (últ. 3 meses)"]=_t_hc["Produto"].map(_part3_por_produto).apply(lambda v: f"{v:.2f}%" if pd.notna(v) else "—")
+                    _t_hc=_t_hc.sort_values("Fat",ascending=False)
+                    _t_hc["WAPE"]=_t_hc["WAPE"].apply(lambda v: f"{v:.1f}%" if pd.notna(v) else "—")
+                    _t_hc["Transações/mês (méd.)"]=_t_hc["Trans"].apply(lambda v: f"{v:.1f}" if pd.notna(v) else "—")
+                    _t_hc["Faturamento (média/mês, últ. 3 meses)"]=_t_hc["Fat"].apply(lambda v: fmt(v) if pd.notna(v) else "—")
+                    _t_hc=_t_hc[["Produto","WAPE","Confiabilidade","Transações/mês (méd.)","Faturamento (média/mês, últ. 3 meses)","Curva","Participação (últ. 3 meses)"]]
+                    _opc_confiab_hc=[x for x in _t_hc["Confiabilidade"].dropna().unique().tolist()]
+                    _sel_confiab_hc=st.multiselect("Filtrar por confiabilidade",_opc_confiab_hc,default=_opc_confiab_hc,key="mlp_filtro_confiab_hc")
+                    _t_hc_show=_t_hc[_t_hc["Confiabilidade"].isin(_sel_confiab_hc)] if _sel_confiab_hc else _t_hc
+                    st.caption(f"{len(_t_hc_show)} de {len(_t_hc)} produto(s) com menos de {min_periodos} meses de histórico.")
+                    st.dataframe(_t_hc_show,use_container_width=True,height=min(500,80+35*len(_t_hc_show)))
+                    st.download_button("⬇️ Exportar CSV",
+                        data=_t_hc_show.to_csv(index=False,sep=";",decimal=",").encode("utf-8-sig"),
+                        file_name=f"produtos_historico_curto_{data_corte_mlp}.csv",mime="text/csv",
+                        key="mlp_download_produtos_hist_curto")
 
             # Destaque — Top 10 produtos por FATURAMENTO, mostrando o erro de cada um.
             # Visual propositalmente diferente do resto da tela (fundo escuro/dourado,
@@ -16937,7 +18664,7 @@ elif pg=="ml_produtos":
             # importa — nos produtos que mais pesam no caixa. Fica no final da tela,
             # dentro de expander, pra não competir com o resultado principal.
             # (_top10_mape_mlp já foi calculado mais acima, antes do recorte de colunas.)
-            if len(_top10_mape_mlp)>0:
+            if False and len(_top10_mape_mlp)>0:   # quadro "Destaque Top 30" desativado (a tabela acima já ordena por faturamento)
                 # Moldura dourada em volta do expander pra ele se destacar visualmente
                 # do resto da tela (o expander em si não aceita cor custom, então
                 # embrulha ele numa div colorida por fora).
@@ -17560,7 +19287,16 @@ elif pg=="config_ml":
             if "cfgml_meses_prev" not in st.session_state: st.session_state["cfgml_meses_prev"]=3
             if "cfgml_min_hist" not in st.session_state: st.session_state["cfgml_min_hist"]=12
             meses_prev_cfg=c_h1.slider("Meses a prever",1,12,key="cfgml_meses_prev")
-            min_hist_cfg=c_h2.slider("Mínimo de meses de histórico",4,24,key="cfgml_min_hist")
+            min_hist_cfg=c_h2.slider("Mínimo de meses de histórico",4,24,key="cfgml_min_hist",
+                help="Referência do cálculo: vale o mínimo definido em 'Rodar Validação' (se já foi rodada nesta sessão). "
+                     "Produtos com esse número de meses COM venda ou mais usam a disputa completa de modelos. "
+                     "De 12 meses até esse mínimo entram com Naive; de 6 a 11 meses ficam numa tabela no Resultado, para você escolher quais enviar ao Motor.")
+            # Produtos com 12 a (mínimo-1) meses entram sozinhos com o modelo Naive.
+            # Produtos de 12 meses até o mínimo entram sozinhos com Naive. Os de 6 a 11 meses NÃO entram sozinhos:
+            # depois de rodar o Cenário, aparecem numa tabela em destaque na aba Resultado e o usuário escolhe quais enviar ao Motor.
+            st.caption("Produtos de 12 meses até o mínimo acima entram automaticamente com Naive. "
+                       "Produtos de 6 a 11 meses ficam numa tabela em destaque no Resultado, para você escolher quais enviar ao Motor. "
+                       "Menos de 6 meses: sem previsão possível.")
 
             sec("Cenário")
             nome_cenario_padrao=(f"{', '.join(escopo_valor[:2])}{'...' if len(escopo_valor)>2 else ''}"
@@ -17673,7 +19409,9 @@ elif pg=="config_ml":
                     elif st.session_state.cid:
                         _p_limpar_cfgml=path_cfgml_resultado(st.session_state.cid,st.session_state.get("cfgml_filial_sel_pag"))
                         if os.path.exists(_p_limpar_cfgml): os.remove(_p_limpar_cfgml)
-                        for _k_limpar_all_cfgml in ["cfgml_resultado_atual","cfgml_df_comp_bruto","cfgml_df_escopo_val"]:
+                        _p_limpar_pend=path_cfgml_pendentes(st.session_state.cid,st.session_state.get("cfgml_filial_sel_pag"))
+                        if os.path.exists(_p_limpar_pend): os.remove(_p_limpar_pend)
+                        for _k_limpar_all_cfgml in ["cfgml_resultado_atual","cfgml_df_comp_bruto","cfgml_df_escopo_val","cfgml_pendentes_curtos"]:
                             if _k_limpar_all_cfgml in st.session_state: del st.session_state[_k_limpar_all_cfgml]
                         st.markdown('<div class="al-s">✅ Resultado acumulado dessa filial apagado. Rode o Cenário de novo pra recomeçar do zero.</div>',unsafe_allow_html=True)
                         st.stop()
@@ -17733,7 +19471,18 @@ elif pg=="config_ml":
                     df_rodar["_data_ml"]=pd.to_datetime(df_rodar[col_data_cfg],errors="coerce",dayfirst=True)
                     df_rodar["_periodo_ml"]=df_rodar["_data_ml"].dt.to_period("M")
                     n_periodos_prod=df_rodar.dropna(subset=["_data_ml"]).groupby(produto_col_cfg)["_periodo_ml"].nunique()
+                    _n_ate_min_cfg=int((n_periodos_prod>=_min_hist_sync_cfg).sum())
+                    _n_12_cfg=int(((n_periodos_prod>=12)&(n_periodos_prod<_min_hist_sync_cfg)).sum())
+                    _n_6_cfg=int(((n_periodos_prod>=6)&(n_periodos_prod<12)).sum())
+                    _n_0_cfg=int((n_periodos_prod<6).sum())
+                    st.markdown(f'<div class="al-i">📊 Divisão por histórico: <b>{_n_ate_min_cfg}</b> com {_min_hist_sync_cfg} meses ou mais (disputa completa) · '
+                        f'<b>{_n_12_cfg}</b> de 12 a {max(12,_min_hist_sync_cfg-1)} meses (Naive automático) · '
+                        f'<b>{_n_6_cfg}</b> de 6 a 11 meses (tabela de decisão) · '
+                        f'<b>{_n_0_cfg}</b> com menos de 6 meses (sem previsão possível).</div>',unsafe_allow_html=True)
                     produtos_com_hist=n_periodos_prod[n_periodos_prod>=_min_hist_sync_cfg].index
+                    # Produtos de histórico curto: de 6 meses até (mínimo-1). Os de 12+ entram direto; os de 6 a 11 vão pra tabela de decisão.
+                    _piso_curto_cfg=6
+                    _idx_curtos_cfg=n_periodos_prod[(n_periodos_prod>=_piso_curto_cfg)&(n_periodos_prod<_min_hist_sync_cfg)].index
                     ranking_elegivel=ranking_prog[ranking_prog[produto_col_cfg].isin(produtos_com_hist)]
                     # Gera previsão pra TODOS os elegíveis, não recorta por Top%
                     # — essa previsão alimenta o Motor de Compras de verdade;
@@ -17741,8 +19490,10 @@ elif pg=="config_ml":
                     # previsão real nenhuma. Mesma correção já aplicada na
                     # Auto-Calibração, pelo mesmo motivo.
                     top_produtos_cfg=ranking_elegivel[produto_col_cfg].tolist()
+                    _produtos_curtos_cfg=ranking_prog[ranking_prog[produto_col_cfg].isin(_idx_curtos_cfg)][produto_col_cfg].tolist()
                     if produtos_excluidos_cfg:
                         top_produtos_cfg=[p for p in top_produtos_cfg if p not in produtos_excluidos_cfg]
+                        _produtos_curtos_cfg=[p for p in _produtos_curtos_cfg if p not in produtos_excluidos_cfg]
                         st.markdown(f'<div class="al-i">🚫 {len(produtos_excluidos_cfg)} produto(s) excluído(s) manualmente — não vão receber previsão, e vão sumir do Motor de Compras.</div>',unsafe_allow_html=True)
 
                     # Produtos com venda recente caindo forte (comparado ao mesmo
@@ -17752,7 +19503,7 @@ elif pg=="config_ml":
                     # decide se ainda faz sentido comprar/planejar é você.
                     linhas_declinio_cfg=detectar_produtos_declinio(
                         df_rodar,produto_col_cfg,col_data_cfg,metrica_cfg,
-                        top_produtos_cfg,meses_disponiveis_cfg[-1] if meses_disponiveis_cfg else None)
+                        list(top_produtos_cfg)+list(_produtos_curtos_cfg),meses_disponiveis_cfg[-1] if meses_disponiveis_cfg else None)
                     if st.session_state.cid:
                         save_snap(st.session_state.cid,"cfgml_declinio",linhas_declinio_cfg,filial=filial_sel_cfgml)
                     usa_exog_cfg = bool(meses_pico_usar) or bool(meses_promo_usar)
@@ -17858,8 +19609,10 @@ elif pg=="config_ml":
                     # Ordem do ARIMA/SARIMAX descoberta em execuções anteriores — reaproveitada
                     # aqui pra não buscar do zero toda vez (ver escolher_modelo_e_prever).
                     _ordens_cache_cfg=load_ordens_modelo(st.session_state.cid,st.session_state.get("cfgml_filial_sel_pag")) if st.session_state.cid else {}
-                    for idx_p,prod_p in enumerate(top_produtos_cfg):
-                        texto_pb.caption(f"Processando {idx_p+1} de {len(top_produtos_cfg)}: {str(prod_p)[:50]}")
+                    _lista_loop_cfg=list(top_produtos_cfg)+list(_produtos_curtos_cfg)
+                    _set_curtos_cfg=set(_produtos_curtos_cfg)
+                    for idx_p,prod_p in enumerate(_lista_loop_cfg):
+                        texto_pb.caption(f"Processando {idx_p+1} de {len(_lista_loop_cfg)}: {str(prod_p)[:50]}")
                         serie_p=serie_mensal_produto(df_rodar,produto_col_cfg,prod_p,col_data_cfg,metrica_cfg)
                         serie_p=aplicar_correcao_precos(serie_p, reajustes_usar)
                         ultimo_p=float(serie_p.iloc[-1])
@@ -17875,10 +19628,16 @@ elif pg=="config_ml":
                             modelos_cfg_p=modelos_cfg
 
                         _modelo_reaproveitado_p=_modelos_ja_escolhidos_cfg.get(prod_p)
-                        melhor_p,proj_p,_rank_p=escolher_modelo_e_prever(
-                            serie_p,modelos_cfg_p,meses_prev_cfg,prod_p,
-                            _prev_final_lgbm_cfg,_prev_bt_lgbm_cfg_janelas,_reais_bt_lgbm_cfg_janelas,
-                            modelo_reaproveitado=_modelo_reaproveitado_p,ordens_cache=_ordens_cache_cfg)
+                        if prod_p in _set_curtos_cfg:
+                            # Histórico curto: sem disputa de modelos, vai direto no Naive.
+                            melhor_p="Naive"; _rank_p=None
+                            _proj_naive_p=treinar(serie_p,"Naive",meses_prev_cfg)
+                            proj_p=np.array(_proj_naive_p.values if hasattr(_proj_naive_p,"values") else _proj_naive_p,dtype=float) if _proj_naive_p is not None else None
+                        else:
+                            melhor_p,proj_p,_rank_p=escolher_modelo_e_prever(
+                                serie_p,modelos_cfg_p,meses_prev_cfg,prod_p,
+                                _prev_final_lgbm_cfg,_prev_bt_lgbm_cfg_janelas,_reais_bt_lgbm_cfg_janelas,
+                                modelo_reaproveitado=_modelo_reaproveitado_p,ordens_cache=_ordens_cache_cfg)
 
                         # Sazonalidade/Promoção aplicadas aqui — em cima do modelo que
                         # venceu a disputa. EXCETO se foi o LightGBM: ele já recebe
@@ -17920,6 +19679,9 @@ elif pg=="config_ml":
                         # Só aplica se "📈 Crescimento de Patamar" estiver marcado em
                         # "Configurações ativas" — mesmo comportamento liga/desliga dos
                         # outros 4 itens (Sazonalidade/Promoção/Reajuste/Outliers).
+                        _hc_label_p=(("🕒 Histórico curto" if int(n_periodos_prod.get(prod_p,0))>=12 else "🕒 Histórico curto (menos de 12 meses)") if prod_p in _set_curtos_cfg else "")
+                        if prod_p in _set_curtos_cfg:
+                            _confiab_p="⚪ Histórico curto"
                         _cresc_por_tier_cfg=st.session_state.get(_chave_cresc_cfg) if usar_crescimento else None
                         _fator_cresc_cfg=_cresc_por_tier_cfg.get(_confiab_p) if isinstance(_cresc_por_tier_cfg,dict) else None
                         # Exceção POR PRODUTO (identificada via teste ADF na Validação) —
@@ -17970,27 +19732,44 @@ elif pg=="config_ml":
                             var_p=safe(prox_p-ultimo_p,abs(ultimo_p))*100
                             linhas_cfg.append({produto_col_cfg:prod_p,"n_periodos":len(serie_p),
                                 "modelo_escolhido":melhor_p,"ultimo_real":ultimo_p,
-                                "previsao":[round(v,2) for v in proj_lista_p],
+                                "previsao":[round(v,2) for v in proj_lista_p],"meses_com_venda":int((serie_p>0).sum()),
                                 "var_pct_proximo_mes":round(var_p,1),"status":"ok","rank":_rank_p,
-                                "confiabilidade":_confiab_p,"_data_base_snapshot":serie_p.index[-1]})
+                                "confiabilidade":_confiab_p,"historico_curto":_hc_label_p,"_data_base_snapshot":serie_p.index[-1]})
                         else:
                             linhas_cfg.append({produto_col_cfg:prod_p,"n_periodos":len(serie_p),
                                 "modelo_escolhido":melhor_p,"ultimo_real":ultimo_p,
                                 "previsao":None,"var_pct_proximo_mes":None,"status":"falhou ao treinar","rank":_rank_p,
-                                "confiabilidade":_confiab_p})
-                        if len(top_produtos_cfg)>0:
-                            pb_cfg.progress((idx_p+1)/len(top_produtos_cfg))
+                                "confiabilidade":_confiab_p,"historico_curto":_hc_label_p})
+                        if len(_lista_loop_cfg)>0:
+                            pb_cfg.progress((idx_p+1)/len(_lista_loop_cfg))
                     pb_cfg.empty(); texto_pb.empty()
 
                     if st.session_state.cid:
                         save_ordens_modelo(st.session_state.cid,_ordens_cache_cfg,st.session_state.get("cfgml_filial_sel_pag"))
+                    # Produtos de 6 a 11 meses: não entram no resultado nem no Motor sozinhos. Vão pra tabela de pendentes
+                    # (aba Resultado), onde o usuário escolhe quais enviar. Os já enviados antes continuam enviados.
+                    _lib_antes_cfg=set()
+                    if st.session_state.cid:
+                        _res_antes_cfg=load_cfgml_resultado(st.session_state.cid,st.session_state.get("cfgml_filial_sel_pag"))
+                        if _res_antes_cfg is not None and "historico_curto" in _res_antes_cfg.columns and produto_col_cfg in _res_antes_cfg.columns:
+                            _lib_antes_cfg=set(_res_antes_cfg[_res_antes_cfg["historico_curto"].astype(str).str.contains("menos de 12",na=False)][produto_col_cfg].tolist())
+                    _set_pend_cfg={p for p in _produtos_curtos_cfg if int(n_periodos_prod.get(p,0))<12 and p not in _lib_antes_cfg}
+                    linhas_pend_cfg=[l for l in linhas_cfg if l.get(produto_col_cfg) in _set_pend_cfg]
+                    linhas_cfg=[l for l in linhas_cfg if l.get(produto_col_cfg) not in _set_pend_cfg]
+                    if st.session_state.cid:
+                        _pend_novo_cfg=pd.DataFrame(linhas_pend_cfg)
+                        if not _pend_novo_cfg.empty:
+                            _pend_novo_cfg["_ProdutoUnico"]=_pend_novo_cfg[produto_col_cfg]
+                        save_cfgml_pendentes(st.session_state.cid,_pend_novo_cfg,st.session_state.get("cfgml_filial_sel_pag"),
+                            remover=[l.get(produto_col_cfg) for l in linhas_cfg])
+                        st.session_state["cfgml_pendentes_curtos"]=load_cfgml_pendentes(st.session_state.cid,st.session_state.get("cfgml_filial_sel_pag"))
                     resultado_cenario=pd.DataFrame(linhas_cfg)
                     st.session_state["cfgml_resultado_atual"]=resultado_cenario
 
                     # Produtos fora da previsão: histórico insuficiente (nunca entraram no loop) + falha ao treinar (entraram mas não geraram previsão)
-                    excluidos_hist_p=ranking_prog[~ranking_prog[produto_col_cfg].isin(produtos_com_hist)].copy()
-                    excluidos_hist_p["Motivo"]="Histórico insuficiente"
+                    excluidos_hist_p=ranking_prog[~ranking_prog[produto_col_cfg].isin(produtos_com_hist)&~ranking_prog[produto_col_cfg].isin(_produtos_curtos_cfg)].copy()
                     excluidos_hist_p["MesesHistorico"]=excluidos_hist_p[produto_col_cfg].map(n_periodos_prod).fillna(0).astype(int)
+                    excluidos_hist_p["Motivo"]=np.where(excluidos_hist_p["MesesHistorico"]<6,"Menos de 6 meses — sem previsão possível","Histórico insuficiente")
                     excluidos_hist_p=excluidos_hist_p.rename(columns={produto_col_cfg:"Produto"})[["Produto","Motivo","MesesHistorico"]]
 
                     if not resultado_cenario.empty and "status" in resultado_cenario.columns:
@@ -18072,6 +19851,111 @@ elif pg=="config_ml":
             _fora_prev_disco=load_cfgml_fora_previsao(st.session_state.cid,st.session_state.get("cfgml_filial_sel_pag"))
             if _fora_prev_disco is not None:
                 st.session_state["cfgml_produtos_fora_previsao"]=_fora_prev_disco
+        # Produtos de 6 a 11 meses (histórico curtíssimo): ficam aqui até o usuário decidir. Só vão pro Motor se forem enviados.
+        _pend_cfg=st.session_state.get("cfgml_pendentes_curtos")
+        if _pend_cfg is None and st.session_state.cid:
+            _pend_cfg=load_cfgml_pendentes(st.session_state.cid,st.session_state.get("cfgml_filial_sel_pag"))
+            if _pend_cfg is not None: st.session_state["cfgml_pendentes_curtos"]=_pend_cfg
+        _msg_pend_cfg=st.session_state.pop("cfgml_pend_msg",None)
+        if _msg_pend_cfg:
+            st.markdown(f'<div class="al-s">{_msg_pend_cfg}</div>',unsafe_allow_html=True)
+        if _pend_cfg is not None and not _pend_cfg.empty and "status" in _pend_cfg.columns and "_ProdutoUnico" in _pend_cfg.columns:
+            _pend_ok_cfg=_pend_cfg[_pend_cfg["status"]=="ok"].copy()
+            if not _pend_ok_cfg.empty:
+                st.markdown(f'<div class="al-w">🕒 <b>{len(_pend_ok_cfg)} produto(s) com histórico curtíssimo (6 a 11 meses).</b> '
+                    'Eles <b>não foram para o Motor de Compras</b>. A previsão é um Naive simples e pouco confiável. '
+                    'Marque os que você quer enviar ao Motor e clique no botão.</div>',unsafe_allow_html=True)
+                st.markdown('<div class="al-i">✏️ <b>Quer mudar o Mín e o Máx?</b> Depois de enviar e rodar o Motor, abra a aba "📐 Mín/Máx (unidades)" e digite o Mín e o Máx <b>manual</b> do produto. O sugerido já aparece lá e o manual vale mais que ele.</div>',unsafe_allow_html=True)
+                _ed_pend=pd.DataFrame({
+                    "Enviar ao Motor":False,
+                    "Produto":_pend_ok_cfg["_ProdutoUnico"].astype(str).values,
+                    "Meses":pd.to_numeric(_pend_ok_cfg["n_periodos"],errors="coerce").values,
+                    "Meses com venda":(pd.to_numeric(_pend_ok_cfg["meses_com_venda"],errors="coerce").values if "meses_com_venda" in _pend_ok_cfg.columns else pd.to_numeric(_pend_ok_cfg["n_periodos"],errors="coerce").values),
+                    "Último real":pd.to_numeric(_pend_ok_cfg["ultimo_real"],errors="coerce").round(2).values,
+                    "Previsão mês 1":[(float(v[0]) if isinstance(v,list) and len(v)>0 else None) for v in _pend_ok_cfg["previsao"]],
+                    "Modelo":_pend_ok_cfg["modelo_escolhido"].astype(str).values,
+                }).sort_values(["Meses","Produto"]).reset_index(drop=True)
+                _ed_pend_res=st.data_editor(_ed_pend,hide_index=True,use_container_width=True,
+                    height=min(420,45+35*len(_ed_pend)),key=f"cfgml_pend_editor_{len(_ed_pend)}",
+                    disabled=["Produto","Meses","Meses com venda","Último real","Previsão mês 1","Modelo"],
+                    column_config={"Enviar ao Motor":st.column_config.CheckboxColumn("Enviar ao Motor",default=False)})
+                _sel_pend=_ed_pend_res[_ed_pend_res["Enviar ao Motor"]]["Produto"].tolist()
+                _c_pd1,_c_pd2=st.columns(2)
+                _env_sel=_c_pd1.button(f"✅ Enviar selecionados ao Motor ({len(_sel_pend)})",key="cfgml_pend_enviar_sel",
+                    disabled=not _sel_pend,use_container_width=True)
+                _env_todos=_c_pd2.button(f"✅ Enviar todos ao Motor ({len(_ed_pend)})",key="cfgml_pend_enviar_todos",use_container_width=True)
+                if _env_sel or _env_todos:
+                    _lista_env=_ed_pend["Produto"].tolist() if _env_todos else _sel_pend
+                    _rows_env=_pend_ok_cfg[_pend_ok_cfg["_ProdutoUnico"].astype(str).isin(_lista_env)].copy()
+                    if st.session_state.cid and not _rows_env.empty:
+                        save_cfgml_resultado(st.session_state.cid,_rows_env,st.session_state.get("cfgml_filial_sel_pag"))
+                        save_cfgml_pendentes(st.session_state.cid,None,st.session_state.get("cfgml_filial_sel_pag"),
+                            remover=_rows_env["_ProdutoUnico"].tolist())
+                        _res_atual_env=st.session_state.get("cfgml_resultado_atual")
+                        if _res_atual_env is not None and not _res_atual_env.empty:
+                            _res_atual_env=_res_atual_env[~_res_atual_env["_ProdutoUnico"].astype(str).isin(_rows_env["_ProdutoUnico"].astype(str))] if "_ProdutoUnico" in _res_atual_env.columns else _res_atual_env
+                            st.session_state["cfgml_resultado_atual"]=pd.concat([_res_atual_env,_rows_env],ignore_index=True)
+                        else:
+                            st.session_state["cfgml_resultado_atual"]=load_cfgml_resultado(st.session_state.cid,st.session_state.get("cfgml_filial_sel_pag"))
+                        st.session_state["cfgml_pendentes_curtos"]=load_cfgml_pendentes(st.session_state.cid,st.session_state.get("cfgml_filial_sel_pag"))
+                        st.session_state["cfgml_pend_msg"]=f"✅ {len(_rows_env)} produto(s) de histórico curtíssimo enviados ao Motor de Compras. Rode o Motor desta filial para eles entrarem."
+                    st.rerun()
+
+        # Produtos com WAPE maior que 50%: ficam fora do Motor. Aqui o usuário escolhe quais enviar (o Motor usa a previsão do Cenário, pouco confiável).
+        _msg_alto_tb=st.session_state.pop("cfgml_alto_msg",None)
+        if _msg_alto_tb:
+            st.markdown(f'<div class="al-s">{_msg_alto_tb}</div>',unsafe_allow_html=True)
+        _fil_alto_tb=st.session_state.get("cfgml_filial_sel_pag")
+        _alto_tb=load_wape_alto(st.session_state.cid,_fil_alto_tb,incluir_liberados=True) if st.session_state.cid else {}
+        if _alto_tb and resultado_cfg is not None and not resultado_cfg.empty and {"_ProdutoUnico","status"}.issubset(resultado_cfg.columns):
+            _lib_tb=load_wape_liberados(st.session_state.cid,_fil_alto_tb)
+            _r_tb=resultado_cfg[(resultado_cfg["status"]=="ok")&(resultado_cfg["_ProdutoUnico"].astype(str).isin(list(_alto_tb.keys())))].drop_duplicates("_ProdutoUnico")
+            _n_sem_prev_tb=len(_alto_tb)-len(_r_tb)
+            if not _r_tb.empty:
+                _n_lib_tb=sum(1 for _p in _r_tb["_ProdutoUnico"].astype(str) if _p in _lib_tb)
+                with st.expander(f"🚨 Produtos com WAPE maior que 50% — enviar ao Motor ({len(_r_tb)} produtos; {_n_lib_tb} já enviados)"):
+                    st.markdown('<div class="al-w">🚨 Esses produtos tiveram <b>WAPE acima de 50%</b> na Validação e <b>não foram para o Motor de Compras</b>. '
+                        'A previsão deles errou demais. Marque os que você quer enviar ao Motor (ele usa a "Previsão mês 1" da tabela) e clique no botão. '
+                        'Quem já foi enviado aparece com ✅ e pode ser tirado de novo.</div>',unsafe_allow_html=True)
+                    if _n_sem_prev_tb>0:
+                        st.caption(f"{_n_sem_prev_tb} produto(s) com WAPE acima de 50% não têm previsão neste Cenário e não aparecem aqui. Para eles entrarem no Motor, use o Mín/Máx manual.")
+                    st.markdown('<div class="al-i">✏️ <b>Quer mudar o Mín e o Máx?</b> Depois de enviar e rodar o Motor, abra a aba "📐 Mín/Máx (unidades)" e digite o Mín e o Máx <b>manual</b> do produto. O sugerido já aparece lá e o manual vale mais que ele.</div>',unsafe_allow_html=True)
+                    _busca_tb=st.text_input("🔎 Buscar produto",key="cfgml_alto_busca").strip()
+                    _ed_alto=pd.DataFrame({
+                        "Selecionar":False,
+                        "Produto":_r_tb["_ProdutoUnico"].astype(str).values,
+                        "Último real":pd.to_numeric(_r_tb["ultimo_real"],errors="coerce").round(2).values if "ultimo_real" in _r_tb.columns else np.nan,
+                        "Previsão mês 1":[(float(_v[0]) if isinstance(_v,list) and len(_v)>0 else None) for _v in _r_tb["previsao"]],
+                        "Modelo":_r_tb["modelo_escolhido"].astype(str).values if "modelo_escolhido" in _r_tb.columns else "",
+                        "No Motor":["✅ Sim" if str(_p) in _lib_tb else "—" for _p in _r_tb["_ProdutoUnico"]],
+                    }).sort_values("Produto").reset_index(drop=True)
+                    if _busca_tb:
+                        _ed_alto=_ed_alto[_ed_alto["Produto"].str.contains(_busca_tb,case=False,regex=False)].reset_index(drop=True)
+                    if _ed_alto.empty:
+                        st.caption("Nenhum produto encontrado nessa busca.")
+                    else:
+                        _ed_alto_res=st.data_editor(_ed_alto,hide_index=True,use_container_width=True,
+                            height=min(420,45+35*len(_ed_alto)),key=f"cfgml_alto_editor_{len(_ed_alto)}_{_busca_tb}",
+                            disabled=["Produto","Último real","Previsão mês 1","Modelo","No Motor"],
+                            column_config={"Selecionar":st.column_config.CheckboxColumn("Selecionar",default=False)})
+                        _sel_alto=_ed_alto_res[_ed_alto_res["Selecionar"]]["Produto"].tolist()
+                        _c_al1,_c_al2,_c_al3=st.columns(3)
+                        _b_sel=_c_al1.button(f"✅ Enviar selecionados ao Motor ({len(_sel_alto)})",key="cfgml_alto_env_sel",disabled=not _sel_alto,use_container_width=True)
+                        _b_todos=_c_al2.button(f"✅ Enviar todos ao Motor ({len(_ed_alto)})",key="cfgml_alto_env_todos",use_container_width=True)
+                        _b_tirar=_c_al3.button(f"↩️ Tirar selecionados do Motor ({len(_sel_alto)})",key="cfgml_alto_tirar",disabled=not _sel_alto,use_container_width=True)
+                        if _b_sel or _b_todos or _b_tirar:
+                            _novo_lib=set(_lib_tb)
+                            if _b_tirar:
+                                _novo_lib-=set(_sel_alto)
+                                _txt_alto=f"↩️ {len(_sel_alto)} produto(s) com WAPE acima de 50% voltaram para fora do Motor."
+                            else:
+                                _lista_alto=_ed_alto["Produto"].tolist() if _b_todos else _sel_alto
+                                _novo_lib|=set(_lista_alto)
+                                _txt_alto=f"✅ {len(_lista_alto)} produto(s) com WAPE acima de 50% enviados ao Motor de Compras. Rode o Motor desta filial para eles entrarem."
+                            save_wape_liberados(st.session_state.cid,_novo_lib,_fil_alto_tb)
+                            st.session_state["cfgml_alto_msg"]=_txt_alto
+                            st.rerun()
+
         if resultado_cfg is not None and not resultado_cfg.empty:
             config_usada_cfg=st.session_state.get("cfgml_config_usada",{})
             produto_col_cfg_r=st.session_state.get("cfgml_produto_col_usado", col_prod if col_prod else col_cat)
@@ -18081,10 +19965,13 @@ elif pg=="config_ml":
 
             ok_mask_show=resultado_cfg["status"]=="ok"
             n_ok_cfg=int(ok_mask_show.sum())
-            mc_cols_cfg=st.columns(3)
+            mc_cols_cfg=st.columns(4)
+            _fp_cards_cfg=st.session_state.get("cfgml_produtos_fora_previsao")
+            _n_fora_hist_cfg=int(_fp_cards_cfg["Motivo"].astype(str).str.startswith("Menos de").sum()) if (_fp_cards_cfg is not None and "Motivo" in _fp_cards_cfg.columns) else 0
             mc(mc_cols_cfg[0],"Itens no cenário",str(len(resultado_cfg)),"b")
             mc(mc_cols_cfg[1],"Previsões geradas",str(n_ok_cfg),"g")
-            mc(mc_cols_cfg[2],"Sem dados suficientes",str(len(resultado_cfg)-n_ok_cfg),"y")
+            mc(mc_cols_cfg[2],"Falha ao treinar",str(len(resultado_cfg)-n_ok_cfg),"y")
+            mc(mc_cols_cfg[3],"Fora: histórico curto",str(_n_fora_hist_cfg),"y")
 
             # Ajuste de Consenso carregado AQUI, uma vez só — reaproveitado tanto pra
             # marcar a tabela abaixo quanto pra seção "✏️ Ajuste de Consenso", mais
@@ -18111,7 +19998,11 @@ elif pg=="config_ml":
                 if _consenso_lookup_tabela:
                     st.caption(f"🔧 {len(_consenso_lookup_tabela)} produto(s) com Ajuste de Consenso ativo — "
                         "coluna \"Previsão ajustada\" mostra o valor que o Motor de Compras está usando pra eles.")
-                st.dataframe(tabela_cfg_show[[produto_col_cfg_r,"n_periodos","modelo_escolhido","ultimo_real",
+                _cols_tab_cfg=[produto_col_cfg_r,"n_periodos","modelo_escolhido"]
+                if "historico_curto" in tabela_cfg_show.columns:
+                    tabela_cfg_show["historico_curto"]=tabela_cfg_show["historico_curto"].apply(lambda v: v if isinstance(v,str) else "")
+                    _cols_tab_cfg.append("historico_curto")
+                st.dataframe(tabela_cfg_show[_cols_tab_cfg+["ultimo_real",
                 "previsao_proximo_mes","consenso","previsao_ajustada_mes","var_pct_proximo_mes","status"]],use_container_width=True,height=320)
 
             csv_cfg=resultado_cfg.to_csv(sep=";",decimal=",",index=False).encode("utf-8-sig")
@@ -18127,6 +20018,41 @@ elif pg=="config_ml":
                 csv_fora_previsao=df_fora_previsao.to_csv(sep=";",decimal=",",index=False).encode("utf-8-sig")
                 c_exp_cfg3.download_button(f"🚫 Exportar fora da previsão ({n_fora_previsao})",csv_fora_previsao,
                 file_name="produtos_fora_previsao.csv",use_container_width=True)
+            if df_fora_previsao is not None and n_fora_previsao and "Motivo" in df_fora_previsao.columns:
+                _n_sem_prev_cfg=int(df_fora_previsao["Motivo"].astype(str).str.startswith("Menos de 6 meses").sum())
+                _n_libere_cfg=int(df_fora_previsao["Motivo"].astype(str).str.startswith("Menos de 12 meses").sum())
+                if _n_sem_prev_cfg>0:
+                    st.markdown(f'<div class="al-w">⚠️ {_n_sem_prev_cfg} produto(s) têm menos de 6 meses de histórico: <b>não é possível fazer nenhuma previsão</b> (nem com o botão ligado). Eles ficam fora do Motor de Compras.</div>',unsafe_allow_html=True)
+                if _n_libere_cfg>0:
+                    st.markdown(f'<div class="al-i">🕒 {_n_libere_cfg} produto(s) têm de 6 a 11 meses de histórico e estão fora da previsão. Se desejar prevê-los com Naive, ligue o botão "Liberar produtos com menos de 12 meses" em Configurar e rode o Cenário.</div>',unsafe_allow_html=True)
+
+
+            # Lista COMPLETA dos produtos que ficaram fora da previsão, cada um com o motivo e o que fazer:
+            # histórico curto, falha ao treinar, histórico insuficiente e WAPE maior que 50% (da Validação).
+            _lista_fp_cfg=[]
+            if df_fora_previsao is not None and n_fora_previsao and "Motivo" in df_fora_previsao.columns:
+                _lista_fp_cfg.append(df_fora_previsao[["Produto","Motivo","MesesHistorico"]].copy())
+            _alto_fp_cfg=load_wape_alto(st.session_state.cid,st.session_state.get("cfgml_filial_sel_pag")) if st.session_state.cid else {}
+            if _alto_fp_cfg:
+                _lista_fp_cfg.append(pd.DataFrame({"Produto":list(_alto_fp_cfg.keys()),
+                    "Motivo":[f"WAPE de {_w_fp:.0f}% na Validação (acima de 50%): a previsão errou demais" for _w_fp in _alto_fp_cfg.values()],
+                    "MesesHistorico":np.nan}))
+            if _lista_fp_cfg:
+                _df_fp_cfg=pd.concat(_lista_fp_cfg,ignore_index=True)
+                _df_fp_cfg["Produto"]=_df_fp_cfg["Produto"].astype(str)
+                def _acao_fp_cfg(m):
+                    m=str(m)
+                    if m.startswith("Menos de 6"): return "Aguardar mais histórico, ou digitar Mín/Máx manual"
+                    if m.startswith("Menos de 12"): return "Liberar em Configurar (previsão simples) ou digitar Mín/Máx manual"
+                    if m.startswith("Falha"): return "Revisar o histórico do produto, ou digitar Mín/Máx manual"
+                    if m.startswith("WAPE"): return "Digitar Mín/Máx manual para ele entrar no Motor"
+                    return "Digitar Mín/Máx manual"
+                _df_fp_cfg["O que fazer"]=_df_fp_cfg["Motivo"].apply(_acao_fp_cfg)
+                _df_fp_cfg["_grp"]=_df_fp_cfg["Motivo"].astype(str).apply(lambda m: "WAPE maior que 50%" if m.startswith("WAPE") else m.split(" — ")[0])
+                _resumo_fp_cfg="; ".join(f"{_g}: {_n}" for _g,_n in _df_fp_cfg["_grp"].value_counts().items())
+                with st.expander(f"🚫 Produtos que ficaram fora da previsão e o motivo ({len(_df_fp_cfg)})"):
+                    st.caption(f"Resumo — {_resumo_fp_cfg}. Os de WAPE maior que 50% vêm da última Validação desta filial.")
+                    st.dataframe(_df_fp_cfg.drop(columns=["_grp"]).sort_values(["Motivo","Produto"]).reset_index(drop=True),use_container_width=True,height=320)
 
             # CSV editável: uma linha por mês (real + previsão), com coluna em branco pra ajuste manual
             linhas_edit_cfg=[]
@@ -18270,14 +20196,14 @@ elif pg=="config_ml":
                 def _wape_prod_chart(g):
                     _sr=g["Real"].abs().sum()
                     return (g["Previsto"]-g["Real"]).abs().sum()/_sr*100 if _sr>0 else None
-                _wape_por_produto_chart=_df_val_chart_cfg.groupby("Produto").apply(_wape_prod_chart).dropna().to_dict()
+                _wape_por_produto_chart=separar_wape_alto(_df_val_chart_cfg)[0].groupby("Produto").apply(_wape_prod_chart).dropna().to_dict()
             if _wape_por_produto_chart:
                 st.caption("📊 Gráficos ordenados do menor pro maior erro (WAPE), usando a validação às cegas já feita pra essa Filial/Categoria/Curva.")
                 # WAPE ponderado geral desse conjunto — pesado pela média histórica
                 # de cada produto, mesmo critério usado no card equivalente da
                 # página de Validação.
                 if "MediaHistorica" in _df_val_chart_cfg.columns:
-                    _peso_por_prod_chart=_df_val_chart_cfg.groupby("Produto")["MediaHistorica"].first().clip(lower=0)
+                    _peso_por_prod_chart=_df_val_chart_cfg.groupby("Produto")["Real"].apply(lambda _s:_s.abs().sum())
                     _wape_serie_chart=pd.Series(_wape_por_produto_chart)
                     _peso_valid_chart=_peso_por_prod_chart.reindex(_wape_serie_chart.index).fillna(0)
                     _peso_total_chart=_peso_valid_chart.sum()
@@ -18424,6 +20350,7 @@ elif pg=="config_ml":
 
 elif pg=="compras":
     hdr("📦 Gestão de Compras","Estoque, lead time e giro — recomendação de compra por produto, cruzando demanda prevista")
+    voltar_assistente("compras")
     # Restaura direto AQUI, na própria página — não depende mais do fluxo de
     # login/seleção de cliente (pre_carregar_cliente) ter rodado certo antes.
     # Roda 1x por sessão, sempre que ENTRA nessa página, garantindo que o
@@ -18479,7 +20406,7 @@ elif pg=="compras":
         st.selectbox("🏬 Filial",_opcoes_filial_top_cp,
           key="compras_filial_sel",on_change=_on_change_filial_compras)
 
-    tab_resultado,tab_config=st.tabs(["📊 Resultado","⚙️ Configurar"])
+    tab_resultado,tab_config,tab_minmax=st.tabs(["📊 Resultado","⚙️ Configurar","📐 Mín/Máx (unidades)"])
     with tab_config:
         sec("Importar Estoque, Fornecedor e Lead Time")
         st.markdown('<div class="al-i">Suba um arquivo com: Produto, EstoqueAtual, CustoUnitario, Fornecedor e LeadTimeDias. O sistema tenta reconhecer as colunas automaticamente.</div>',unsafe_allow_html=True)
@@ -18823,8 +20750,8 @@ elif pg=="compras":
 
         sec("💡 Sugestão de Dias Mínimo/Máximo por Curva (baseado em dado real)")
         st.markdown('<div class="al-i">Calcula a política de Mínimo/Máximo de cada Curva, com base no giro real de '
-            'venda do <b>recorte selecionado</b> (filial e categoria/produtos/catálogo). É a política que o Motor usa: '
-            'mudou o recorte, calcule de novo.</div>',unsafe_allow_html=True)
+            'venda do <b>recorte selecionado</b> (filial e categoria/produtos/catálogo). É a referência por Curva (o Motor calcula o '
+            'Mín/Máx de cada produto): mudou o recorte, calcule de novo.</div>',unsafe_allow_html=True)
         with st.expander("📐 Como essa sugestão é calculada"):
             _escopo_txt_sug=_escopo_compras_texto if "Catálogo" not in escopo_tipo_compras else "todo o catálogo"
             _base_comparacao_sug=f"do escopo selecionado ({_escopo_txt_sug})" if produtos_no_escopo is not None else "de todo o catálogo (Catálogo inteiro selecionado)"
@@ -18905,7 +20832,7 @@ elif pg=="compras":
                 _cv_max_debug=f"{max(_cvs_sug)*100:.0f}%" if _cvs_sug else "—"
                 _dados_por_classe_sug[_classe_sug]={"Produtos analisados":len(_produtos_classe_sug),
                     "cv_p75":_cv_p75_sug,"fator_p75":_fator_p75_sug,"giro_mediano":_giro_mediano_sug,
-                    "amostra_debug":", ".join(_amostra_sug[:5]),
+                    "amostra_debug":", ".join(str(_x_am) for _x_am in _amostra_sug[:5]),
                     "cv_range_debug":f"{_cv_min_debug} a {_cv_max_debug} (de {len(_cvs_sug)} produtos com CV calculável)"}
             pb_sug.empty()
 
@@ -18966,11 +20893,26 @@ elif pg=="compras":
         _df_sugestao=sugestao_do_escopo(st.session_state.cid,st.session_state.get("compras_filial_sel"))
         if _df_sugestao is not None and len(_df_sugestao)>0:
             st.dataframe(_df_sugestao.drop(columns=["_amostra_debug","_cv_range_debug","_escopo"]),use_container_width=True,hide_index=True)
-            st.caption("Esses números são a política do Motor para o recorte selecionado — aplicados automaticamente na política abaixo.")
+            st.caption("Esses números são só a referência por Curva para o recorte selecionado. O Motor calcula o Mín/Máx de cada produto (só a política manual por Curva, se ligada, manda sobre isso).")
 
         sec("Política de Estoque — Dias Mínimo / Máximo por Grupo")
-        st.markdown('<div class="al-i">Calculada automaticamente pela <b>Sugestão por Curva</b> (acima). É a política que o Motor usa para decidir a compra, a menos que você acione a <b>política manual</b> (logo abaixo dos cartões). Para um produto específico, use a exceção por produto.</div>',unsafe_allow_html=True)
+        st.markdown('<div class="al-i">Referência por Curva, calculada pela <b>Sugestão por Curva</b> (acima). <b>O Motor não usa estes números</b>: ele calcula o Mín/Máx de cada produto, a menos que você acione a <b>política manual</b> (logo abaixo dos cartões). Para um produto específico, use a exceção por produto.</div>',unsafe_allow_html=True)
 
+        with st.expander("📐 Como ler estes números (Mín e Máx por produto)"):
+            st.markdown(
+                "**O que os cartões A a E mostram:** a **MEDIANA do Mín** e a **MEDIANA do Máx** dos produtos de cada Curva (o produto do meio), calculados **produto a produto** pelo Motor. "
+                "Embaixo de cada cartão: quantos produtos e a faixa do menor ao maior. Antes de rodar o Motor, os cartões mostram só a referência da Sugestão por Curva.\n\n"
+                "**Como o Motor calcula o Mín e o Máx de cada produto:**\n\n"
+                "1. **Lead time do produto** (informado, aprendido dos pedidos ou estimado).\n"
+                "2. **Variação das vendas dele** (desvio ÷ média das vendas mensais; mínimo 3 meses, limitada a 150%).\n"
+                "3. **Folga** = a **maior** entre a folga de segurança (fator do nível de serviço da Curva × variação × √(30 × lead time); níveis A 95%, B 90%, C 85%, D 80%, E 70%, tabela nas Opções do Motor) e a **folga de atraso do fornecedor** (a que você já cadastra). Assim o Mín nunca fica abaixo do limite da ruptura.\n"
+                "4. **Mín** = lead time + folga. **Máx** = Mín + ciclo, sendo o ciclo o maior entre o lead time e o da Curva (A 14, B 21, C 30, D 45, E 60 dias).\n\n"
+                "")
+            st.markdown('<div class="al-d">⚠️ <b>Atenção:</b> produtos da mesma Curva só terão dias diferentes se tiverem lead time ou variação de vendas diferentes. Se forem todos iguais, os dias ficam iguais, e a tela avisa quando isso acontece.</div>',unsafe_allow_html=True)
+            st.markdown(
+                "**Sugestão por Curva (só referência; o Motor não usa):** um valor único por Curva, a partir da mediana do giro e do lead time dos produtos dela. Todos os produtos da Curva ficam com os mesmos dias.\n\n"
+                "**Quem manda, do que mais manda para o que menos manda:** Mín/Máx manual em unidades, exceção por produto (inclui o Fator de Risco), política manual por Curva, cálculo por produto, Sugestão por Curva. "
+                "A aba Mín/Máx (unidades) mostra a coluna **Como foi calculado** de cada produto.")
         if "compras_matriz" not in st.session_state:
             st.session_state["compras_matriz"]={"A":(15,30),"B":(20,40),"C":(30,55),"D":(40,75),"E":(55,100)}  # só enquanto não houver sugestão calculada
         _sug_pol=sugestao_do_escopo(st.session_state.cid,st.session_state.get("compras_filial_sel"))
@@ -18981,22 +20923,60 @@ elif pg=="compras":
                     st.session_state["compras_matriz"][str(_r_pol["Classe"])]=(int(_r_pol["Dias Mínimo sugerido"]),int(_r_pol["Dias Máximo sugerido"]))
                     _tem_sug_pol=True
         if not _tem_sug_pol and not politica_manual_ativa():
-            st.markdown('<div class="al-w">⚠️ Não há Sugestão por Curva calculada para este recorte (filial, categoria/produtos/catálogo). Calcule acima: o Motor fica bloqueado até lá.</div>',unsafe_allow_html=True)
+            st.markdown('<div class="al-i">ℹ️ Não há Sugestão por Curva calculada para este recorte (filial, categoria/produtos/catálogo). Ela agora é só referência: o Motor roda normalmente, calculando o Mín/Máx de cada produto.</div>',unsafe_allow_html=True)
+        _med_cls={}   # mediana do Mín/Máx (dias) dos produtos de cada Curva, da última rodada do Motor (regra por produto)
+        try:
+            _r_mc=st.session_state.get("compras_resultado")
+            if _r_mc is None and st.session_state.cid:
+                _r_mc=load_resultado_compras(st.session_state.cid,st.session_state.get("compras_filial_sel"))[0]   # ainda não carregado nesta tela: lê o último resultado salvo
+            if _r_mc is not None and len(_r_mc)>0 and "MinMaxLogica" in _r_mc.columns:
+                _p_mc=_r_mc[_r_mc["MinMaxLogica"].astype(str).eq("Por produto")&_r_mc["OrigemMinMax"].astype(str).ne("Manual (unidades)")]
+                for _k_mc,_g_mc in _p_mc.groupby("Classe"):
+                    if _k_mc in ("A","B","C","D","E") and len(_g_mc)>0:
+                        _med_cls[_k_mc]=(float(_g_mc["MinDias"].median()),float(_g_mc["MaxDias"].median()),float(_g_mc["MinDias"].min()),float(_g_mc["MinDias"].max()),float(_g_mc["MaxDias"].min()),float(_g_mc["MaxDias"].max()),len(_g_mc))
+        except Exception:
+            _med_cls={}
         cols_matriz=st.columns(5)
         for i,classe in enumerate(["A","B","C","D","E"]):
             min_atual,max_atual=st.session_state["compras_matriz"].get(classe,(20,40))
             with cols_matriz[i]:
-                _txt_pol=f"{int(min_atual)} – {int(max_atual)} dias" if _tem_sug_pol else "—"
-                st.markdown(f'<div style="line-height:1.3"><div style="font-size:.8rem;color:#6B7280">Classe {classe}</div><div style="font-size:1.25rem;font-weight:700;color:#14243B">{_txt_pol}</div><div style="font-size:.68rem;color:#9CA3AF">Mínimo – Máximo</div></div>',unsafe_allow_html=True)
+                if classe in _med_cls:
+                    _m1,_m2,_m3,_m4,_m5,_m6,_m7=_med_cls[classe]
+                    _txt_pol=f"{_m1:.0f} – {_m2:.0f} dias"; _sub_pol=f"Mediana de {_m7} produto(s)<br>Mín de {_m3:.0f} a {_m4:.0f} · Máx de {_m5:.0f} a {_m6:.0f}"
+                else:
+                    _txt_pol=f"{int(min_atual)} – {int(max_atual)} dias" if _tem_sug_pol else "—"; _sub_pol="Referência da Sugestão por Curva (rode o Motor para ver os produtos)"
+                st.markdown(f'<div style="line-height:1.3"><div style="font-size:.8rem;color:#6B7280">Classe {classe}</div><div style="font-size:1.25rem;font-weight:700;color:#14243B">{_txt_pol}</div><div style="font-size:.68rem;color:#9CA3AF">{_sub_pol}</div></div>',unsafe_allow_html=True)
+
+        _av_mm=[]   # avisos que explicam por que os dias podem ficar parecidos entre os produtos
+        try:
+            if len(_med_cls)>0:
+                _r_av=st.session_state.get("compras_resultado")
+                if _r_av is None and st.session_state.cid:
+                    _r_av=load_resultado_compras(st.session_state.cid,st.session_state.get("compras_filial_sel"))[0]
+                _p_av=_r_av[_r_av["MinMaxLogica"].astype(str).eq("Por produto")&_r_av["OrigemMinMax"].astype(str).ne("Manual (unidades)")]
+                _lt_av=pd.to_numeric(_p_av["LeadTimeDias"],errors="coerce").dropna()
+                if len(_lt_av)>1 and _lt_av.nunique()==1: _av_mm.append(f"todos os <b>{len(_lt_av)}</b> produtos têm o <b>mesmo lead time ({_lt_av.iloc[0]:g} dias)</b>")
+                elif len(_lt_av)>1: _av_mm.append(f"o lead time vai de <b>{_lt_av.min():g}</b> a <b>{_lt_av.max():g}</b> dias (mediana {_lt_av.median():g})")
+                if "LeadOrigem" in _p_av.columns:
+                    _n_est_av=int(_p_av["LeadOrigem"].astype(str).str.startswith("Estimado").sum())
+                    if _n_est_av>0: _av_mm.append(f"<b>{_n_est_av}</b> produto(s) com lead time <b>estimado</b>")
+                _cv_av=pd.to_numeric(_p_av["CVDemanda"],errors="coerce").dropna()
+                if len(_cv_av)>1:
+                    _q1_av,_q9_av=_cv_av.quantile(.1),_cv_av.quantile(.9)
+                    _av_mm.append(f"a variação das vendas vai de <b>{_q1_av:.0f}%</b> a <b>{_q9_av:.0f}%</b> (90% dos produtos){' (parecida entre eles)' if (_q9_av-_q1_av)<10 else ''}")
+        except Exception:
+            _av_mm=[]
+        if _av_mm:
+            st.markdown('<div class="al-w">🔎 <b>O que está por trás destes números:</b> '+"; ".join(_av_mm)+'. O Mín/Máx de cada produto só se diferencia quando o lead time e a variação das vendas são diferentes entre eles. Para diferenciar, cadastre o lead time por produto ou por fornecedor.</div>',unsafe_allow_html=True)
 
         # ── Política MANUAL por Curva (opcional): acionada, o Motor usa os dias do usuário; desligada, usa a Sugestão por Curva ──
         if politica_manual_ativa():
             _mv=matriz_manual_valida()
-            st.markdown('<div class="al-w">🟣 <b>Em uso pelo Motor: a sua política manual</b> — '+" · ".join(f"{k} {a}–{b}" for k,(a,b) in _mv.items())+' dias. A Sugestão por Curva fica só como referência. Rode o Motor de novo para aplicar.</div>',unsafe_allow_html=True)
+            st.markdown('<div class="al-w">🟣 <b>Em uso pelo Motor: a sua política manual</b> — '+" · ".join(f"{k} {a}–{b}" for k,(a,b) in _mv.items())+' dias. A Sugestão por Curva e o cálculo por produto ficam só como referência. Rode o Motor de novo para aplicar.</div>',unsafe_allow_html=True)
         else:
-            st.markdown('<div class="al-s">🟢 <b>Em uso pelo Motor: a Sugestão por Curva.</b> Se preferir, defina os seus próprios dias Mínimo/Máximo por Curva logo abaixo.</div>',unsafe_allow_html=True)
+            st.markdown('<div class="al-s">🟢 <b>Em uso pelo Motor: o Mín/Máx de cada produto</b> (lead time e variação de venda dele). Depois de rodar o Motor, os cartões acima mostram a mediana dos produtos de cada Curva; antes de rodar, mostram só a referência da Sugestão por Curva. Se preferir, defina os seus próprios dias Mínimo/Máximo por Curva logo abaixo.</div>',unsafe_allow_html=True)
         with st.expander("✏️ Política manual por Curva (opcional): defina você mesmo os dias Mínimo e Máximo",expanded=bool(st.session_state.get("compras_pol_manual_ativa",False))):
-            st.markdown('<div class="al-i">Por padrão o Motor usa a <b>Sugestão por Curva</b>. Ligando a política manual, o Motor passa a obedecer os dias que você definir para cada Curva. As <b>exceções por produto</b> continuam valendo sobre qualquer uma das duas. Ligue ou desligue e clique em <b>Salvar</b> para aplicar; depois rode o Motor de novo.</div>',unsafe_allow_html=True)
+            st.markdown('<div class="al-i">Por padrão o Motor calcula o <b>Mín/Máx de cada produto</b>. Ligando a política manual, o Motor passa a obedecer os dias que você definir para cada Curva. As <b>exceções por produto</b> continuam valendo sobre qualquer uma das duas. Ligue ou desligue e clique em <b>Salvar</b> para aplicar; depois rode o Motor de novo.</div>',unsafe_allow_html=True)
             _man_ativar=st.toggle("Usar a minha política manual (o Motor obedece estes dias)",value=bool(st.session_state.get("compras_pol_manual_ativa",False)),key="compras_pol_manual_toggle")
             _man_base=matriz_manual_valida() or {}
             _man_cols=st.columns(5); _man_novos={}
@@ -19053,6 +21033,8 @@ elif pg=="compras":
 
         sec("🚚 Lead Time de Entrega por Produto, Categoria e Fornecedor")
         st.markdown('<div class="al-i">Defina o prazo de entrega por produto, categoria e/ou fornecedor. O sistema usa sempre o mais específico: Produto+Fornecedor → Produto → Categoria+Fornecedor → Categoria → Fornecedor → Padrão global.</div>',unsafe_allow_html=True)
+
+        st.markdown('<div class="al-i">💡 Informe aqui o prazo prometido pelo fornecedor. Se ele costuma atrasar, use a <b>Folga de atraso</b> logo abaixo: ela soma dias ao lead time só na hora de decidir a ruptura, sem alterar o prazo cadastrado.</div>',unsafe_allow_html=True)
 
         if "compras_leadtime_produto" not in st.session_state:
             _lt_disco=load_leadtime_compras(st.session_state.cid,st.session_state.get("compras_filial_sel")) if st.session_state.cid else None
@@ -19161,6 +21143,117 @@ elif pg=="compras":
                     save_leadtime_compras(st.session_state.cid,st.session_state.get("compras_filial_sel"))
                 st.rerun()
 
+        # ── Folga de atraso: dias somados ao lead time SÓ na decisão de ruptura (🚨) ──
+        st.markdown('<div class="al-i">⏱️ <b>Folga de atraso</b> — dias a mais somados ao lead time só na hora de decidir a ruptura (🚨 Ruptura iminente). '
+            'Use quando o fornecedor costuma atrasar. Vale para todos os fornecedores, ou só para um que você escolher. 0 = sem folga.</div>',unsafe_allow_html=True)
+        if "compras_folga_atraso_global" not in st.session_state: st.session_state["compras_folga_atraso_global"]=0
+        if "compras_folga_atraso_fornecedor" not in st.session_state: st.session_state["compras_folga_atraso_fornecedor"]={}
+        _cf1,_cf2=st.columns(2)
+        with _cf1:
+            _nova_fg=st.number_input("Folga global (dias)",min_value=0,max_value=90,step=1,
+                value=int(st.session_state["compras_folga_atraso_global"]),
+                key=f"compras_folga_global_input__{st.session_state.get('compras_filial_sel','todas')}__{int(st.session_state['compras_folga_atraso_global'])}")
+        with _cf2:
+            _forn_fg=st.selectbox("Folga de um fornecedor específico (opcional)",["(nenhum)"]+fornecedores_disp_lead,key="compras_folga_forn_sel")
+            _nova_ff=None
+            if _forn_fg!="(nenhum)":
+                _atual_ff=int(st.session_state["compras_folga_atraso_fornecedor"].get(_forn_fg,st.session_state["compras_folga_atraso_global"]))
+                _nova_ff=st.number_input("Folga deste fornecedor (dias)",min_value=0,max_value=90,step=1,value=_atual_ff,
+                    key=f"compras_folga_forn_input__{_forn_fg}__{_atual_ff}")
+        _msg_fg=st.session_state.pop("compras_folga_msg",None)
+        if _msg_fg:
+            st.markdown(f'<div class="al-s">{_msg_fg}</div>',unsafe_allow_html=True)
+        if st.button("💾 Salvar folga de atraso",key="compras_salvar_folga"):
+            st.session_state["compras_folga_atraso_global"]=int(_nova_fg)
+            if _forn_fg!="(nenhum)" and _nova_ff is not None:
+                st.session_state["compras_folga_atraso_fornecedor"][_forn_fg]=int(_nova_ff)
+            if st.session_state.cid:
+                save_leadtime_compras(st.session_state.cid,st.session_state.get("compras_filial_sel"))
+            st.session_state["compras_folga_msg"]=f"✅ Folga salva — global: {int(_nova_fg)} dia(s)"+(f"; {_forn_fg}: {int(_nova_ff)} dia(s)" if (_forn_fg!="(nenhum)" and _nova_ff is not None) else "")+". Rode o Motor de Compras de novo para aplicar."
+            st.rerun()
+        if _forn_fg!="(nenhum)" and _forn_fg in st.session_state["compras_folga_atraso_fornecedor"]:
+            if st.button("🗑️ Remover a folga deste fornecedor (volta a seguir a global)",key="compras_remover_folga_forn"):
+                del st.session_state["compras_folga_atraso_fornecedor"][_forn_fg]
+                if st.session_state.cid:
+                    save_leadtime_compras(st.session_state.cid,st.session_state.get("compras_filial_sel"))
+                st.session_state["compras_folga_msg"]=f"✅ Folga de {_forn_fg} removida — ele volta a seguir a folga global. Rode o Motor de Compras de novo para aplicar."
+                st.rerun()
+        if st.session_state["compras_folga_atraso_fornecedor"]:
+            st.caption("Folgas por fornecedor: "+", ".join(f"{k} (+{v}d)" for k,v in st.session_state["compras_folga_atraso_fornecedor"].items()))
+
+        # ── Produtos obsoletos (como as empresas fazem): o sistema sugere quem não vende há muito tempo, o comprador confirma, o Motor para de sugerir compra e o estoque deles fica separado ──
+        sec("🗑️ Produtos obsoletos (fora do Motor)")
+        st.markdown('<div class="al-i">Produto sem giro: o sistema lista quem tem estoque e <b>não vende há muito tempo</b>, e <b>você confirma</b> quem é obsoleto ou fora de linha. '
+            'Os marcados <b>saem do Motor de Compras</b> (nenhuma compra é sugerida) e o estoque deles aparece separado, como valor parado para liquidar, devolver ou baixar. '
+            'É reversível: você pode reativar quando quiser. Depois de marcar, rode o Motor desta filial.</div>',unsafe_allow_html=True)
+        _fil_obs=st.session_state.get("compras_filial_sel")
+        if (not st.session_state.cid) or (not _fil_obs) or _fil_obs=="(Todas as filiais)":
+            st.caption("Escolha uma filial para marcar os produtos obsoletos (o cadastro é por filial).")
+        else:
+            _msg_obs=st.session_state.pop("compras_obs_msg",None)
+            if _msg_obs: st.markdown(f'<div class="al-s">{_msg_obs}</div>',unsafe_allow_html=True)
+            _obs_marc=load_obsoletos(st.session_state.cid,_fil_obs)
+            _meses_obs=st.number_input("Sugerir como obsoleto quem não vende há (meses)",min_value=3,max_value=60,value=12,step=1,key="compras_obs_meses")
+            try:
+                _e_obs=df_est_atual.copy(); _e_obs["Produto"]=_e_obs["Produto"].astype(str)
+                _e_obs["_q"]=pd.to_numeric(_e_obs["EstoqueAtual"],errors="coerce").fillna(0)
+                _e_obs["_v"]=_e_obs["_q"]*(pd.to_numeric(_e_obs["CustoUnitario"],errors="coerce").fillna(0) if "CustoUnitario" in _e_obs.columns else 0)
+                _g_obs=_e_obs.groupby("Produto").agg(Estoque=("_q","sum"),Valor=("_v","sum")).reset_index()
+                _d_obs=df_v_compras[[col_prod_v,col_data_v]].copy()
+                _d_obs["_d"]=pd.to_datetime(_d_obs[col_data_v],errors="coerce",dayfirst=True)
+                _ult_obs=_d_obs.groupby(_d_obs[col_prod_v].astype(str))["_d"].max()
+                _ref_obs=_d_obs["_d"].max()   # a referência é a última venda da base (não o dia de hoje), para dados antigos não marcarem tudo
+                _g_obs["Última venda"]=_g_obs["Produto"].map(_ult_obs)
+                _g_obs["Meses sem venda"]=((_ref_obs-_g_obs["Última venda"]).dt.days/30.4).round(1)
+                _eh_cand=(_g_obs["Estoque"]>0)&((_g_obs["Meses sem venda"]>=_meses_obs)|_g_obs["Última venda"].isna())
+                _eh_marc=_g_obs["Produto"].isin(_obs_marc)
+                _c_o=st.columns(3)
+                mc(_c_o[0],"Obsoletos marcados",str(int(_eh_marc.sum())),"b")
+                mc(_c_o[1],"Estoque obsoleto parado",fmt(float(_g_obs[_eh_marc]["Valor"].sum())),"y")
+                mc(_c_o[2],"Candidatos ainda não marcados",f"{int((_eh_cand&~_eh_marc).sum())} ({fmt(float(_g_obs[_eh_cand&~_eh_marc]['Valor'].sum()))})","y")
+                _t_obs=_g_obs[_eh_cand|_eh_marc].sort_values("Valor",ascending=False).reset_index(drop=True)
+                if _t_obs.empty:
+                    st.caption("Nenhum produto com estoque e sem venda há esse tempo.")
+                else:
+                    _busca_obs=st.text_input("🔎 Buscar produto",key="compras_obs_busca").strip()
+                    _ed_obs=pd.DataFrame({
+                        "Selecionar":False,
+                        "Produto":_t_obs["Produto"].values,
+                        "Estoque (un)":_t_obs["Estoque"].round(2).values,
+                        "Valor em estoque (R$)":_t_obs["Valor"].round(2).values,
+                        "Última venda":_t_obs["Última venda"].dt.strftime("%d/%m/%Y").fillna("sem venda").values,
+                        "Meses sem venda":_t_obs["Meses sem venda"].values,
+                        "Obsoleto":["✅ Sim" if _p in _obs_marc else "—" for _p in _t_obs["Produto"]],
+                    })
+                    if _busca_obs:
+                        _ed_obs=_ed_obs[_ed_obs["Produto"].str.contains(_busca_obs,case=False,regex=False)].reset_index(drop=True)
+                    if _ed_obs.empty:
+                        st.caption("Nenhum produto encontrado nessa busca.")
+                    else:
+                        _ed_obs_res=st.data_editor(_ed_obs,hide_index=True,use_container_width=True,
+                            height=min(420,45+35*len(_ed_obs)),key=f"compras_obs_editor_{len(_ed_obs)}_{_busca_obs}_{len(_obs_marc)}",
+                            disabled=["Produto","Estoque (un)","Valor em estoque (R$)","Última venda","Meses sem venda","Obsoleto"],
+                            column_config={"Selecionar":st.column_config.CheckboxColumn("Selecionar",default=False)})
+                        _sel_obs=_ed_obs_res[_ed_obs_res["Selecionar"]]["Produto"].tolist()
+                        _co1,_co2,_co3=st.columns(3)
+                        _bo_sel=_co1.button(f"🗑️ Marcar selecionados como obsoletos ({len(_sel_obs)})",key="compras_obs_marcar_sel",disabled=not _sel_obs,use_container_width=True)
+                        _bo_todos=_co2.button(f"🗑️ Marcar todos os candidatos ({int((_eh_cand&~_eh_marc).sum())})",key="compras_obs_marcar_todos",disabled=int((_eh_cand&~_eh_marc).sum())==0,use_container_width=True)
+                        _bo_tirar=_co3.button(f"↩️ Reativar selecionados ({len(_sel_obs)})",key="compras_obs_reativar",disabled=not _sel_obs,use_container_width=True)
+                        if _bo_sel or _bo_todos or _bo_tirar:
+                            _novo_obs=set(_obs_marc)
+                            if _bo_tirar:
+                                _novo_obs-=set(_sel_obs)
+                                _txt_obs=f"↩️ {len(_sel_obs)} produto(s) reativado(s). Rode o Motor desta filial para eles voltarem."
+                            else:
+                                _lista_obs=_g_obs[_eh_cand&~_eh_marc]["Produto"].tolist() if _bo_todos else _sel_obs
+                                _novo_obs|=set(_lista_obs)
+                                _txt_obs=f"🗑️ {len(_lista_obs)} produto(s) marcado(s) como obsoleto(s). Rode o Motor desta filial: eles saem das sugestões de compra."
+                            save_obsoletos(st.session_state.cid,_novo_obs,_fil_obs)
+                            st.session_state["compras_obs_msg"]=_txt_obs
+                            st.rerun()
+            except Exception as _e_obs_err:
+                st.caption(f"Não foi possível montar a lista de obsoletos agora: {_e_obs_err}")
+
         lead_padrao=15
 
         if False:
@@ -19235,7 +21328,7 @@ elif pg=="compras":
         
 
         senha_rodar_compras=st.text_input("Senha master para rodar",type="password",key="senha_rodar_compras")
-        if st.button("🚀 Rodar Motor de Compras",use_container_width=True,key="compras_btn_rodar",disabled=not (_tem_sug_pol or politica_manual_ativa())):
+        if st.button("🚀 Rodar Motor de Compras",use_container_width=True,key="compras_btn_rodar"):
             if senha_rodar_compras!=SENHA_MASTER:
                 st.markdown('<div class="al-d">❌ Senha master incorreta — nada foi executado.</div>',unsafe_allow_html=True)
                 st.stop()
@@ -19277,7 +21370,7 @@ elif pg=="compras":
                 _resultados_lojas=[]
                 _calendarios_lojas=[]
                 for _fil_x in _filiais_lista:
-                    _res_fil,_cal_fil,_morto_fil=load_resultado_compras(st.session_state.cid,_fil_x) if st.session_state.cid else (None,None,None)
+                    _res_fil,_cal_fil,_morto_fil=load_resultado_compras_plano(st.session_state.cid,_fil_x) if st.session_state.cid else (None,None,None)
                     if _res_fil is not None and not _res_fil.empty:
                         _resultados_lojas.append(_res_fil)
                         if _cal_fil is not None and not _cal_fil.empty:
@@ -19348,10 +21441,14 @@ elif pg=="compras":
 
             produtos_excluidos_sem_previsao_cfg=0
             produtos_excluidos_sem_previsao_cfg=0
+            _mm_un_cache={}   # Mín/Máx manual em unidades, por filial (carregado uma vez)
+            _wa_un_cache={}   # produtos com WAPE > 50% na Validação, por filial (viram "sem previsão")
+            _obs_un_cache={}   # produtos marcados como obsoletos, por filial (o Motor não sugere compra deles)
+            _ab_cache={}      # pedidos em aberto (mercadoria a caminho) por filial
             for idx_c,prod_c in enumerate(produtos_rodar):
                 texto_pb_compras.caption(f"Calculando {idx_c+1} de {len(produtos_rodar)}: {str(prod_c)[:50]}")
 
-                linha_est_prod=df_est_atual[df_est_atual["Produto"]==prod_c]
+                linha_est_prod=df_est_atual[df_est_atual["Produto"].astype(str)==str(prod_c)]
                 if linha_est_prod.empty:
                     pb_compras.progress((idx_c+1)/len(produtos_rodar)); continue
 
@@ -19369,16 +21466,27 @@ elif pg=="compras":
                         serie_c=serie_mensal_produto(df_v_calc[df_v_calc[_col_fil_v_compras].astype(str)==_filial_u],col_prod_v,prod_c,col_data_v,col_val_v)
                     else:
                         serie_c=serie_mensal_produto(df_v_calc,col_prod_v,prod_c,col_data_v,col_val_v)
-                    if len(serie_c)<3:
+                    _mm_key_u=str(_filial_u) if _filial_u else str(st.session_state.get("compras_filial_sel"))
+                    if _mm_key_u not in _mm_un_cache:
+                        _mm_un_cache[_mm_key_u]=mapa_minmax_un(st.session_state.cid,_filial_u if _filial_u else st.session_state.get("compras_filial_sel"))
+                    _man_c=_mm_un_cache[_mm_key_u].get(str(prod_c))   # (Mín, Máx) manual em unidades, ou None
+                    if _mm_key_u not in _wa_un_cache:
+                        _wa_un_cache[_mm_key_u]=load_wape_alto(st.session_state.cid,_filial_u if _filial_u else st.session_state.get("compras_filial_sel"))
+                    _alto_c=str(prod_c) in _wa_un_cache[_mm_key_u]   # WAPE > 50%: não usa a previsão, só o Mín/Máx manual
+                    if _mm_key_u not in _obs_un_cache:
+                        _obs_un_cache[_mm_key_u]=load_obsoletos(st.session_state.cid,_filial_u if _filial_u else st.session_state.get("compras_filial_sel"))
+                    if str(prod_c) in _obs_un_cache[_mm_key_u]: continue   # produto obsoleto (marcado pelo comprador): nenhuma compra é sugerida
+                    if len(serie_c)<3 and _man_c is None:
                         continue
                     # Tenta usar previsão já calculada no Painel de Configuração ML (dessa loja, se consolidado)
                     demanda_mes_valor=None
                     prev_cache_c=None
                     melhor_c=None
                     fonte_previsao_c=None
+                    _hc_c=""
 
                     # 1. Prioridade: Painel de Configuração ML (com sazonalidade, promoções, reajustes)
-                    if _cfg_ml_u is not None and not _cfg_ml_u.empty and "_ProdutoUnico" in _cfg_ml_u.columns:
+                    if _cfg_ml_u is not None and not _cfg_ml_u.empty and "_ProdutoUnico" in _cfg_ml_u.columns and not _alto_c:
                         _row_cfg=_cfg_ml_u[_cfg_ml_u["_ProdutoUnico"]==prod_c]
                         if not _row_cfg.empty and _row_cfg.iloc[0]["status"]=="ok":
                             _prev=_row_cfg.iloc[0]["previsao"]
@@ -19393,6 +21501,8 @@ elif pg=="compras":
                             if _prev is not None and len(_prev)>0:
                                 demanda_mes_valor=max(0.0,float(_prev[0]))
                                 melhor_c=_row_cfg.iloc[0]["modelo_escolhido"]
+                                _hc_v=_row_cfg.iloc[0].get("historico_curto")
+                                _hc_c=_hc_v if isinstance(_hc_v,str) else ""
                                 prev_cache_c=_prev
                                 if fonte_previsao_c is None:
                                     fonte_previsao_c="1-Config ML (Painel)"
@@ -19400,6 +21510,10 @@ elif pg=="compras":
                     # 2. Se não está no resultado salvo do Config Avançado, o produto fica
                     # de fora — mesmo critério de elegibilidade das duas telas, sem gerar
                     # uma previsão mais fraca "por baixo do pano" só pra preencher lacuna.
+                    if demanda_mes_valor is None and _man_c is not None:
+                        demanda_mes_valor=0.0   # sem previsão: o produto entra só pela regra manual de Mín/Máx
+                        fonte_previsao_c="Mín/Máx manual (sem previsão)"
+                        melhor_c="—"
                     if demanda_mes_valor is None:
                         produtos_excluidos_sem_previsao_cfg+=1
                         continue
@@ -19407,8 +21521,29 @@ elif pg=="compras":
                     if linha_est.empty:
                         continue
                     estoque_c=float(linha_est["EstoqueAtual"].sum())
+                    _ab_k=str(_filial_u) if _filial_u else str(st.session_state.get("compras_filial_sel"))
+                    if _ab_k not in _ab_cache:
+                        _ab_cache[_ab_k]=mapa_pedidos_abertos(st.session_state.cid,_filial_u if _filial_u else st.session_state.get("compras_filial_sel"))[0]
+                    _ab_un_c,_ab_dt_c=_ab_cache[_ab_k].get(str(prod_c),(0.0,None))
+                    _obs_ab_c=""
+                    if ("opc",_ab_k) not in _ab_cache: _ab_cache[("opc",_ab_k)]=load_motor_opc(st.session_state.cid,_filial_u if _filial_u else st.session_state.get("compras_filial_sel"))
+                    _opc_ab_c=_ab_cache[("opc",_ab_k)]
+                    if not _opc_ab_c["ab"]:
+                        _ab_un_c,_ab_dt_c=0.0,None   # botão "Pedidos em aberto" desligado: nada a caminho é descontado
+                    elif _ab_un_c>0 and _ab_dt_c is not None and pd.notna(_ab_dt_c):
+                        _atraso_ab=int((pd.Timestamp.now().normalize()-pd.Timestamp(_ab_dt_c).normalize()).days)
+                        if _atraso_ab>int(_opc_ab_c["ab_tol"]):
+                            _obs_ab_c=f"⏰ Pedido atrasado há {_atraso_ab} dia(s), não está sendo descontado"
+                            _ab_un_c,_ab_dt_c=0.0,None   # passou da data prevista + tolerância e não foi recebido: não conta como estoque
                     custo_c=float(linha_est["CustoUnitario"].mean())
                     forn_c=linha_est["Fornecedor"].iloc[0]
+                    _lote_min_c,_mult_c=0.0,0.0
+                    if _opc_ab_c.get("lote"):
+                        # botão "lote mínimo e múltiplo": o produto vale mais que o fornecedor
+                        if ("lote",) not in _ab_cache: _ab_cache[("lote",)]=mapa_lote_compras(st.session_state.cid)
+                        _mp_l,_mf_l=_ab_cache[("lote",)]
+                        if str(prod_c) in _mp_l: _lote_min_c,_mult_c=_mp_l[str(prod_c)]
+                        elif str(forn_c).strip().casefold() in _mf_l: _lote_min_c,_mult_c=_mf_l[str(forn_c).strip().casefold()]
 
                     col_qtd_v_local=next((c for c in df_v_compras.columns if c.strip().lower() in ["quantidade","qtd"]),None)
                     _df_v_preco=_df_v_por_filial.get(_filial_u,df_v_calc) if (_visao_consolidada and _filial_u is not None) else df_v_calc
@@ -19435,7 +21570,7 @@ elif pg=="compras":
 
                     # Lead time: Produto+Fornecedor > Produto > Categoria+Fornecedor > Categoria > Fornecedor > Padrão
                     lead_padrao_val=st.session_state.get("compras_lead_padrao",15)
-                    lead_c=lead_padrao_val
+                    lead_c=None   # None = ninguém informou lead time para este produto
                     if not _df_lt_pre.empty:
                         df_lt_=_df_lt_pre
                         prod_up=str(prod_c).strip().upper()
@@ -19458,6 +21593,32 @@ elif pg=="compras":
                         elif not df_lt_[(df_lt_["_pc"]=="")&(df_lt_["_forn"]==forn_up)].empty:
                             lead_c=float(df_lt_[(df_lt_["_pc"]=="")&(df_lt_["_forn"]==forn_up)].iloc[0]["LeadTimeDias"])
 
+                    _lead_origem_c="Informado"
+                    if lead_c is None:
+                        lead_c=lead_padrao_val; _lead_origem_c=f"Estimado (padrão {lead_padrao_val:g}d)"
+                        if _opc_ab_c.get("ltauto"):
+                            # botão "Aprender o lead time dos pedidos": usa a mediana real do produto; sem histórico do produto, a do fornecedor
+                            if ("ltauto",) not in _ab_cache: _ab_cache[("ltauto",)]=mapa_lead_aprendido(st.session_state.cid)
+                            _la_p,_la_f=_ab_cache[("ltauto",)]
+                            if str(prod_c) in _la_p:
+                                lead_c,_n_la=_la_p[str(prod_c)]; _lead_origem_c=f"Aprendido do produto ({_n_la} pedidos)"
+                            elif str(forn_c).strip().upper() in _la_f:
+                                lead_c,_n_la=_la_f[str(forn_c).strip().upper()]; _lead_origem_c=f"Aprendido do fornecedor ({_n_la} pedidos)"
+
+                    # Folga de atraso (dias somados ao lead time só na decisão de ruptura): do fornecedor, se houver; senão a global.
+                    folga_c=float((st.session_state.get("compras_folga_atraso_fornecedor") or {}).get(str(forn_c),st.session_state.get("compras_folga_atraso_global",0)) or 0)
+
+                    # Botão "Mín/Máx por produto": no lugar dos dias iguais da curva, usa o lead time e a variação de venda de cada produto (exceção manual do produto continua valendo)
+                    _como_mm_c=""; _logica_mm_c="Por curva"
+                    if prod_c in minmax_produto_map: _logica_mm_c="Exceção por produto"   # Mín/Máx definido por você ou pelo Fator de Risco
+                    if _opc_ab_c.get("mmp") and not _ab_cache.setdefault(("polman",),politica_manual_ativa()) and prod_c not in minmax_produto_map and classe_c!="SV":   # a política MANUAL por curva sempre manda
+                        if ("cvmed",) not in _ab_cache:
+                            try: _ab_cache[("cvmed",)]=df_class.groupby("classe_abc")["CV"].median().to_dict()
+                            except Exception: _ab_cache[("cvmed",)]={}
+                        min_dias_c,max_dias_c,_como_mm_c=minmax_por_produto(classe_c,lead_c,cv_c,_ab_cache[("cvmed",)].get(classe_c),_opc_ab_c["mmz"],_opc_ab_c["mmc"],folga_c)
+                        _logica_mm_c="Por produto"
+                        if str(_lead_origem_c).startswith("Estimado"): _como_mm_c+=" (lead time estimado)"
+
                     # Converte demanda em R$/mês (de venda) para unidades, usando o PREÇO DE VENDA médio do produto
                     # (não o custo — senão infla a quantidade de unidades, já que custo < preço de venda)
                     preco_ref=preco_venda_c if preco_venda_c>0 else (custo_c if custo_c>0 else 1.0)
@@ -19466,7 +21627,7 @@ elif pg=="compras":
                     if prev_cache_c is not None and len(prev_cache_c)>=horizonte_meses:
                         proj_horizonte=pd.Series(prev_cache_c[:horizonte_meses])
                     else:
-                        proj_horizonte=treinar(serie_c,melhor_c,horizonte_meses)
+                        proj_horizonte=treinar(serie_c,melhor_c,horizonte_meses) if melhor_c!="—" else None
                     if proj_horizonte is not None:
                         # Fator de Risco NÃO entra mais aqui separado — quando
                         # aplicado (painel "🎯 Testar Fator de Risco"), ele já
@@ -19476,8 +21637,10 @@ elif pg=="compras":
                         # lá em cima, antes desse ponto do código. Nada a fazer aqui.
                         estoque_sim=estoque_c
                         hoje_cal=pd.Timestamp.now().normalize()
-                        colchao_dias=max_dias_c-min_dias_c
+                        colchao_dias=(max_dias_c-min_dias_c) if _man_c is None else (((_man_c[1]-_man_c[0])/demanda_unid_dia) if demanda_unid_dia>0 else 0)
                         total_dias_horizonte=horizonte_meses*30
+                        _dia_chegada_ab=max(1,int((pd.Timestamp(_ab_dt_c)-hoje_cal).days)) if (_ab_un_c>0 and _ab_dt_c is not None and pd.notna(_ab_dt_c)) else 1
+                        _lt2_sim=bool(_opc_ab_c.get("lt2")); _chegadas_sim={}; _lead_dias_sim=max(1,int(round(lead_c))); _min_trig_sim=max(min_dias_c,lead_c) if _lt2_sim else min_dias_c; _max_trig_sim=(_min_trig_sim+(max_dias_c-min_dias_c)) if _lt2_sim else max_dias_c   # botão "lead time no calendário": a compra só entra no estoque depois do lead time
                         dia_atual=0
                         while dia_atual<total_dias_horizonte:
                             mes_idx=min(int(dia_atual//30),horizonte_meses-1)
@@ -19485,18 +21648,23 @@ elif pg=="compras":
                             demanda_unid_mes_i=valor_mes_i/preco_ref if preco_ref>0 else 0
                             demanda_dia_i=demanda_unid_mes_i/30 if demanda_unid_mes_i else 0
                             dia_atual+=1
+                            if _ab_un_c>0 and dia_atual==_dia_chegada_ab: estoque_sim+=_ab_un_c   # mercadoria a caminho chega na data prevista (ou no dia seguinte, se já atrasou)
+                            if _lt2_sim and dia_atual in _chegadas_sim: estoque_sim+=_chegadas_sim.pop(dia_atual)
+                            _trans_sim=(sum(_chegadas_sim.values())+(_ab_un_c if (_ab_un_c>0 and dia_atual<_dia_chegada_ab) else 0.0)) if _lt2_sim else 0.0   # já comprado e ainda não chegou
                             if demanda_dia_i<=0:
                                 continue
                             estoque_sim-=demanda_dia_i
-                            cobertura_sim=safe(max(estoque_sim,0),demanda_dia_i,999)
-                            if estoque_sim<=0 or cobertura_sim<min_dias_c:
-                                qtd_evento=max(0.0,(max_dias_c*demanda_dia_i)-max(estoque_sim,0))
+                            if _lt2_sim and estoque_sim<0: estoque_sim=0.0   # sem estoque não há "dívida": a venda se perde até a mercadoria chegar
+                            cobertura_sim=safe(max(estoque_sim,0)+_trans_sim,demanda_dia_i,999)
+                            if (estoque_sim+_trans_sim)<=0 or ((cobertura_sim<_min_trig_sim) if _man_c is None else ((estoque_sim+_trans_sim)<=max(_man_c[0],(demanda_dia_i*lead_c if _lt2_sim else 0.0)))):
+                                qtd_evento=max(0.0,((_max_trig_sim*demanda_dia_i) if _man_c is None else max(_man_c[1],(demanda_dia_i*lead_c if _lt2_sim else 0.0)))-(max(estoque_sim,0)+_trans_sim))
+                                qtd_evento=_ajusta_lote(qtd_evento,_lote_min_c,_mult_c)   # lote mínimo e múltiplo (só se o botão estiver ligado)
                                 if qtd_evento>0:
                                     data_evento=hoje_cal+pd.Timedelta(days=dia_atual)
                                     if dia_atual<=7: urgencia_ev="🚨 Urgente (até 7 dias)"
                                     elif dia_atual<=30: urgencia_ev="🔴 Prioritário (até 30 dias)"
                                     else: urgencia_ev="🟡 Planejado"
-                                    ciclo_pedido=safe(colchao_dias,demanda_dia_i,999) if demanda_dia_i>0 else 999
+                                    ciclo_pedido=colchao_dias if colchao_dias>0 else 999
                                     freq_estimada=round(365/ciclo_pedido,1) if ciclo_pedido<999 and ciclo_pedido>0 else None
                                     linhas_calendario.append({
                                         "Produto":prod_c,"Filial":_filial_u if _filial_u else st.session_state.get("compras_filial_sel"),
@@ -19507,26 +21675,80 @@ elif pg=="compras":
                                         "CicloDias":round(ciclo_pedido,0) if ciclo_pedido<999 else None,
                                         "FrequenciaAno":freq_estimada,
                                     })
-                                    estoque_sim+=qtd_evento
+                                    if _lt2_sim: _chegadas_sim[dia_atual+_lead_dias_sim]=_chegadas_sim.get(dia_atual+_lead_dias_sim,0.0)+qtd_evento
+                                    else: estoque_sim+=qtd_evento
 
                     cobertura_dias=safe(estoque_c,demanda_unid_dia,999) if demanda_unid_dia>0 else 999
+                    _est_dec=estoque_c+_ab_un_c   # estoque + mercadoria a caminho: é o que decide a compra (evita comprar em duplicidade)
+                    _cob_dec=safe(_est_dec,demanda_unid_dia,999) if demanda_unid_dia>0 else 999
+                    _tem_dem_c=demanda_unid_dia>0; _perfil_c=None
+                    if _opc_ab_c.get("lt1") and proj_horizonte is not None and preco_ref>0:
+                        # botão "demanda do período do lead time": a decisão olha a demanda mês a mês (não só o 1º mês)
+                        _perfil_c=[max(0.0,float(_v))/preco_ref/30 for _v in proj_horizonte.values]
+                        if sum(_perfil_c)>0:
+                            _cob_dec=_dias_ate_zerar(_est_dec,_perfil_c)
+                            _tem_dem_c=_demanda_janela(_perfil_c,max(lead_c+folga_c,max_dias_c,1))>0
+                        else: _perfil_c=None
+                    def _qtd_ate_max_c(_dias_max):
+                        if _perfil_c is not None: return max(0.0,_demanda_janela(_perfil_c,_dias_max)-_est_dec)
+                        return max(0.0,(_dias_max*demanda_unid_dia)-_est_dec)
 
-                    if demanda_unid_dia<=0:
+                    _min_dias_sug_c,_max_dias_sug_c=min_dias_c,max_dias_c   # sugerido pela política/previsão (antes do manual)
+                    if _man_c is not None:
+                        # Mín/Máx manual em unidades: compra quando o estoque chega ao Mín e repõe até o Máx.
+                        _mn_un_c,_mx_un_c=_man_c
+                        if demanda_unid_dia>0:
+                            min_dias_c=round(_mn_un_c/demanda_unid_dia,1); max_dias_c=round(_mx_un_c/demanda_unid_dia,1)
+                        else:
+                            min_dias_c=0; max_dias_c=0
+                        if _tem_dem_c and _cob_dec<(lead_c+folga_c):
+                            status_c="🚨 RUPTURA IMINENTE"
+                            qtd_comprar=max(0.0,_mx_un_c-_est_dec)
+                        elif _est_dec<=_mn_un_c:
+                            status_c="🔴 Comprar agora"
+                            qtd_comprar=max(0.0,_mx_un_c-_est_dec)
+                        elif _est_dec>_mx_un_c:
+                            status_c="🟡 Estoque excessivo"
+                            qtd_comprar=0.0
+                        else:
+                            status_c="🟢 OK"
+                            qtd_comprar=0.0
+                    elif not _tem_dem_c:
                         status_c="⚪ Sem demanda prevista"
                         qtd_comprar=0.0
-                    elif cobertura_dias<lead_c:
+                    elif _cob_dec<(lead_c+folga_c):
                         status_c="🚨 RUPTURA IMINENTE"
-                        qtd_comprar=max(0.0,(max_dias_c*demanda_unid_dia)-estoque_c)
-                    elif cobertura_dias<min_dias_c:
+                        qtd_comprar=_qtd_ate_max_c(max_dias_c)
+                    elif _cob_dec<min_dias_c:
                         status_c="🔴 Comprar agora"
-                        qtd_comprar=max(0.0,(max_dias_c*demanda_unid_dia)-estoque_c)
-                    elif cobertura_dias>max_dias_c:
+                        qtd_comprar=_qtd_ate_max_c(max_dias_c)
+                    elif _cob_dec>max_dias_c:
                         status_c="🟡 Estoque excessivo"
                         qtd_comprar=0.0
                     else:
                         status_c="🟢 OK"
                         qtd_comprar=0.0
 
+                    _dias_falta_c=None
+                    if status_c=="🚨 RUPTURA IMINENTE":
+                        # dias em que o produto fica sem estoque: o fornecedor leva (lead+folga) e o estoque dura só _cob_dec dias
+                        _dias_falta_c=round(max(0.0,(lead_c+folga_c)-_cob_dec),0)
+                    if _ab_un_c>0 and _ab_dt_c is not None and pd.notna(_ab_dt_c) and demanda_unid_dia>0:
+                        # Pedido em aberto ainda vale, mas se o estoque físico acaba ANTES de o pedido chegar, ele não protege o produto
+                        _dias_ch_ab=max(1,int((pd.Timestamp(_ab_dt_c).normalize()-pd.Timestamp.now().normalize()).days))
+                        _dias_fis_ab=_dias_ate_zerar(estoque_c,_perfil_c) if _perfil_c is not None else estoque_c/demanda_unid_dia
+                        if _dias_fis_ab<_dias_ch_ab:
+                            status_c="🚨 RUPTURA IMINENTE"
+                            _obs_ab_c=f"Estoque acaba em {_dias_fis_ab:.0f} dia(s), pedido chega em {_dias_ch_ab} dia(s)"
+                            _dias_falta_c=round(max(0.0,_dias_ch_ab-_dias_fis_ab),0)   # com pedido a caminho: do estoque acabar até o pedido chegar
+                            if lead_c<_dias_ch_ab:
+                                _compl_ab=demanda_unid_dia*(_dias_ch_ab-lead_c)
+                                if _compl_ab>qtd_comprar:
+                                    qtd_comprar=_compl_ab
+                                    _obs_ab_c+=" — Complemento (estoque não espera o pedido)"
+                    _qtd_calc_c=round(qtd_comprar,0)   # quantidade calculada, antes do lote
+                    qtd_comprar=_ajusta_lote(qtd_comprar,_lote_min_c,_mult_c)   # lote mínimo e múltiplo (só se o botão estiver ligado)
+                    _lote_ativo_c=bool((_lote_min_c>0 or _mult_c>0) and qtd_comprar>0)
                     giro_produto=safe(365,cobertura_dias,0) if cobertura_dias not in (None,999) and cobertura_dias>0 else 0.0
                     giro_alvo_produto=safe(365,(min_dias_c+max_dias_c)/2,0)
 
@@ -19534,23 +21756,42 @@ elif pg=="compras":
                         "Produto":prod_c,"Filial":_filial_u if _filial_u else st.session_state.get("compras_filial_sel"),
                         "Fornecedor":forn_c,"Classe":classe_c,"Volatilidade":vol_c,"CVDemanda":cv_c,"PrecoVenda":round(preco_venda_c,2),
                         "EstoqueAtual":round(estoque_c,1),"DemandaPrevMes(un)":round(demanda_unid_mes,1),
-                        "CoberturaDias":round(cobertura_dias,1) if cobertura_dias<999 else None,
-                        "MinDias":min_dias_c,"MaxDias":max_dias_c,"LeadTimeDias":lead_c,
+                        "CoberturaDias":round(cobertura_dias,1) if cobertura_dias<999 else None,"EmTransitoUn":round(_ab_un_c,0),
+                        "MinDias":min_dias_c,"MaxDias":max_dias_c,"LeadTimeDias":lead_c,"LeadOrigem":_lead_origem_c,"DiasSemEstoque":_dias_falta_c,"FolgaAtrasoDias":folga_c, 
                         "GiroAtual":round(giro_produto,2),"GiroAlvo":round(giro_alvo_produto,2),
-                        "Status":status_c,"QtdSugerida":round(qtd_comprar,0),
+                        "Status":status_c,"QtdSugerida":round(qtd_comprar,0),"QtdCalculada":(_qtd_calc_c if _lote_ativo_c else None),"Caixas":(round(qtd_comprar/_mult_c,1) if (_lote_ativo_c and _mult_c>1) else None),
                         "CustoUnitario":custo_c,"ValorSugerido":round(qtd_comprar*custo_c,2),
-                        "FontePrevisao":fonte_previsao_c,"ModeloUsado":melhor_c,
+                        "FontePrevisao":fonte_previsao_c,"ModeloUsado":melhor_c,"HistoricoCurto":_hc_c,
+                        "MinUn":(_man_c[0] if _man_c is not None else np.nan),"MaxUn":(_man_c[1] if _man_c is not None else np.nan),
+                        "MinSugUn":(round(_min_dias_sug_c*demanda_unid_dia,0) if demanda_unid_dia>0 else np.nan),
+                        "MaxSugUn":(round(_max_dias_sug_c*demanda_unid_dia,0) if demanda_unid_dia>0 else np.nan),
+                        "OrigemMinMax":("Manual (unidades)" if _man_c is not None else "Sugerido"),
+                        "MinMaxLogica":_logica_mm_c,"ComoMinMax":(_como_mm_c if _man_c is None else ""),
+                        "ObsPedido":_obs_ab_c,
                     })
                 pb_compras.progress((idx_c+1)/len(produtos_rodar))
             pb_compras.empty(); texto_pb_compras.empty()
             if not _consolidado_pronto:
                 st.session_state["compras_resultado"]=pd.DataFrame(linhas_compras)
                 st.session_state["compras_calendario"]=pd.DataFrame(linhas_calendario)
+                if st.session_state.cid and st.session_state.get("compras_filial_sel") and st.session_state.get("compras_filial_sel")!="(Todas as filiais)":
+                    save_motor_rodada(st.session_state.cid,load_motor_opc(st.session_state.cid,st.session_state.get("compras_filial_sel")),st.session_state.get("compras_filial_sel"))   # registra com quais opções esta rodada foi gerada
+                if st.session_state.cid:
+                    try:
+                        st.session_state["compras_calendario"].to_csv(path_cal_bruto(st.session_state.cid,st.session_state.get("compras_filial_sel")),sep=";",decimal=",",index=False,encoding="utf-8-sig")
+                        st.session_state["compras_calendario"]=aplicar_congelamento(st.session_state.cid,st.session_state.get("compras_filial_sel"),st.session_state["compras_resultado"],st.session_state["compras_calendario"])
+                    except Exception as _e_cg2:
+                        addlog(f"Congelamento: {_e_cg2}")
                 if st.session_state.cid:
                     save_resultado_compras(st.session_state.cid,
                         st.session_state["compras_resultado"],
                         st.session_state["compras_calendario"],
                         st.session_state.get("compras_morto"),
+                        st.session_state.get("compras_filial_sel"))
+                if st.session_state.cid:
+                    save_historico_motor(st.session_state.cid,
+                        st.session_state["compras_resultado"],
+                        st.session_state["compras_calendario"],
                         st.session_state.get("compras_filial_sel"))
                 addlog(f"Motor de Compras: {len(linhas_compras)} produtos calculados")
 
@@ -19563,8 +21804,10 @@ elif pg=="compras":
                 st.markdown('<div class="al-i">🔎 <b>Fonte da previsão usada:</b> '+" · ".join(_partes_fonte)+'</div>',unsafe_allow_html=True)
             if produtos_excluidos_sem_previsao_cfg>0:
                 st.markdown(f'<div class="al-w">⚠️ {produtos_excluidos_sem_previsao_cfg} produto(s) ficaram de fora do cálculo — '
-                    f'não têm previsão validada no Config Avançado ainda. Rode o Cenário lá (com o mesmo escopo/Curva) '
-                    f'pra incluir eles aqui.</div>',unsafe_allow_html=True)
+                    f'não têm previsão. Os de 6 a 11 meses de histórico podem ser enviados ao Motor na tabela '
+                    f'"histórico curtíssimo" da aba Resultado do Config Avançado. Os que tiveram WAPE maior que 50% na Validação '
+                    f'também ficam sem previsão. Qualquer um deles entra se você '
+                    f'definir um Mín/Máx manual na aba "Mín/Máx (unidades)". Sem isso, ficam de fora de propósito.</div>',unsafe_allow_html=True)
         
     with tab_resultado:
 
@@ -19578,6 +21821,25 @@ elif pg=="compras":
                 st.session_state["compras_calendario"]=_cal_disco
                 st.session_state["compras_morto"]=_morto_disco
                 df_res_compras=_res_disco
+        if st.session_state.cid:
+            _av_topo=aviso_estoque_desatualizado(st.session_state.cid,st.session_state.get("compras_filial_sel"))
+            if _av_topo: st.markdown(f'<div class="al-d">{_av_topo}<br>A recomendação de compra e os alertas de ruptura dependem do estoque estar atualizado.</div>',unsafe_allow_html=True)
+        if df_res_compras is not None and len(df_res_compras)>0:
+            if "LeadOrigem" in df_res_compras.columns:
+                _n_est=int(df_res_compras["LeadOrigem"].astype(str).str.startswith("Estimado").sum()); _n_tot=len(df_res_compras)
+                if _n_est>0:
+                    st.markdown(f'<div class="al-w">⏱️ <b>{_n_est} de {_n_tot}</b> produtos estão com lead time <b>ESTIMADO</b> (ninguém informou e não há histórico). Isso afeta o momento da compra e a ruptura. Informe o lead time em Configurar ou importe pedidos com Data Pedido e Data Real e ligue "🎯 Aprender o lead time dos pedidos recebidos". A coluna LeadOrigem mostra a origem de cada um.</div>',unsafe_allow_html=True)
+            _san=_checagem_sanidade(df_res_compras)
+            _n_san=sum(len(_v) for _v in _san.values())
+            if _n_san>0:
+                _tit_san={"custo":"custo unitário zerado ou vazio (o valor da compra fica errado)","preco":"preço de venda zerado ou vazio (a demanda em unidades fica errada)","estneg":"estoque negativo","alta":"sugestão maior que 6 meses de venda prevista (confira antes de comprar)"}
+                _lin_san=[f"<b>{len(_san[_k])}</b> com {_tit_san[_k]}" for _k in ("custo","preco","estneg","alta") if _san[_k]]
+                st.markdown('<div class="al-w">🔎 <b>Checagem dos dados e das sugestões:</b> '+"; ".join(_lin_san)+'. Veja a lista abaixo e corrija o arquivo ou ajuste o produto.</div>',unsafe_allow_html=True)
+                with st.expander(f"🔎 Ver os produtos da checagem ({_n_san})"):
+                    for _k in ("custo","preco","estneg","alta"):
+                        if _san[_k]: st.markdown(f"**{_tit_san[_k].capitalize()}** ({len(_san[_k])}): "+", ".join(_san[_k][:30])+("…" if len(_san[_k])>30 else ""))
+        with tab_minmax:
+            ui_minmax_unidades(df_res_compras,df_est_atual)
         _declinio_compras=load_snap(st.session_state.cid,"cfgml_declinio",filial=st.session_state.get("compras_filial_sel")) if st.session_state.cid else None
         if _declinio_compras:
             st.markdown('<div style="border:2px solid #DC2626;border-radius:10px;padding:3px;'
@@ -19591,10 +21853,13 @@ elif pg=="compras":
                     'similar, descontinuado, ou só uma fase ruim — <b>a previsão continua sendo gerada '
                     'normalmente</b>, esse aviso é só pra você revisar antes de confiar.</div>',unsafe_allow_html=True)
                 _df_declinio=pd.DataFrame(_declinio_compras).sort_values("QuedaPct",ascending=False)
+                if "Comparacao" not in _df_declinio.columns:
+                    _df_declinio["Comparacao"]="Mesmo período do ano passado"
                 _df_declinio["Ano passado (mesmo período)"]=_df_declinio["MediaAnoAnterior"].apply(fmt)
                 _df_declinio["Recente"]=_df_declinio["MediaRecente"].apply(fmt)
                 _df_declinio["Queda"]=_df_declinio["QuedaPct"].apply(lambda v:f"-{v:.0f}%")
-                st.dataframe(_df_declinio[["Produto","Ano passado (mesmo período)","Recente","Queda"]],
+                _df_declinio=_df_declinio.rename(columns={"Ano passado (mesmo período)":"Referência","Comparacao":"Comparado com"})
+                st.dataframe(_df_declinio[["Produto","Referência","Recente","Queda","Comparado com"]],
                     use_container_width=True,height=min(400,80+35*len(_df_declinio)))
             st.markdown('</div>',unsafe_allow_html=True)
 
@@ -19704,43 +21969,690 @@ elif pg=="compras":
                 with _col_filt3:
                     filtro_filial=st.multiselect("Filtrar por Filial",sorted(df_res_compras["Filial"].unique().tolist()),key="compras_filtro_filial",placeholder="Todas as filiais")
             df_res_show=df_res_compras.copy()
+            if "HistoricoCurto" in df_res_show.columns:
+                df_res_show["HistoricoCurto"]=df_res_show["HistoricoCurto"].fillna("")
             if filtro_forn:
                 df_res_show=df_res_show[df_res_show["Fornecedor"].isin(filtro_forn)]
             if filtro_status:
                 df_res_show=df_res_show[df_res_show["Status"].isin(filtro_status)]
             if filtro_filial:
                 df_res_show=df_res_show[df_res_show["Filial"].isin(filtro_filial)]
-            with st.expander(f"📋 Ver tabela completa ({len(df_res_show)} produtos)"):
-                st.dataframe(df_res_show.sort_values("ValorSugerido",ascending=False),use_container_width=True,height=420)
+            if "HistoricoCurto" in df_res_compras.columns:
+                _hc_txt_motor=df_res_compras["HistoricoCurto"].fillna("").astype(str)
+                _n_hc_6_11_motor=int(_hc_txt_motor.str.contains("menos de 12",na=False).sum())
+                _n_hc_12_23_motor=int(((_hc_txt_motor!="")&(~_hc_txt_motor.str.contains("menos de 12",na=False))).sum())
 
-            csv_compras=df_res_compras.to_csv(sep=";",decimal=",",index=False).encode("utf-8-sig")
+
+            if st.session_state.cid:
+                _aviso_est=aviso_estoque_desatualizado(st.session_state.cid,st.session_state.get("compras_filial_sel"))
+                pass   # o aviso de estoque desatualizado agora aparece no topo da aba Resultado
+                aviso_previsao(st.session_state.cid,st.session_state.get("compras_filial_sel"))
+                _n_ab_sf=mapa_pedidos_abertos(st.session_state.cid,st.session_state.get("compras_filial_sel"))[1]
+                if _n_ab_sf>0: st.markdown(f'<div class="al-w">⚠️ {_n_ab_sf} pedido(s) em aberto no arquivo de fornecedores <b>sem a coluna Filial</b>: eles <b>não foram descontados</b> da necessidade de compra. Informe a Filial no arquivo para o Motor considerar a mercadoria a caminho.</div>',unsafe_allow_html=True)
+
+            if "DiasSemEstoque" in df_res_show.columns:
+                _rup_df=df_res_show[pd.to_numeric(df_res_show["DiasSemEstoque"],errors="coerce")>0].copy()
+                if not _rup_df.empty:
+                    _rup_df["DiasSemEstoque"]=pd.to_numeric(_rup_df["DiasSemEstoque"],errors="coerce")
+                    _rup_df=_rup_df.sort_values("DiasSemEstoque",ascending=False)
+                    with st.expander(f"🚨 Ruptura iminente: quantos dias vão faltar ({len(_rup_df)} produtos)"):
+                        st.caption("Dias sem estoque = lead time (mais a folga de atraso) menos os dias que o estoque dura: uma compra feita hoje só chega depois de o produto acabar. Com pedido em aberto, é o intervalo entre o estoque acabar e o pedido chegar. O que fazer (urgência, outro fornecedor, avisar o cliente) é decisão do comprador.")
+                        _cols_rup=[c for c in ["Produto","Filial","Fornecedor","CoberturaDias","LeadTimeDias","DiasSemEstoque","QtdSugerida","ValorSugerido"] if c in _rup_df.columns]
+                        st.dataframe(_rup_df[_cols_rup].reset_index(drop=True),use_container_width=True,height=320)
+            if "ObsPedido" in df_res_show.columns:
+                _obs_df=df_res_show[df_res_show["ObsPedido"].fillna("").astype(str).str.strip()!=""]
+                if not _obs_df.empty:
+                    with st.expander(f"📦 Alertas de pedidos em aberto ({len(_obs_df)} produtos)"):
+                        for _r in _obs_df.head(300).itertuples():
+                            st.markdown(f"- **{_r.Produto}** — {_r.Status}: {_r.ObsPedido}")
+            with st.expander(f"📋 Ver tabela completa ({len(df_res_show)} produtos)"):
+                if "Caixas" in df_res_show.columns and not df_res_show["Caixas"].notna().any():
+                    st.markdown("""<div class="al-d">📦 <b>As colunas QtdCalculada e Caixas estão vazias:</b> nenhum produto tem 'quantos vêm por caixa' cadastrado ou o botão 📦 está desligado. Cadastre em <b>Opções do Motor › Cadastro de lote mínimo e múltiplo de embalagem</b>, ligue o 📦 e rode o Motor de novo: o sistema passa a sugerir também em caixas.</div>""",unsafe_allow_html=True)
+                _tab_mm=df_res_show.sort_values("ValorSugerido",ascending=False).copy()
+                if all(c in _tab_mm.columns for c in ["MinDias","MaxDias","DemandaPrevMes(un)"]):
+                    # Mín/Máx em UNIDADES = dias × demanda prevista por dia (mesma conta que o Motor usa pra decidir)
+                    _dem_dia_mm=pd.to_numeric(_tab_mm["DemandaPrevMes(un)"],errors="coerce")/30
+                    _pos_mm=_tab_mm.columns.get_loc("EstoqueAtual")+1 if "EstoqueAtual" in _tab_mm.columns else len(_tab_mm.columns)
+                    _mn_calc_mm=(pd.to_numeric(_tab_mm["MinDias"],errors="coerce")*_dem_dia_mm).round(0)
+                    _mx_calc_mm=(pd.to_numeric(_tab_mm["MaxDias"],errors="coerce")*_dem_dia_mm).round(0)
+                    if "MinUn" in _tab_mm.columns:
+                        _mn_calc_mm=pd.to_numeric(_tab_mm["MinUn"],errors="coerce").combine_first(_mn_calc_mm)
+                        _mx_calc_mm=pd.to_numeric(_tab_mm["MaxUn"],errors="coerce").combine_first(_mx_calc_mm)
+                    _tab_mm.insert(_pos_mm,"Mín (un)",_mn_calc_mm)
+                    _tab_mm.insert(_pos_mm+1,"Máx (un)",_mx_calc_mm)
+                st.dataframe(_tab_mm,use_container_width=True,height=420)
+
+            _csv_mm=df_res_compras.sort_values("ValorSugerido",ascending=False).copy()
+            if all(c in _csv_mm.columns for c in ["MinDias","MaxDias","DemandaPrevMes(un)"]):
+                _dem_dia_csv=pd.to_numeric(_csv_mm["DemandaPrevMes(un)"],errors="coerce")/30
+                _pos_csv=_csv_mm.columns.get_loc("EstoqueAtual")+1 if "EstoqueAtual" in _csv_mm.columns else len(_csv_mm.columns)
+                _mn_calc_csv=(pd.to_numeric(_csv_mm["MinDias"],errors="coerce")*_dem_dia_csv).round(0)
+                _mx_calc_csv=(pd.to_numeric(_csv_mm["MaxDias"],errors="coerce")*_dem_dia_csv).round(0)
+                if "MinUn" in _csv_mm.columns:
+                    _mn_calc_csv=pd.to_numeric(_csv_mm["MinUn"],errors="coerce").combine_first(_mn_calc_csv)
+                    _mx_calc_csv=pd.to_numeric(_csv_mm["MaxUn"],errors="coerce").combine_first(_mx_calc_csv)
+                _csv_mm.insert(_pos_csv,"Mín (un)",_mn_calc_csv)
+                _csv_mm.insert(_pos_csv+1,"Máx (un)",_mx_calc_csv)
+            csv_compras=_csv_mm.to_csv(sep=";",decimal=",",index=False).encode("utf-8-sig")
             st.download_button("📥 Exportar Recomendação de Compra (CSV)",csv_compras,file_name="recomendacao_compras.csv",use_container_width=True)
             sec(f"Calendário de Compras — O Quê, Quanto e Quando")
             
+
+            _fil_op=st.session_state.get("compras_filial_sel")
+            if st.session_state.cid and _fil_op and _fil_op!="(Todas as filiais)":
+                _op=load_motor_opc(st.session_state.cid,_fil_op)
+                if st.session_state.get("opc_fil_ref")!=(st.session_state.cid,_fil_op):
+                    st.session_state["opc_fil_ref"]=(st.session_state.cid,_fil_op); st.session_state["opc_cong"]=bool(_op["cong"]); st.session_state["opc_ab"]=bool(_op["ab"]); st.session_state["opc_ab_tol"]=int(_op["ab_tol"]); st.session_state["opc_lt1"]=bool(_op["lt1"]); st.session_state["opc_lt2"]=bool(_op["lt2"]); st.session_state["opc_lote"]=bool(_op["lote"]); st.session_state["opc_ltauto"]=bool(_op["ltauto"]); st.session_state["opc_mmp"]=bool(_op["mmp"])
+                st.markdown("**⚙️ Opções do Motor nesta filial** (todas começam desligadas; o que você liga vale só para esta filial)")
+                _cg_on=st.checkbox("🧊 Aplicar congelamento de compras",key="opc_cong",
+                    help="Ligado: as regras do painel '🧊 Congelamento de compras' travam a 1ª compra dos produtos congelados e o que o Motor sugerir de diferente vira 'mudança pendente'. Desligado: o calendário é o puro do Motor (as regras ficam guardadas).")
+                if bool(_cg_on)!=bool(_op["cong"]):
+                    save_motor_opc(st.session_state.cid,dict(_op,cong=bool(_cg_on)),_fil_op)
+                    congelar_agora(st.session_state.cid,_fil_op)
+                _ab_on=st.checkbox("📦 Descontar pedidos em aberto (mercadoria a caminho)",key="opc_ab",
+                    help="Ligado: o que já foi pedido e ainda não chegou conta como estoque a caminho. Se o pedido passa da Data Prevista + tolerância sem ser recebido, deixa de ser descontado e aparece o alerta. Se o estoque acaba antes de o pedido chegar, vira Ruptura iminente (com compra de complemento, se der tempo). Desligado: pedidos em aberto são ignorados. Vale na próxima execução do Motor.")
+                _ab_tol=_op["ab_tol"]
+                if _ab_on:
+                    _ab_tol=int(st.number_input("Tolerância de atraso do pedido (dias)",min_value=0,max_value=30,step=1,key="opc_ab_tol",help="Dias depois da Data Prevista em que o pedido ainda é considerado a caminho."))
+                _lt1_on=st.checkbox("📈 Decidir pela demanda do período do lead time",key="opc_lt1",
+                    help="Ligado: 'Comprar agora' e 'Ruptura iminente' olham a demanda prevista mês a mês até o estoque acabar (e a quantidade cobre a demanda dos dias do Máx, mês a mês), em vez de usar só a demanda do 1º mês. Ajuda em produto sazonal. Desligado: só o 1º mês (como antes). Vale na próxima execução do Motor.")
+                _lt2_on=st.checkbox("🚚 Considerar o lead time no calendário",key="opc_lt2",
+                    help="Ligado: no calendário, a mercadoria comprada só entra no estoque depois do lead time (e o que já foi comprado e não chegou não é comprado de novo). Desligado: a compra entra no estoque na hora (como antes). Vale na próxima execução do Motor.")
+                _ltauto_on=st.checkbox("🎯 Aprender o lead time dos pedidos recebidos",key="opc_ltauto",
+                    help="Ligado: para o produto SEM lead time informado por você, o Motor usa o lead time real medido nos pedidos já recebidos (Data Real − Data Pedido): a mediana do produto e, se ele não tiver histórico, a do fornecedor (mínimo de 3 pedidos). Quem tem lead time informado por você não muda. Sem histórico, continua o padrão estimado. Desligado: só o informado ou o padrão. Vale na próxima execução do Motor.")
+                _lt_ap_p,_lt_ap_f=mapa_lead_aprendido(st.session_state.cid)
+                st.caption(f"🎯 Já dá para aprender o lead time de {len(_lt_ap_p)} produto(s) e {len(_lt_ap_f)} fornecedor(es) com os pedidos importados (precisa de Data Pedido e Data Real, mínimo de 3 pedidos).")
+                _lote_on=st.checkbox("📦 Aplicar lote mínimo e múltiplo de embalagem",key="opc_lote",
+                    help="Ligado: a quantidade sugerida (no status e no calendário) sobe até o lote mínimo do fornecedor e é arredondada para cima ao múltiplo da embalagem, usando o cadastro logo abaixo. O que for cadastrado por produto vale mais que o por fornecedor. Desligado: quantidade exata, como antes. Vale na próxima execução do Motor.")
+                with st.expander("📦 Cadastro de lote mínimo e múltiplo de embalagem"):
+                    st.caption("Informe por Fornecedor (vale para todos os produtos dele) ou por Produto (vale mais que o fornecedor). Quantos vêm por caixa = unidades em cada caixa (ex.: 12); o Motor só sugere caixas fechadas. Mínimo de caixas por pedido = o mínimo que o fornecedor aceita, em caixas. Produto vendido por unidade, sem caixa: coloque 1 em Quantos vêm por caixa e o mínimo passa a ser em unidades. Deixe 0 para ignorar. Só tem efeito com o botão acima ligado.")
+                    _ed_lote=st.data_editor(load_lote_compras(st.session_state.cid),num_rows="dynamic",hide_index=True,use_container_width=True,key="ed_lote_compras",
+                        column_config={"Tipo":st.column_config.SelectboxColumn("Tipo",options=["Fornecedor","Produto"],required=True),
+                                       "Chave":st.column_config.TextColumn("Fornecedor ou código do produto"),
+                                       "LoteMin":st.column_config.NumberColumn("Mínimo de caixas por pedido",min_value=0,step=1),
+                                       "Multiplo":st.column_config.NumberColumn("Quantos vêm por caixa (un)",min_value=0,step=1)},
+                        column_order=["Tipo","Chave","Multiplo","LoteMin"])
+                    if st.button("💾 Salvar lote e múltiplo",key="btn_salvar_lote"):
+                        if save_lote_compras(st.session_state.cid,_ed_lote): st.success("Lote e múltiplo salvos. Rode o Motor de Compras de novo para valer.")
+                        else: st.error("Não consegui salvar.")
+                if politica_manual_ativa():
+                    st.markdown('<div class="al-w">🟣 A <b>política manual por Curva</b> está ligada e ela sempre manda: o Motor usa os dias que você definiu por Curva, e não o Mín/Máx por produto. Desligue a política manual para o Motor calcular por produto.</div>',unsafe_allow_html=True)
+                _mmp_on=True   # regra do Motor: Mín/Máx sempre por produto (não é botão)
+                with st.expander("🧮 Nível de serviço e ciclo de reposição por curva"):
+                    st.caption("Nível de serviço = em quantos % do tempo você aceita ter o produto disponível (95 = aceita faltar 5% das vezes). Ciclo = a cada quantos dias, no mínimo, vale repor. Mín = lead time + folga de segurança; Máx = Mín + o maior entre o lead time e o ciclo. Regra do Motor: cada produto tem o seu Mín/Máx, com o lead time e a variação de venda dele; a curva só define o nível de serviço e o ciclo. Valem só para esta filial.")
+                    _df_mm=pd.DataFrame({"Curva":list(MM_SERV_PADRAO.keys()),"Nível de serviço (%)":[_op["mmz"][c] for c in MM_SERV_PADRAO],"Ciclo de reposição (dias)":[_op["mmc"][c] for c in MM_CICLO_PADRAO]})
+                    _ed_mm=st.data_editor(_df_mm,hide_index=True,use_container_width=True,disabled=["Curva"],key=f"ed_mm_{_fil_op}",
+                        column_config={"Nível de serviço (%)":st.column_config.NumberColumn("Nível de serviço (%)",min_value=50,max_value=99,step=1),
+                                       "Ciclo de reposição (dias)":st.column_config.NumberColumn("Ciclo de reposição (dias)",min_value=1,max_value=180,step=1)})
+                    if st.button("💾 Salvar níveis e ciclos",key="btn_salvar_mm"):
+                        save_motor_opc(st.session_state.cid,dict(_op,mmz={r["Curva"]:float(r["Nível de serviço (%)"]) for _,r in _ed_mm.iterrows()},mmc={r["Curva"]:float(r["Ciclo de reposição (dias)"]) for _,r in _ed_mm.iterrows()}),_fil_op)
+                        st.success("Salvo. Rode o Motor de Compras de novo para valer.")
+                if bool(_ab_on)!=bool(_op["ab"]) or int(_ab_tol)!=int(_op["ab_tol"]) or bool(_lt1_on)!=bool(_op["lt1"]) or bool(_lt2_on)!=bool(_op["lt2"]) or bool(_lote_on)!=bool(_op["lote"]) or bool(_ltauto_on)!=bool(_op["ltauto"]) or bool(_mmp_on)!=bool(_op["mmp"]):
+                    save_motor_opc(st.session_state.cid,dict(_op,cong=bool(_cg_on),ab=bool(_ab_on),ab_tol=int(_ab_tol),lt1=bool(_lt1_on),lt2=bool(_lt2_on),lote=bool(_lote_on),ltauto=bool(_ltauto_on),mmp=bool(_mmp_on)),_fil_op)
+                _rod_op=load_motor_rodada(st.session_state.cid,_fil_op)
+                _nom_op={"ab":"📦 pedidos em aberto","lt1":"📈 demanda do lead time","lt2":"🚚 lead time no calendário","lote":"📦 lote mínimo e múltiplo","ltauto":"🎯 lead time aprendido","mmp":"🧮 Mín/Máx por produto"}
+                _atu_op={"ab":bool(_ab_on),"lt1":bool(_lt1_on),"lt2":bool(_lt2_on),"lote":bool(_lote_on),"ltauto":bool(_ltauto_on),"mmp":bool(_mmp_on)}
+                if _rod_op is None:
+                    st.markdown('<div class="al-i">ℹ️ Rode o Motor de Compras desta filial para registrar com quais opções ele foi gerado.</div>',unsafe_allow_html=True)
+                else:
+                    _lig_op=[_v for _k,_v in _nom_op.items() if _rod_op.get(_k)]
+                    _txt_rod="Última rodada do Motor com: "+" · ".join(_lig_op) if _lig_op else "Última rodada do Motor com as opções de Motor desligadas (cálculo padrão)"
+                    if any(bool(_rod_op.get(_k,False))!=_atu_op[_k] for _k in _nom_op):
+                        st.markdown(f'<div class="al-w">⚠️ Você mudou uma opção depois da última rodada ({_txt_rod}). Rode o Motor de Compras de novo para valer.</div>',unsafe_allow_html=True)
+                    else:
+                        st.markdown(f'<div class="al-s">✅ {_txt_rod}. O calendário abaixo foi gerado assim.</div>',unsafe_allow_html=True)
+                try:
+                    _wa_op=load_wape_alto(st.session_state.cid,_fil_op); _mm_op=mapa_minmax_un(st.session_state.cid,_fil_op)
+                    _obs_op=load_obsoletos(st.session_state.cid,_fil_op); _wa_op={_k:_v for _k,_v in _wa_op.items() if str(_k) not in _obs_op}   # obsoleto marcado não é "fora do Motor" por falha
+                    if _wa_op:
+                        _com_mm=sum(1 for _p in _wa_op if str(_p) in _mm_op)
+                        st.markdown(f'<div class="al-i">ℹ️ <b>{len(_wa_op)}</b> produto(s) com WAPE acima de 50% na Validação ficam <b>fora do Motor</b> (sem previsão). Eles só entram se tiverem Mín/Máx manual na aba "Mín/Máx (unidades)": <b>{_com_mm}</b> já têm, <b>{len(_wa_op)-_com_mm}</b> ficam de fora.</div>',unsafe_allow_html=True)
+                        _sem_mm=[str(_p) for _p in _wa_op if str(_p) not in _mm_op]
+                        _df_es=load_estoque_compras(st.session_state.cid)
+                        if _sem_mm and _df_es is not None and {"Produto","EstoqueAtual"}.issubset(_df_es.columns):
+                            _d_es=_df_es.copy(); _d_es["Produto"]=_d_es["Produto"].astype(str)
+                            if "Filial" in _d_es.columns: _d_es=_d_es[_d_es["Filial"].astype(str).str.strip().str.casefold()==str(_fil_op).strip().casefold()]
+                            _d_es["EstoqueAtual"]=pd.to_numeric(_d_es["EstoqueAtual"],errors="coerce").fillna(0)
+                            _d_es["_cap"]=_d_es["EstoqueAtual"]*(pd.to_numeric(_d_es["CustoUnitario"],errors="coerce").fillna(0) if "CustoUnitario" in _d_es.columns else 0)
+                            _d_es=_d_es[_d_es["Produto"].isin(_sem_mm)].groupby("Produto").agg(_est=("EstoqueAtual","sum"),_cap=("_cap","sum")).reset_index()
+                            _zer=_d_es[_d_es["_est"]<=0]["Produto"].tolist()
+                            _top=_d_es.sort_values("_cap",ascending=False).head(5)
+                            _txt_top=", ".join(f"{r.Produto} (R\\$ {r._cap:,.0f})".replace(",",".") for r in _top.itertuples())
+                            if _zer: st.markdown(f'<div class="al-w">🚨 <b>{len(_zer)}</b> desses produtos fora do Motor estão com <b>estoque zerado</b> e ninguém será avisado: {", ".join(_zer[:10])}{"…" if len(_zer)>10 else ""}. Defina Mín/Máx manual para eles.</div>',unsafe_allow_html=True)
+                            if len(_d_es)>0 and _txt_top: st.markdown(f'<div class="al-i">📌 Maiores entre os que ficam de fora (por valor em estoque): {_txt_top}.</div>',unsafe_allow_html=True)
+                except Exception:
+                    pass
 
             df_cal=st.session_state.get("compras_calendario")
             if df_cal is None or df_cal.empty:
                 st.markdown('<div class="al-s">✅ Nenhum evento de compra necessário no horizonte escolhido, dentro dos produtos calculados.</div>',unsafe_allow_html=True)
                 df_prog=pd.DataFrame()
             else:
+                _plano_on=False; _fil_c=st.session_state.get("compras_filial_sel")
+                if st.session_state.cid and _fil_c and _fil_c!="(Todas as filiais)":
+                    _cd_c=load_orc_cfg(st.session_state.cid,_fil_c)
+                    if st.session_state.get("cal_fil_ref")!=(st.session_state.cid,_fil_c):
+                        st.session_state["cal_fil_ref"]=(st.session_state.cid,_fil_c); st.session_state["cal_usar_orc"]=bool(_cd_c.get("cal",False))
+                    _cal_on=st.checkbox("🔗 Usar o orçamento neste calendário (cartões, lista, CSV e fluxo de caixa de compras)",key="cal_usar_orc",
+                        help="Ligado: este calendário mostra só o que cabe no orçamento definido no quadro '💰 Orçamento de Compras' (o adiado aparece no mês em que foi financiado). Desligado: mostra o calendário completo do Motor. Este botão vale só para o calendário de compras; as outras telas seguem o botão 'Aplicar este orçamento ao plano'.")
+                    if bool(_cal_on)!=bool(_cd_c.get("cal",False)): save_orc_cfg(st.session_state.cid,dict(_cd_c,cal=bool(_cal_on)),_fil_c)
+                    _cfg_c=cfg_orc_vigente(st.session_state.cid,_fil_c,horizonte_meses)
+                    st.session_state["orc_cal_sig"]=(bool(_cal_on),_cfg_c["modo"],round(float(_cfg_c["valor"]),2),int(horizonte_meses))
+                    if _cal_on and float(_cfg_c["valor"])>0:
+                        _df_pl=plano_com_orcamento(df_cal,st.session_state.get("compras_resultado"),dict(_cfg_c,ativo=True))
+                        if _df_pl is not None and len(_df_pl)>0 and len(_df_pl)<=len(df_cal):
+                            _n_motor,_v_motor=len(df_cal),float(pd.to_numeric(df_cal["ValorCompra"],errors="coerce").sum())
+                            df_cal=_df_pl; _plano_on=True
+                    elif _cal_on:
+                        st.markdown('<div class="al-i">ℹ️ Defina o valor do orçamento no quadro "💰 Orçamento de Compras" logo abaixo para ele valer neste calendário.</div>',unsafe_allow_html=True)
+                else:
+                    st.caption("Para usar o orçamento neste calendário, escolha uma filial específica.")
+                if _plano_on: st.markdown('<div class="al-s">🔗 Orçamento aplicado neste calendário: só o que cabe no orçamento (o adiado aparece no mês em que foi financiado). Calendário completo do Motor: '+str(_n_motor)+' eventos, '+fmt(_v_motor)+'.</div>',unsafe_allow_html=True)
+                _cx_cal=caixas_do_calendario(st.session_state.cid,st.session_state.get("compras_filial_sel"),df_cal)
+                if _cx_cal is not None:
+                    df_cal=df_cal.copy(); df_cal["Caixas"]=_cx_cal   # quantas caixas é cada compra (aparece na lista e no CSV)
                 c_cal1,c_cal2,c_cal3=st.columns(3)
                 mc(c_cal1,"📅 Eventos de Compra no Horizonte",str(len(df_cal)),"b")
                 mc(c_cal2,"📦 Produtos Envolvidos",str(df_cal["Produto"].nunique()),"b")
                 mc(c_cal3,"💰 Total do Horizonte",fmt(df_cal["ValorCompra"].sum()),"g")
 
-                df_cal_show=df_cal.sort_values("MesHorizonte").copy()
+                df_cal_show=(df_cal if _plano_on else df_cal.sort_values("MesHorizonte")).copy()
                 df_cal_show=df_cal_show.rename(columns={
                     "DataEvento":"Data de Compra","QtdComprar":"Quantidade","ValorCompra":"Valor",
-                    "CicloDias":"Ciclo (dias)","FrequenciaAno":"Frequência (x/ano)"})
+                    })
 
+                if "Caixas" in df_cal.columns and not df_cal["Caixas"].notna().any():
+                    st.markdown("""<div class="al-d">📦 <b>A coluna Caixas está vazia:</b> nenhum produto tem 'quantos vêm por caixa' cadastrado, o botão 📦 está desligado ou a visão é 'Todas as filiais'. Cadastre em <b>Opções do Motor › Cadastro de lote mínimo e múltiplo de embalagem</b>, ligue o 📦 e o sistema passa a sugerir também em caixas (na lista e no CSV).</div>""",unsafe_allow_html=True)
                 with st.expander(f"📋 Ver calendário completo ({len(df_cal_show)} eventos)"):
-                    st.dataframe(df_cal_show[["Produto","Data de Compra","Quantidade","Valor",
-                    "Ciclo (dias)","Frequência (x/ano)","Classe","Fornecedor"]],use_container_width=True,height=460)
+                    if "Congelado" in df_cal_show.columns: df_cal_show["Congelado"]=df_cal_show["Congelado"].fillna("").astype(str)
+                    _bc1,_bc2,_bc3=st.columns([2,2,1])
+                    _busca_p=_bc1.text_input("🔎 Buscar produto",key="cal_busca_prod",placeholder="Digite parte do código do produto")
+                    _busca_f=_bc2.multiselect("Fornecedor",sorted(df_cal_show["Fornecedor"].dropna().astype(str).unique()),key="cal_busca_forn")
+                    _so_cong=_bc3.checkbox("🧊 Só congelados",key="cal_so_cong")
+                    _cal_f=df_cal_show
+                    if _busca_p.strip(): _cal_f=_cal_f[_cal_f["Produto"].astype(str).str.contains(_busca_p.strip(),case=False,na=False,regex=False)]
+                    if _busca_f: _cal_f=_cal_f[_cal_f["Fornecedor"].astype(str).isin(_busca_f)]
+                    if _so_cong and "Congelado" in _cal_f.columns: _cal_f=_cal_f[_cal_f["Congelado"]=="🧊"]
+                    st.caption(f"{len(_cal_f)} de {len(df_cal_show)} eventos")
+                    _cols_cal=[c for c in ["Congelado","Produto","Data de Compra","Quantidade","Caixas","Valor","Classe","Fornecedor"] if c in _cal_f.columns]
+                    st.dataframe(_cal_f[_cols_cal].rename(columns={"Congelado":"🧊"}),use_container_width=True,height=460,hide_index=True)
 
-                csv_cal=df_cal.to_csv(sep=";",decimal=",",index=False).encode("utf-8-sig")
+                csv_cal=df_cal.drop(columns=["CicloDias","FrequenciaAno"],errors="ignore").to_csv(sep=";",decimal=",",index=False).encode("utf-8-sig")
                 st.download_button("📥 Exportar Calendário de Compras (CSV)",csv_cal,file_name=f"calendario_compras_{horizonte_meses}meses.csv",use_container_width=True)
 
                 df_prog=df_cal.copy()
+
+            ui_congelamento()
+
+            with st.expander("💰 Orçamento de Compras — o que priorizar"):
+                _df_cal_o=st.session_state.get("compras_calendario")
+                if _df_cal_o is None or _df_cal_o.empty or "ValorCompra" not in _df_cal_o.columns:
+                    st.markdown('<div class="al-i">ℹ️ Rode o Motor de Compras para ter o calendário. Depois, informe aqui quanto pode gastar e veja o que entra primeiro.</div>',unsafe_allow_html=True)
+                else:
+                    _nec_o=float(pd.to_numeric(_df_cal_o["ValorCompra"],errors="coerce").sum())
+                    st.markdown('<div class="al-i">Informe o orçamento disponível. O sistema prioriza em 3 grupos: <b>1º</b> risco de falta, congelado ou não (a 1ª compra de produtos em 🚨 Ruptura iminente ou 🔴 Comprar agora, e qualquer compra urgente, até 7 dias); <b>2º</b> compras congeladas 🧊 sem risco; <b>3º</b> as demais. Dentro de cada grupo, a ordem é a curva ABC (A primeiro, que concentra o faturamento) e, no empate, a data mais próxima. Produtos em excesso não geram compra agora.</div>',unsafe_allow_html=True)
+                    _fil_orc=st.session_state.get("compras_filial_sel")
+                    _orc_ok=bool(st.session_state.cid and _fil_orc and _fil_orc!="(Todas as filiais)")
+                    _cfg_orc=load_orc_cfg(st.session_state.cid,_fil_orc) if _orc_ok else {"ativo":False,"modo":"total","valor":0.0,"valor_t":0.0,"valor_m":0.0,"meses":0}
+                    if _orc_ok and st.session_state.get("orc_fil_ref")!=(st.session_state.cid,_fil_orc):
+                        st.session_state["orc_fil_ref"]=(st.session_state.cid,_fil_orc)
+                        st.session_state["orc_modo"]=("Por mês" if _cfg_orc["modo"]=="mensal" else "Total do horizonte")
+                        st.session_state["orc_ativo"]=bool(_cfg_orc["ativo"])
+                        st.session_state["orc_val_t"]=float(_cfg_orc["valor_t"]) if _cfg_orc["valor_t"]>0 else float(round(_nec_o,-3))
+                        st.session_state["orc_val_m"]=float(_cfg_orc["valor_m"]) if _cfg_orc["valor_m"]>0 else float(round(_nec_o/6,-3))
+                    st.session_state.setdefault("orc_val_t",float(round(_nec_o,-3))); st.session_state.setdefault("orc_val_m",float(round(_nec_o/6,-3)))
+                    _o1,_o2=st.columns(2)
+                    _modo_o=_o1.radio("Tipo de orçamento",["Total do horizonte","Por mês"],horizontal=True,key="orc_modo",
+                        help="Total: um valor para todo o período do calendário. Por mês: o valor vale para cada mês; o que não couber no mês é adiado para o seguinte.")
+                    _kvo="orc_val_t" if _modo_o=="Total do horizonte" else "orc_val_m"
+                    _val_o=float(_o2.number_input("Orçamento disponível (R$)",min_value=0.0,value=float(st.session_state[_kvo]),step=10000.0))
+                    st.session_state[_kvo]=_val_o
+                    _res_o=st.session_state.get("compras_resultado")
+                    _pri=priorizar_orcamento(_df_cal_o,_res_o,"total" if _modo_o=="Total do horizonte" else "mensal",_val_o,int(horizonte_meses))
+                    _dentro_o=_pri[_pri["Dentro"]]; _fora_o=_pri[~_pri["Dentro"]]
+                    if _orc_ok:
+                        _ativo_o=st.checkbox("✅ Aplicar este orçamento ao plano (Fluxo de Caixa, Dashboard Financeiro, Gestão de Estoque e consolidado)",value=bool(_cfg_orc["ativo"]),key="orc_ativo",
+                            help="Ligado: o calendário usado nas outras telas passa a conter só o que cabe no orçamento (o adiado vai para o mês em que foi financiado). Desligado: as telas usam o calendário completo do Motor.")
+                        _novo_cfg={"ativo":bool(_ativo_o),"modo":("mensal" if _modo_o=="Por mês" else "total"),"valor":float(_val_o),
+                                   "valor_t":float(st.session_state["orc_val_t"]),"valor_m":float(st.session_state["orc_val_m"]),"meses":int(horizonte_meses),"cal":bool(_cfg_orc.get("cal",False))}
+                        if _novo_cfg!=_cfg_orc:
+                            save_orc_cfg(st.session_state.cid,_novo_cfg,_fil_orc)
+                        _sig_o=(bool(_cfg_orc.get("cal",False)),_novo_cfg["modo"],round(float(_val_o),2),int(horizonte_meses))
+                        if st.session_state.get("orc_cal_sig")!=_sig_o and st.session_state.get("orc_rr_last")!=_sig_o:
+                            st.session_state["orc_rr_last"]=_sig_o; st.rerun()
+                        if _ativo_o: save_plano_orc_hist(st.session_state.cid,_fil_orc,_pri)
+                        if _ativo_o: st.markdown('<div class="al-s">🔗 Orçamento ativo: as outras telas já usam este plano.</div>',unsafe_allow_html=True)
+                        else: st.markdown('<div class="al-i">ℹ️ Orçamento só para simular: as outras telas ainda usam o calendário completo.</div>',unsafe_allow_html=True)
+                    else:
+                        st.markdown('<div class="al-i">ℹ️ Escolha uma filial específica para ligar o orçamento ao plano.</div>',unsafe_allow_html=True)
+                    _rs=_pri.attrs.get("resumo") if _modo_o=="Por mês" else None
+                    _mes_sel=None
+                    _tit_n,_sub_d="📋 Necessidade do calendário",""
+                    _v_n,_v_d,_v_a,_v_f=_nec_o,float(_dentro_o["Valor"].sum()),float(_pri[_pri["Dentro"]&(_pri["MesFinanciado"]!=_pri["_mes"])]["Valor"].sum()),float(_fora_o["Valor"].sum())
+                    if _rs is not None and len(_rs)>0:
+                        _rs=_rs.copy()
+                        _rs["Período"]=_rs["Rotulo"]
+                        _ver=st.selectbox("Ver os cartões de",["Todos os meses"]+_rs["Período"].tolist(),key="orc_ver_mes")
+                        if _ver=="Todos os meses":
+                            _v_n,_v_d,_v_a,_v_f=_nec_o,float(_rs["Dentro"].sum()),0.0,float(_rs["Fora"].sum())
+                            _sub_d="verba total dos "+str(int(horizonte_meses))+" meses: "+fmt(_val_o*int(horizonte_meses))
+                        else:
+                            _r1=_rs[_rs["Período"]==_ver].iloc[0]; _mes_sel=_r1["Periodo"]
+                            _tit_n="📋 Necessidade do mês"; _v_n,_v_d,_v_a,_v_f=float(_r1["Necessidade"]),float(_r1["Dentro"]),float(_r1["Adiado"]),float(_r1["Fora"])
+                            _sub_d="verba disponível no mês: "+fmt(float(_r1["Verba"]))
+                    _q1,_q2,_q3,_q4=st.columns(4)
+                    mc(_q1,_tit_n,fmt(_v_n),"b")
+                    mc(_q2,"✅ Dentro do orçamento",fmt(_v_d),"g",_sub_d)
+                    mc(_q3,"⏩ Adiado (passa para o mês seguinte)",fmt(_v_a),"y")
+                    mc(_q4,"❌ Fica de fora",fmt(_v_f),"r")
+                    _g1_total=float(_pri[_pri["Grupo"]==1]["Valor"].sum())
+                    _risco_o=_pri[_pri["RiscoAdiado"]]
+                    if _modo_o=="Total do horizonte" and _val_o<_g1_total:
+                        st.markdown(f'<div class="al-d">🚨 O orçamento não cobre nem os pedidos com risco de falta ({fmt(_g1_total)}). Produtos podem ficar sem estoque.</div>',unsafe_allow_html=True)
+                    elif len(_risco_o)>0:
+                        _ra=_risco_o[_risco_o["Classe"].astype(str)=="A"]
+                        st.markdown(f'<div class="al-w">⚠️ {len(_risco_o)} pedido(s) com risco de falta ficaram adiados ou de fora ({fmt(float(_risco_o["Valor"].sum()))})'+(f', sendo {len(_ra)} da curva A' if len(_ra)>0 else '')+'. Veja a lista abaixo.</div>',unsafe_allow_html=True)
+                    else:
+                        st.markdown('<div class="al-s">✅ Todos os pedidos com risco de falta estão cobertos pelo orçamento.</div>',unsafe_allow_html=True)
+                    if _modo_o=="Por mês" and _rs is not None and len(_rs)>0:
+                        _tm=_rs[["Período","Necessidade","VeioAdiado","Verba","Dentro","Sobra","Adiado","Fora"]].rename(columns={"Necessidade":"Necessidade do mês","VeioAdiado":"Veio adiado","Verba":"Verba disponível","Dentro":"Dentro (gasto)","Sobra":"Sobra para o próximo","Adiado":"Adiado para o próximo","Fora":"Fica de fora"})
+                        st.dataframe(_tm.round(2),use_container_width=True,hide_index=True)
+                    _ops_fo=["Tudo, na ordem de prioridade","Só o que foi adiado"]+(["Só o que ficou de fora"] if (_mes_sel is None or _mes_sel==_rs["Periodo"].iloc[-1]) else [])
+                    if st.session_state.get("orc_filtro2") not in _ops_fo: st.session_state["orc_filtro2"]=_ops_fo[0]
+                    _fo=st.radio("Mostrar",_ops_fo,horizontal=True,key="orc_filtro2")
+                    _tab_o=_pri.copy()
+                    if _mes_sel is not None:
+                        if _fo=="Só o que foi adiado": _tab_o=_tab_o[(_tab_o["_mes"]<=_mes_sel)&(~_tab_o["Dentro"]|(_tab_o["MesFinanciado"]>_mes_sel))] if _mes_sel!=_rs["Periodo"].iloc[-1] else _tab_o.iloc[0:0]
+                        elif _fo=="Só o que ficou de fora": _tab_o=_tab_o[_tab_o["Situacao"].str.startswith("❌")] if _mes_sel==_rs["Periodo"].iloc[-1] else _tab_o.iloc[0:0]
+                        else: _tab_o=_tab_o[_tab_o["Dentro"]&(_tab_o["MesFinanciado"]==_mes_sel)]
+                        _tab_o=_tab_o.copy(); _tab_o["Acumulado"]=_tab_o["Valor"].cumsum()
+                        st.caption(f"Lista de {_ver}: {len(_tab_o)} compra(s), "+fmt(float(_tab_o["Valor"].sum())))
+                    elif _fo=="Só o que foi adiado": _tab_o=_tab_o[_tab_o["Situacao"].str.startswith("⏩")]
+                    elif _fo=="Só o que ficou de fora": _tab_o=_tab_o[_tab_o["Situacao"].str.startswith("❌")]
+                    _tab_o["Grupo"]=_tab_o["Grupo"].map({1:"1 · Risco de falta",2:"2 · Congelado",3:"3 · Planejado"})
+                    _tab_o["Data de Compra"]=_tab_o["_dt"].dt.strftime("%d/%m/%Y")
+                    _cols_o=["Prioridade","Grupo","Produto","Classe","Fornecedor","Data de Compra","Valor","Acumulado","Situacao"]
+                    _tab_o=_tab_o[[c for c in _cols_o if c in _tab_o.columns]]
+                    st.dataframe(_tab_o.round(2),use_container_width=True,height=380,hide_index=True)
+                    st.download_button("📥 Exportar plano com orçamento (CSV)",_tab_o.round(2).to_csv(sep=";",decimal=",",index=False).encode("utf-8-sig"),file_name="plano_compras_orcamento.csv",key="orc_csv")
+                    st.caption("Ordem de prioridade: 1º risco de falta, congelado ou não; 2º compras congeladas sem risco; 3º as demais. Dentro de cada grupo: curva A a E e, no empate, a data mais próxima. "
+                               "O sistema usa toda a verba: a compra que não cabe é pulada e as próximas que cabem entram. "
+                               "Total do horizonte: o que passar do orçamento fica de fora. "
+                               "Por mês: a verba é fixa em cada mês do calendário (nos meses incompletos, proporcional aos dias) e a sobra de um mês soma-se à do mês seguinte; se faltar, a compra é adiada para o mês seguinte e entra lá na frente, pela prioridade. O que ainda não couber no último mês fica de fora.")
+                    if _orc_ok:
+                        _ho=load_plano_orc_hist(st.session_state.cid,_fil_orc)
+                        if not _ho.empty and _ho["Data"].nunique()>=2:
+                            st.markdown("**📊 Plano com orçamento — original × hoje**")
+                            _ds=sorted(_ho["Data"].unique())
+                            _db=st.selectbox("Rodada de referência (original)",_ds[:-1],index=0,key="orc_hist_base")
+                            _da=_ds[-1]
+                            _hb=_ho[_ho["Data"]==_db].copy(); _ha=_ho[_ho["Data"]==_da].copy()
+                            _kb=_hb[_hb["Dentro"]==1].drop_duplicates(["Produto","DataCompra"]).set_index(["Produto","DataCompra"])
+                            _ka=_ha[_ha["Dentro"]==1].drop_duplicates(["Produto","DataCompra"]).set_index(["Produto","DataCompra"])
+                            _pb=set(_kb.reset_index()["Produto"]); _pa=set(_ka.reset_index()["Produto"])
+                            _ent=sorted(_pa-_pb); _sai=sorted(_pb-_pa)
+                            _vb=float(_kb["Valor"].sum()); _va=float(_ka["Valor"].sum())
+                            _mb=_kb.reset_index().groupby("Produto")["MesFinanciado"].min(); _ma=_ka.reset_index().groupby("Produto")["MesFinanciado"].min()
+                            _mov=sorted([p for p in (_pb&_pa) if _mb.get(p,"")!=_ma.get(p,"")])
+                            _z1,_z2,_z3,_z4=st.columns(4)
+                            mc(_z1,"Total original",fmt(_vb),"b"); mc(_z2,"Total hoje",fmt(_va),"b")
+                            mc(_z3,"Variação",("+" if _va-_vb>=0 else "−")+fmt(abs(_va-_vb)),"y")
+                            mc(_z4,"Entraram / saíram / mudaram de mês",f"{len(_ent)} / {len(_sai)} / {len(_mov)}","b")
+                            _lin=[]
+                            for p in _ent: _lin.append({"Produto":p,"O que mudou":"Entrou no plano","Mês antes":"—","Mês hoje":_ma.get(p,"—") or "—","Valor hoje":float(_ka.reset_index().query("Produto==@p")["Valor"].sum())})
+                            for p in _sai: _lin.append({"Produto":p,"O que mudou":"Saiu do plano","Mês antes":_mb.get(p,"—") or "—","Mês hoje":"—","Valor hoje":0.0})
+                            for p in _mov: _lin.append({"Produto":p,"O que mudou":"Mudou de mês","Mês antes":_mb.get(p,"—") or "—","Mês hoje":_ma.get(p,"—") or "—","Valor hoje":float(_ka.reset_index().query("Produto==@p")["Valor"].sum())})
+                            if _lin: st.dataframe(pd.DataFrame(_lin),use_container_width=True,hide_index=True,height=300)
+                            else: st.markdown('<div class="al-s">✅ O plano com orçamento não mudou desde a rodada de referência.</div>',unsafe_allow_html=True)
+                        elif _cfg_orc["ativo"] or st.session_state.get("orc_ativo"):
+                            st.caption("A comparação 'original × hoje' do plano com orçamento aparece a partir da 2ª rodada guardada em dias diferentes.")
+
+            with st.expander("📜 Histórico do Motor — original × hoje (diagnóstico)"):
+
+                _hist=load_historico_motor(st.session_state.cid,st.session_state.get("compras_filial_sel")) if st.session_state.cid else None
+                if _hist is None or _hist.empty or _hist["Data"].nunique()<2:
+                    _n_r=0 if (_hist is None or _hist.empty) else _hist["Data"].nunique()
+                    st.markdown(f'<div class="al-i">ℹ️ O sistema passou a guardar uma foto de cada rodada do Motor (1 por dia). Rodadas guardadas: <b>{_n_r}</b>. A comparação aparece a partir da 2ª rodada em dias diferentes.</div>',unsafe_allow_html=True)
+                else:
+                    _datas=sorted(_hist["Data"].unique())
+                    _d_base=st.selectbox("Rodada de referência (original)",_datas,index=0,key="hist_motor_base",
+                        help="Por padrão, a primeira rodada guardada. Ela é comparada com a rodada mais recente.")
+                    _d_atual=_datas[-1]
+                    if _d_base>=_d_atual:
+                        st.markdown('<div class="al-i">ℹ️ Escolha uma rodada de referência anterior à mais recente.</div>',unsafe_allow_html=True)
+                    else:
+                        _b=_hist[_hist["Data"]==_d_base].drop_duplicates("Produto").set_index("Produto")
+                        _a=_hist[_hist["Data"]==_d_atual].drop_duplicates("Produto").set_index("Produto")
+                        _com=_b.index.intersection(_a.index)
+                        _dias=max(1,(pd.Timestamp(_d_atual)-pd.Timestamp(_d_base)).days)
+                        _rec=pd.Series(0.0,index=_com); _falt=pd.Series(0.0,index=_com); _atr=pd.Series(np.nan,index=_com)
+                        _ped_h=load_pedidos_fornecedores(st.session_state.cid)
+                        if _ped_h is not None and not _ped_h.empty and {"Produto","Qtd Pedida","Qtd Recebida","Data Prevista","Data Real"}.issubset(_ped_h.columns):
+                            _p=_ped_h.copy(); _p["Produto"]=_p["Produto"].astype(str)
+                            _p["Data Prevista"]=pd.to_datetime(_p["Data Prevista"],errors="coerce"); _p["Data Real"]=pd.to_datetime(_p["Data Real"],errors="coerce")
+                            _p=_p[(_p["Data Real"]>pd.Timestamp(_d_base))&(_p["Data Real"]<=pd.Timestamp(_d_atual))&(_p["Produto"].isin(_com))].copy()
+                            if not _p.empty:
+                                _p["_falt"]=(pd.to_numeric(_p["Qtd Pedida"],errors="coerce")-pd.to_numeric(_p["Qtd Recebida"],errors="coerce")).clip(lower=0)
+                                _p["_atr"]=(_p["Data Real"]-_p["Data Prevista"]).dt.days
+                                _g=_p.groupby("Produto").agg(_r=("Qtd Recebida","sum"),_f=("_falt","sum"),_a=("_atr","max"))
+                                _rec.loc[_g.index]=pd.to_numeric(_g["_r"],errors="coerce").fillna(0)
+                                _falt.loc[_g.index]=_g["_f"].fillna(0); _atr.loc[_g.index]=_g["_a"]
+                        _ab_qtd=pd.Series(np.nan,index=_com); _ab_atr=pd.Series(np.nan,index=_com); _ab_dt=pd.Series("",index=_com)
+                        _ab_h=load_pedidos_abertos(st.session_state.cid)
+                        if _ab_h is not None and not _ab_h.empty and {"Produto","Qtd Pedida","Data Prevista"}.issubset(_ab_h.columns):
+                            _q=_ab_h.copy(); _q["Produto"]=_q["Produto"].astype(str)
+                            _q["Data Prevista"]=pd.to_datetime(_q["Data Prevista"],errors="coerce")
+                            _q=_q[(_q["Data Prevista"]<=pd.Timestamp(_d_atual))&(_q["Produto"].isin(_com))].copy()
+                            if not _q.empty:
+                                _q["_pend"]=(pd.to_numeric(_q["Qtd Pedida"],errors="coerce").fillna(0)-pd.to_numeric(_q["Qtd Recebida"],errors="coerce").fillna(0) if "Qtd Recebida" in _q.columns else pd.to_numeric(_q["Qtd Pedida"],errors="coerce").fillna(0)).clip(lower=0)
+                                _qg=_q.groupby("Produto").agg(_p=("_pend","sum"),_d=("Data Prevista","min"))
+                                _ab_qtd.loc[_qg.index]=_qg["_p"]
+                                _ab_atr.loc[_qg.index]=(pd.Timestamp(_d_atual)-_qg["_d"]).dt.days
+                                _ab_dt.loc[_qg.index]=_qg["_d"].dt.strftime("%d/%m/%Y")
+                        _per=pd.Series(0.0,index=_com)
+                        _perd_h=load_perdas(st.session_state.cid)
+                        if _perd_h is not None and not _perd_h.empty:
+                            _pp=_perd_h[(_perd_h["Data"]>pd.Timestamp(_d_base))&(_perd_h["Data"]<=pd.Timestamp(_d_atual))].copy()
+                            _fil_h=st.session_state.get("compras_filial_sel")
+                            if _fil_h and _fil_h!="(Todas as filiais)": _pp=_pp[(_pp["Filial"]==_fil_h)|(_pp["Filial"]=="")]
+                            if not _pp.empty:
+                                _gp=_pp.assign(Produto=_pp["Produto"].astype(str)).groupby("Produto")["Quantidade"].sum()
+                                _gp=_gp[_gp.index.isin(_com)]
+                                _per.loc[_gp.index]=_gp
+                        _vr=pd.Series(np.nan,index=_com)
+                        _vr_h=load_vendas_recentes(st.session_state.cid)
+                        if _vr_h is not None and not _vr_h.empty:
+                            _vv=_vr_h[(_vr_h["Data"]>pd.Timestamp(_d_base))&(_vr_h["Data"]<=pd.Timestamp(_d_atual))].copy()
+                            _fil_v=st.session_state.get("compras_filial_sel")
+                            if _fil_v and _fil_v!="(Todas as filiais)": _vv=_vv[(_vv["Filial"]==_fil_v)|(_vv["Filial"]=="")]
+                            if not _vv.empty:
+                                _vr=pd.Series(0.0,index=_com)
+                                _gv=_vv.assign(Produto=_vv["Produto"].astype(str)).groupby("Produto")["Quantidade"].sum()
+                                _gv=_gv[_gv.index.isin(_com)]
+                                _vr.loc[_gv.index]=_gv
+                        _t=pd.DataFrame(index=_com)
+                        _t["Fornecedor"]=_a.loc[_com,"Fornecedor"]
+                        _t["Classe"]=_a.loc[_com,"Classe"]
+                        _t["Estoque (original)"]=pd.to_numeric(_b.loc[_com,"EstoqueAtual"],errors="coerce")
+                        _t["Estoque (hoje)"]=pd.to_numeric(_a.loc[_com,"EstoqueAtual"],errors="coerce")
+                        _cons=(pd.to_numeric(_b.loc[_com,"DemandaPrevMes"],errors="coerce")/30*_dias)
+                        _t["Venda prevista no período"]=_cons.round(0)
+                        _t["Recebido no período"]=_rec.round(0)
+                        _t["Perdas no período"]=_per.round(0)
+                        _t["Venda real no período"]=_vr.round(0)
+                        _t["Estoque esperado hoje"]=(_t["Estoque (original)"]-_cons+_rec-_per).round(0)
+                        _t["Desvio (un)"]=(_t["Estoque (hoje)"]-_t["Estoque esperado hoje"]).round(0)
+                        _tol=np.maximum(5,0.2*_cons)
+                        _t["Fornecedor: atraso (dias)"]=_atr.where(_atr>0)
+                        _t["Fornecedor: faltou entregar (un)"]=_falt.where(_falt>0)
+                        _t["Pedido em aberto (un)"]=_ab_qtd.where(_ab_qtd>0)
+                        _t["Pedido em aberto: atraso até hoje (dias)"]=_ab_atr.where(_ab_qtd>0)
+                        _t["Pedido em aberto: previsto para"]=_ab_dt.where(_ab_qtd>0,"")
+                        _t["Status hoje"]=_a.loc[_com,"Status"]
+                        _t["Consumo real estimado (un)"]=(_t["Estoque (original)"]+_rec-_per-_t["Estoque (hoje)"]).round(0)
+                        _t["_tol"]=_tol
+                        def _leitura_linha(r):
+                            _cs=[]; _tx=[]
+                            _f=r["Fornecedor: faltou entregar (un)"]; _at=r["Fornecedor: atraso (dias)"]
+                            _rc=r["Recebido no período"]; _pe=r["Perdas no período"]; _vp=r["Venda prevista no período"]; _cr=r["Consumo real estimado (un)"]
+                            _e0=r["Estoque (original)"]; _e1=r["Estoque (hoje)"]; _st=str(r["Status hoje"])
+                            _sup=False
+                            _aq=r["Pedido em aberto (un)"]; _aa=r["Pedido em aberto: atraso até hoje (dias)"]
+                            if pd.notna(_aq) and _aq>0:
+                                _cs.append("⏳ Pedido previsto ainda não chegou"); _sup=True
+                                _tx.append(f"o pedido de {_aq:.0f} un previsto para {r['Pedido em aberto: previsto para']} ainda não chegou ({_aa:.0f} dia(s) de atraso até hoje)")
+                            if pd.notna(_f) and _f>0:
+                                _cs.append("🚚 Fornecedor entregou menos do que o pedido"); _sup=True
+                                _tx.append(f"O fornecedor entregou {_rc:.0f} un e faltaram {_f:.0f} un do pedido")
+                            if pd.notna(_at) and _at>0:
+                                _cs.append("⏳ Fornecedor atrasou a entrega"); _sup=True
+                                _tx.append(f"a entrega chegou com {_at:.0f} dia(s) de atraso")
+                            _vr=r["Venda real no período"]; _tem_vr=pd.notna(_vr)
+                            _dif=(_vr-_vp) if _tem_vr else (_cr-_vp)
+                            _sr=(_cr-_vr) if _tem_vr else 0
+                            if _dif>r["_tol"]:
+                                _cs.append("📉 Vendeu mais que o previsto" if _tem_vr else "📉 Consumo acima do previsto")
+                                if _tem_vr: _tx.append(f"a venda real foi {_vr:.0f} un contra {_vp:.0f} un previstas (+{_dif:.0f}): a previsão ficou abaixo da demanda real")
+                                else: _tx.append(f"o consumo estimado foi {_cr:.0f} un contra {_vp:.0f} un previstas (+{_dif:.0f}): vendeu mais que o previsto ou houve baixa/perda sem registro")
+                            elif _dif<-r["_tol"]:
+                                _cs.append("📈 Vendeu menos que o previsto" if _tem_vr else "📈 Consumo abaixo do previsto")
+                                if _tem_vr: _tx.append(f"a venda real foi {_vr:.0f} un contra {_vp:.0f} un previstas ({_dif:.0f}): a previsão ficou acima da demanda real")
+                                else: _tx.append(f"o consumo estimado foi {_cr:.0f} un contra {_vp:.0f} un previstas ({_dif:.0f}): vendeu menos que o previsto ou entrou mercadoria sem registro")
+                            if _tem_vr and abs(_sr)>r["_tol"]:
+                                if _sr>0:
+                                    _cs.append("📦 Saiu estoque sem venda nem perda registrada")
+                                    _tx.append(f"saíram {_sr:.0f} un do estoque além das vendas ({_vr:.0f} un) e das perdas registradas: baixa/perda sem registro, furto ou erro de estoque")
+                                else:
+                                    _cs.append("📦 Entrou estoque sem registro")
+                                    _tx.append(f"o estoque ficou {-_sr:.0f} un acima do esperado depois das vendas ({_vr:.0f} un): mercadoria entrou sem registro ou venda lançada a maior")
+                            if pd.notna(_pe) and _pe>0:
+                                _cs.append("🗑️ Perdas registradas")
+                                _tx.append(f"{_pe:.0f} un saíram como perda/baixa registrada (já descontadas do estoque esperado)")
+                            _base=f"Estoque foi de {_e0:.0f} para {_e1:.0f} un"
+                            if not _cs:
+                                return "✅ Dentro do esperado","Ninguém",(f"{_base}. Venda real {_vr:.0f} un contra {_vp:.0f} un previstas, sem sobra nem falta no estoque: a previsão acertou." if _tem_vr else f"{_base}. Venda prevista {_vp:.0f} un e consumo estimado {_cr:.0f} un: a previsão acertou.")
+                            _u={"Fornecedor":(_aq if pd.notna(_aq) and _aq>0 else 0)+(_f if pd.notna(_f) and _f>0 else 0),
+                                "Previsão":(abs(_dif) if abs(_dif)>r["_tol"] else 0),
+                                "Perdas":(_pe if pd.notna(_pe) and _pe>0 else 0),
+                                "Estoque":(abs(_sr) if _tem_vr and abs(_sr)>r["_tol"] else 0)}
+                            _pres=[_n for _n,_c0 in (("Fornecedor","🚚⏳"),("Previsão","📉📈"),("Perdas","🗑"),("Estoque","📦")) if any(_c[0] in _c0 for _c in _cs)]
+                            _tot=sum(_u[_n] for _n in _pres)
+                            _pres=sorted(_pres,key=lambda _n:-_u[_n])
+                            _qf=[(f"{_n} {_u[_n]:.0f} un ({_u[_n]/_tot*100:.0f}%)" if _tot>0 and _u[_n]>0 else f"{_n} (atraso, sem unidades faltando)") for _n in _pres]
+                            _cs=sorted(_cs,key=lambda _c:_pres.index("Fornecedor" if _c[0] in "🚚⏳" else ("Previsão" if _c[0] in "📉📈" else ("Estoque" if _c[0]=="📦" else "Perdas"))))
+                            _j="; ".join(_tx); _txt=_base+". "+_j[0].upper()+_j[1:]+"."
+                            if _sup and ("🚨" in _st or "🔴" in _st): _txt+=f" Isso contribuiu para o risco de falta de hoje (status {_st})."
+                            if len(_pres)>1: _txt+=" Divisão do problema: "+"; ".join(_qf)+"."
+                            return _cs[0],_pres[0],_txt
+                        _lt=_t.apply(_leitura_linha,axis=1,result_type="expand")
+                        _t["Causa principal"]=_lt[0]; _t["Quem falhou"]=_lt[1]; _t["O que aconteceu"]=_lt[2]
+                        _t=_t.drop(columns=["_tol"])
+                        _pb=pd.to_datetime(_b.loc[_com,"PrimeiraCompraData"].replace("",np.nan),errors="coerce")
+                        _pa=pd.to_datetime(_a.loc[_com,"PrimeiraCompraData"].replace("",np.nan),errors="coerce")
+                        _t["1ª compra (original)"]=_pb.dt.strftime("%d/%m/%Y")
+                        _t["1ª compra (hoje)"]=_pa.dt.strftime("%d/%m/%Y")
+                        _t["Mudou (dias)"]=(_pa-_pb).dt.days
+                        def _hn(_df,_c): return pd.to_numeric(_df.loc[_com,_c],errors="coerce") if _c in _df.columns else pd.Series(np.nan,index=_com)
+                        def _ht(_df,_c): return _df.loc[_com,_c].fillna("").astype(str) if _c in _df.columns else pd.Series("",index=_com)
+                        def _difn(_c):
+                            _x0=_hn(_b,_c); _x1=_hn(_a,_c); return _x0.notna()&_x1.notna()&((_x0-_x1).abs()>0.5)
+                        _o0=_ht(_b,"OrigemMinMax"); _o1=_ht(_a,"OrigemMinMax")
+                        _d0=_hn(_b,"DemandaPrevMes"); _d1=_hn(_a,"DemandaPrevMes")
+                        _mot=[(((_o0!="")&(_o1!="")&(_o0!=_o1))|_difn("MinUn")|_difn("MaxUn"),"Mín/Máx manual alterado"),
+                              (_difn("MinDias")|_difn("MaxDias"),"política de Mín/Máx (dias) alterada"),
+                              (_d0.notna()&_d1.notna()&((_d0-_d1).abs()>np.maximum(1,0.2*_d1)),"previsão de demanda refeita"),
+                              (_difn("LeadTimeDias"),"lead time mudou"),
+                              (_difn("FolgaAtrasoDias"),"folga de atraso mudou"),
+                              (_difn("PedidoAbertoUn"),"pedido em aberto mudou")]
+                        _qfm={"Fornecedor":"fornecedor entregou diferente do previsto","Previsão":"venda diferente da prevista","Estoque":"estoque mudou sem registro","Perdas":"perdas registradas"}
+                        _why=[]
+                        for _i,_pr in enumerate(_com):
+                            _ls=[_tt for _mm,_tt in _mot if bool(_mm.iloc[_i])]
+                            _qq=_t["Quem falhou"].iloc[_i]
+                            if _qq in _qfm: _ls.append(_qfm[_qq])
+                            _md=_t["Mudou (dias)"].iloc[_i]
+                            if pd.notna(_md) and _md==0: _why.append("Sem mudança na 1ª compra")
+                            elif _ls: _why.append("; ".join(_ls)[0].upper()+"; ".join(_ls)[1:])
+                            else: _why.append("Só o estoque e o consumo do período")
+                        _t["Por que a 1ª compra mudou"]=_why
+                        _t=_t.reset_index().rename(columns={"index":"Produto"})
+                        st.markdown(f'<div class="al-i">Comparando a rodada de <b>{pd.Timestamp(_d_base).strftime("%d/%m/%Y")}</b> com a de <b>{pd.Timestamp(_d_atual).strftime("%d/%m/%Y")}</b> ({_dias} dias, {len(_t)} produtos em comum).</div>',unsafe_allow_html=True)
+                        _cp=_t["Causa principal"]
+                        _qfc=_t["Quem falhou"]
+                        _n_ok=int(_cp.str.startswith("✅").sum()); _n_for=int(_qfc.str.contains("Fornecedor").sum()); _n_prev=int(_qfc.str.contains("Previsão").sum()); _n_perd=int(_qfc.str.contains("Perdas").sum())
+                        _n_est=int(_qfc.str.contains("Estoque").sum())
+                        save_alerta_previsao(st.session_state.cid,st.session_state.get("compras_filial_sel"),_n_prev/max(1,len(_t))*100,_n_prev,len(_t),_d_base,_d_atual,bool(_vr.notna().any()))
+                        _h1,_h2,_h3,_h4,_h5=st.columns(5)
+                        mc(_h1,"✅ Dentro do esperado",str(_n_ok),"g","a previsão acertou")
+                        mc(_h2,"🚚 Falha do fornecedor",str(_n_for),"r","atrasou ou entregou menos")
+                        mc(_h3,"📊 Falha da previsão",str(_n_prev),"r","vendeu diferente do previsto")
+                        mc(_h4,"📦 Estoque sem registro",str(_n_est),"r","sumiu ou entrou sem lançamento")
+                        mc(_h5,"🗑️ Com perdas",str(_n_perd),"y","baixas registradas")
+                        _mdv=pd.to_numeric(_t["Mudou (dias)"],errors="coerce")
+                        _com_plano=int(((_t["1ª compra (original)"].notna())&(_t["1ª compra (hoje)"].notna())).sum())
+                        _mov=int((_mdv.abs()>7).sum()); _ent=int(((_t["1ª compra (original)"].isna())&(_t["1ª compra (hoje)"].notna())).sum()); _sai=int(((_t["1ª compra (original)"].notna())&(_t["1ª compra (hoje)"].isna())).sum())
+                        st.markdown(f'<div class="al-i">📅 <b>Estabilidade do plano:</b> de {_com_plano} produtos com compra programada nas duas rodadas, <b>{_mov}</b> mudaram a 1ª compra em mais de 7 dias ({(_mov/_com_plano*100 if _com_plano else 0):.0f}%). '
+                                    f'Entraram na programação: <b>{_ent}</b>. Saíram da programação: <b>{_sai}</b>.</div>',unsafe_allow_html=True)
+                        _filtro_h=st.radio("Mostrar",["Só os que fugiram do esperado","Todos"],horizontal=True,key="hist_motor_filtro")
+                        _tv=_t if _filtro_h=="Todos" else _t[~_t["Causa principal"].str.startswith("✅")]
+                        _AJ_COL={
+                            "Produto":"Código do produto.",
+                            "Fornecedor":"Fornecedor do produto.",
+                            "Classe":"Curva ABC do produto (A vende mais, E vende menos).",
+                            "Estoque (original)":"Estoque na rodada ANTIGA do Motor (a que você escolheu como referência).",
+                            "Estoque (hoje)":"Estoque na rodada MAIS RECENTE do Motor.",
+                            "Venda prevista no período":"Quanto o Motor previa vender entre as duas rodadas (demanda prevista do mês ÷ 30 × dias).",
+                            "Recebido no período":"Mercadoria que chegou entre as duas rodadas, segundo os pedidos de fornecedores importados (Data Real dentro do período).",
+                            "Perdas no período":"Unidades baixadas como perda (quebra, vencimento, furto, avaria) entre as duas rodadas, segundo o arquivo de perdas.",
+                            "Venda real no período":"O que realmente foi vendido entre as duas rodadas, segundo o arquivo de Vendas recentes. Vazio = nenhuma venda recente importada para o período.",
+                            "Estoque esperado hoje":"Estoque que deveria ter hoje: estoque original − venda prevista + recebido − perdas.",
+                            "Desvio (un)":"Estoque de hoje − estoque esperado. Negativo = tem menos do que o esperado; positivo = tem mais.",
+                            "Fornecedor: atraso (dias)":"Maior atraso entre as entregas do período (Data Real − Data Prevista). Vazio = sem atraso.",
+                            "Fornecedor: faltou entregar (un)":"Unidades pedidas que o fornecedor não entregou (Qtd Pedida − Qtd Recebida) nos pedidos que chegaram no período.",
+                            "Pedido em aberto (un)":"Unidades de pedidos que ainda NÃO chegaram e cuja data prevista já passou.",
+                            "Pedido em aberto: atraso até hoje (dias)":"Há quantos dias a data prometida pelo fornecedor já passou e o pedido ainda não chegou.",
+                            "Pedido em aberto: previsto para":"Data que o fornecedor prometeu entregar o pedido em aberto.",
+                            "Status hoje":"Situação do produto na rodada mais recente: 🚨 sem estoque, 🔴 abaixo do mínimo, 🟡 atenção, 🟢 ok.",
+                            "Consumo real estimado (un)":"Quanto saiu de verdade do estoque: estoque original + recebido − perdas − estoque de hoje.",
+                            "Causa principal":"O primeiro motivo encontrado, na ordem: fornecedor, previsão, estoque sem registro, perdas.",
+                            "Quem falhou":"Quem mais pesou em unidades: Fornecedor, Previsão, Estoque (sem registro), Perdas ou Ninguém. Cada produto conta em um só.",
+                            "1ª compra (original)":"Data da primeira compra sugerida na rodada antiga.",
+                            "1ª compra (hoje)":"Data da primeira compra sugerida na rodada mais recente.",
+                            "Mudou (dias)":"Quantos dias a primeira compra andou entre as rodadas. Positivo = adiou; negativo = antecipou.",
+                            "Por que a 1ª compra mudou":"Motivos encontrados entre as duas rodadas: Mín/Máx manual, política de dias, previsão refeita, lead time, folga de atraso, pedido em aberto, ou o que falhou no período."}
+                        _cfg_aj={_c:st.column_config.Column(_c,help=_AJ_COL[_c]) for _c in _tv.columns if _c in _AJ_COL}
+                        _tv_show=_tv.drop(columns=["O que aconteceu"]).sort_values("Desvio (un)").copy()
+                        for _c in ["Fornecedor: atraso (dias)","Fornecedor: faltou entregar (un)","Pedido em aberto (un)","Pedido em aberto: atraso até hoje (dias)","Mudou (dias)","Venda real no período"]:
+                            if _c in _tv_show.columns: _tv_show[_c]=_tv_show[_c].map(lambda _x:"—" if pd.isna(_x) else f"{_x:.0f}")
+                        for _c in ["Pedido em aberto: previsto para","1ª compra (original)","1ª compra (hoje)"]:
+                            if _c in _tv_show.columns: _tv_show[_c]=_tv_show[_c].fillna("—").replace("","—")
+                        st.dataframe(_tv_show,use_container_width=True,height=380,column_config=_cfg_aj)
+                        with st.expander("🔍 O que significa cada cartão e cada motivo"):
+                            st.markdown("""
+**Cartões** (cada produto conta em um só, o de maior peso em unidades):
+- **✅ Dentro do esperado:** o estoque ficou perto do que a previsão indicava. Nada a fazer.
+- **🚚 Falha do fornecedor:** o fornecedor atrasou, entregou menos do que o pedido, ou o pedido previsto ainda não chegou.
+- **📊 Falha da previsão:** a venda foi maior ou menor do que o Motor previu. Se muitos produtos caem aqui, vale recalibrar a previsão e rodar tudo de novo.
+- **📦 Estoque sem registro:** o estoque mudou mais do que as vendas e as perdas lançadas explicam. Saiu mais: possível furto, quebra não lançada ou erro de contagem. Entrou mais: mercadoria sem registro ou venda lançada a maior. Ação: conferir o estoque e lançar a perda.
+- **🗑️ Com perdas:** produtos com baixas registradas no período (quebra, vencimento, furto, avaria). As perdas já são descontadas na conta, por isso só informam.
+
+**Como o sistema decide** (em unidades): Fornecedor = o que não chegou ou faltou. Previsão = venda real − venda prevista (ou, sem venda real, consumo estimado − venda prevista). Estoque = consumo estimado − venda real. Perdas = baixas registradas. Vale o motivo com mais unidades; o detalhe com a divisão está na lupa de cada produto.
+
+**Sem venda real importada**, o sistema não separa "vendeu mais que o previsto" de "baixa sem registro": mostra só o consumo estimado. Importe as Vendas recentes para separar.
+
+Passe o mouse no título de cada coluna da tabela para ver o que ela significa.
+""")
+                        with st.expander("📈 Trajetória de um produto (a 1ª compra em cada rodada)"):
+                            _opc_tr=list(_tv.sort_values("Desvio (un)")["Produto"])+[p for p in sorted(_hist["Produto"].astype(str).unique()) if p not in set(_tv["Produto"])]
+                            _pt_sel=st.selectbox("Produto",_opc_tr,key="hist_motor_traj")
+                            _htj=_hist[_hist["Produto"].astype(str)==_pt_sel].sort_values("Data").copy()
+                            _cols_tj=[c for c in ["Data","EstoqueAtual","DemandaPrevMes","Status","PrimeiraCompraData","PrimeiraCompraQtd","MinDias","MaxDias","MinUn","MaxUn","OrigemMinMax","PedidoAbertoUn"] if c in _htj.columns]
+                            _htj["Dias até a 1ª compra"]=(pd.to_datetime(_htj["PrimeiraCompraData"].replace("",np.nan),errors="coerce")-pd.to_datetime(_htj["Data"],errors="coerce")).dt.days
+                            st.dataframe(_htj[_cols_tj+["Dias até a 1ª compra"]].fillna("—").astype(str),use_container_width=True,hide_index=True)
+                            if _htj["Dias até a 1ª compra"].notna().sum()>=2:
+                                st.line_chart(_htj.assign(Data=pd.to_datetime(_htj["Data"],errors="coerce")).set_index("Data")["Dias até a 1ª compra"])
+                            st.caption("Cada linha é uma rodada do Motor. Se um dia não aparece, o Motor não foi rodado nele. 'Dias até a 1ª compra' é a distância entre a data da rodada e a data da 1ª compra sugerida.")
+                        with st.expander("🔍 Explicar um produto (o que aconteceu, em detalhe)"):
+                            if _tv.empty:
+                                st.markdown("Nenhum produto na lista acima.")
+                            else:
+                                _pe_sel=st.selectbox("Produto",list(_tv.sort_values("Desvio (un)")["Produto"]),key="hist_motor_lupa")
+                                _lin=_t[_t["Produto"]==_pe_sel].iloc[0]
+                                st.markdown(f"**{_pe_sel}** · {_lin['Fornecedor']} · classe {_lin['Classe']} · status hoje {_lin['Status hoje']}")
+                                st.markdown(f"**Quem falhou:** {_lin['Quem falhou']}")
+                                st.markdown(_lin["O que aconteceu"])
+                                _num=pd.DataFrame({"Estoque original":[_lin["Estoque (original)"]],"Venda prevista":[_lin["Venda prevista no período"]],"Recebido":[_lin["Recebido no período"]],"Perdas":[_lin["Perdas no período"]],"Estoque esperado":[_lin["Estoque esperado hoje"]],"Estoque hoje":[_lin["Estoque (hoje)"]],"Consumo estimado":[_lin["Consumo real estimado (un)"]]})
+                                _AJ_NUM={"Estoque original":"Estoque na rodada antiga.","Venda prevista":"Venda que o Motor previa no período.","Recebido":"Mercadoria que chegou no período.","Perdas":"Baixas registradas no período.","Estoque esperado":"Original − venda prevista + recebido − perdas.","Estoque hoje":"Estoque na rodada mais recente.","Consumo estimado":"Original + recebido − perdas − hoje: quanto saiu de verdade."}
+                                st.dataframe(_num,use_container_width=True,hide_index=True,column_config={_c:st.column_config.Column(_c,help=_AJ_NUM[_c]) for _c in _num.columns})
+                        st.caption("Estoque esperado = estoque da rodada original − venda prevista no período + mercadoria recebida (pedidos de fornecedores importados, com Data Real dentro do período) − perdas/baixas importadas no período. "
+                                   "O desvio mostra o erro da PREVISÃO. As colunas 'Fornecedor' mostram atraso (Data Real − Data Prevista) e quantidade que faltou entregar. "
+                                   "Causa principal: fornecedor (entregou menos / atrasou) vem primeiro, depois consumo acima ou abaixo do previsto; a coluna 'Quem falhou' junta todos os responsáveis (Fornecedor, Previsão, Perdas); use a lupa para ver o detalhe de cada produto. "
+                                   "Consumo estimado = estoque original + recebido − perdas − estoque de hoje. Pedidos em aberto (Data Real em branco) com data prevista até hoje aparecem como 'Pedido previsto ainda não chegou'. Só entram pedidos já importados na aba de Fornecedores.")
+                        st.download_button("📥 Exportar comparação (CSV)",_t.to_csv(sep=";",decimal=",",index=False).encode("utf-8-sig"),file_name="comparacao_motor.csv",key="hist_motor_csv")
+
+            with st.expander("📉 Análise de Perdas (opcional)"):
+                st.markdown('<div class="al-i">Perdas são baixas de estoque que não são venda: quebra, vencimento, furto, avaria. Suba o arquivo de baixas do ERP (1 linha por baixa) ou use o link de envio fornecido pela NetExame. <b>Sem arquivo ou link, nada muda no resto do sistema.</b></div>',unsafe_allow_html=True)
+                if st.button("📥 Importar / atualizar arquivo de perdas",key="perd_ir_importar"): ir("importar_perdas")
+                _perd_all=load_perdas(st.session_state.cid) if st.session_state.cid else None
+                if _perd_all is not None and not _perd_all.empty:
+                    _perd_all=perdas_enriquecidas(_perd_all,st.session_state.cid)
+                    _fil_perd=st.session_state.get("compras_filial_sel")
+                    _perd=_perd_all
+                    if _fil_perd and _fil_perd!="(Todas as filiais)" and (_perd_all["Filial"]!="").any():
+                        _perd=_perd_all[(_perd_all["Filial"]==_fil_perd)|(_perd_all["Filial"]=="")]
+                    _pc1,_pc2,_pc3=st.columns(3)
+                    _p_ini=_pc1.date_input("De",_perd["Data"].min().date() if not _perd.empty else None,key="perd_de")
+                    _p_fim=_pc2.date_input("Até",_perd["Data"].max().date() if not _perd.empty else None,key="perd_ate")
+                    _lim_perd=_pc3.slider("Alertar acima de (% da venda)",0.5,20.0,3.0,0.5,key="perd_lim")
+                    _pp=_perd[(_perd["Data"]>=pd.Timestamp(_p_ini))&(_perd["Data"]<=pd.Timestamp(_p_fim))] if (_p_ini and _p_fim) else _perd.iloc[0:0]
+                    if _pp.empty:
+                        st.markdown('<div class="al-i">ℹ️ Nenhuma perda no período e filial escolhidos.</div>',unsafe_allow_html=True)
+                    else:
+                        _vend_p=pd.Series(dtype=float); _vend_fim_p=None
+                        try:
+                            _dv=get_vendas_df()
+                            if _dv is not None and not _dv.empty:
+                                _cl_v={str(c).strip().lower():c for c in _dv.columns}
+                                _c_pv=next((_cl_v[k] for k in ["produto","codigo","código","sku"] if k in _cl_v),None)
+                                _c_dv=next((_cl_v[k] for k in ["emissao","emissão","data"] if k in _cl_v),None)
+                                _c_vv=next((_cl_v[k] for k in ["vlr.total","vlr total","valor total","valor"] if k in _cl_v),None)
+                                if _c_pv and _c_dv and _c_vv:
+                                    _dv=_dv.copy(); _dv["_prod_p"]=_dv[_c_pv].astype(str).str.strip()
+                                    _dv["_dt"]=pd.to_datetime(_dv[_c_dv],errors="coerce",dayfirst=True)
+                                    _vend_fim_p=_dv["_dt"].max()
+                                    _dv=_dv[(_dv["_dt"]>=pd.Timestamp(_p_ini))&(_dv["_dt"]<=pd.Timestamp(_p_fim))]
+                                    if _fil_perd and _fil_perd!="(Todas as filiais)":
+                                        _cf_v=col_filial(_dv)
+                                        if _cf_v: _dv=_dv[_dv[_cf_v].astype(str).str.strip()==_fil_perd]
+                                    _vend_p=parse_valor_brl(_dv[_c_vv]).groupby(_dv["_prod_p"]).sum()
+                        except Exception:
+                            _vend_p=pd.Series(dtype=float)
+                        _tot_perda=float(_pp["ValorPerda"].sum()); _tot_venda=float(_vend_p.sum()) if len(_vend_p) else 0.0
+                        _sem_custo=int(_pp["ValorPerda"].isna().sum())
+                        _est_p=load_estoque_compras(st.session_state.cid)
+                        _est_val_p=0.0; _est_un_p=pd.Series(dtype=float)
+                        if _est_p is not None and not _est_p.empty and {"Produto","EstoqueAtual"}.issubset(_est_p.columns):
+                            _est_p=_est_p.copy(); _est_p["Produto"]=_est_p["Produto"].astype(str)
+                            if _fil_perd and _fil_perd!="(Todas as filiais)" and "Filial" in _est_p.columns: _est_p=_est_p[_est_p["Filial"].astype(str)==_fil_perd]
+                            _est_p["EstoqueAtual"]=pd.to_numeric(_est_p["EstoqueAtual"],errors="coerce").fillna(0)
+                            if "CustoUnitario" in _est_p.columns: _est_val_p=float((_est_p["EstoqueAtual"]*pd.to_numeric(_est_p["CustoUnitario"],errors="coerce").fillna(0)).sum())
+                            _est_un_p=_est_p.groupby("Produto")["EstoqueAtual"].sum()
+                        _k1,_k2,_k3,_k4=st.columns(4)
+                        mc(_k1,"💸 Perdas no período (a custo)",fmt(_tot_perda),"r")
+                        mc(_k2,"📉 % sobre as vendas",(f"{_tot_perda/_tot_venda*100:.2f}%" if _tot_venda>0 else "—"),"y",sub=("" if _tot_venda>0 else (f"sem vendas no período (a base vai até {_vend_fim_p.strftime('%d/%m/%Y')})" if (_vend_fim_p is not None and pd.notna(_vend_fim_p)) else "base de vendas não encontrada")))
+                        mc(_k3,"📦 % do estoque em perdas",(f"{_tot_perda/_est_val_p*100:.2f}%" if _est_val_p>0 else "—"),"y",sub=(f"estoque atual a custo: {fmt(_est_val_p)}" if _est_val_p>0 else ""))
+                        mc(_k4,"🔢 Produtos com perda",str(_pp["Produto"].nunique()),"b")
+                        st.markdown('<div class="al-w">⚠️ <b>Verifique se essas perdas foram baixadas do estoque no sistema.</b> Perda que não foi baixada deixa o estoque do sistema maior que o real, e a recomendação de compras passa a achar que há mercadoria que já não existe.</div>',unsafe_allow_html=True)
+                        if _sem_custo>0:
+                            st.markdown(f'<div class="al-w">⚠️ {_sem_custo} baixa(s) sem valor e sem custo no estoque — ficaram fora dos totais em R$.</div>',unsafe_allow_html=True)
+                        _tp,_tm,_tf,_tl=st.tabs(["Por produto","Por motivo","Por fornecedor","Por loja"])
+                        with _tp:
+                            _g=_pp.groupby("Produto").agg(Fornecedor=("Fornecedor","first"),Qtd=("Quantidade","sum"),Perda_R=("ValorPerda","sum"),
+                                Motivo_principal=("Motivo",lambda x:x.value_counts().index[0])).reset_index()
+                            _g["Venda_R"]=_g["Produto"].map(_vend_p).fillna(0.0)
+                            _g["Estoque_un"]=_g["Produto"].map(_est_un_p)
+                            _g["Perda_pct_estoque"]=np.where(_g["Estoque_un"]>0,_g["Qtd"]/_g["Estoque_un"].where(_g["Estoque_un"]>0,1)*100,np.nan)
+                            _g["Perda_pct_venda"]=np.where(_g["Venda_R"]>0,_g["Perda_R"]/_g["Venda_R"].where(_g["Venda_R"]>0,1)*100,np.nan)
+                            _g["Alerta"]=np.where(_g["Perda_pct_venda"]>_lim_perd,"⚠️ acima do limite","")
+                            _g=_g.sort_values("Perda_R",ascending=False).rename(columns={"Qtd":"Qtd perdida","Perda_R":"Perda (R$)","Motivo_principal":"Motivo principal","Venda_R":"Venda (R$)","Perda_pct_venda":"% perda s/ venda","Estoque_un":"Estoque atual (un)","Perda_pct_estoque":"% perda s/ estoque (un)"})
+                            st.markdown(f'<div class="al-i">{int((_g["Alerta"]!="").sum())} produto(s) com perda acima de {_lim_perd:.1f}% da venda.</div>',unsafe_allow_html=True)
+                            st.dataframe(_g.round(2),use_container_width=True,height=360)
+                            st.download_button("📥 Exportar perdas por produto (CSV)",_g.round(2).to_csv(sep=";",decimal=",",index=False).encode("utf-8-sig"),file_name="perdas_por_produto.csv",key="perd_csv")
+                        with _tm:
+                            _gm=_pp.groupby("Motivo").agg(Baixas=("Produto","size"),Qtd=("Quantidade","sum"),Perda_R=("ValorPerda","sum")).reset_index().sort_values("Perda_R",ascending=False)
+                            _gm["% do total"]=(_gm["Perda_R"]/_gm["Perda_R"].sum()*100) if _gm["Perda_R"].sum()>0 else np.nan
+                            st.dataframe(_gm.rename(columns={"Qtd":"Qtd perdida","Perda_R":"Perda (R$)"}).round(2),use_container_width=True)
+                        with _tf:
+                            _gf=_pp.assign(Fornecedor=_pp["Fornecedor"].replace("","(sem fornecedor)")).groupby("Fornecedor").agg(Produtos=("Produto","nunique"),Qtd=("Quantidade","sum"),Perda_R=("ValorPerda","sum")).reset_index().sort_values("Perda_R",ascending=False)
+                            st.dataframe(_gf.rename(columns={"Qtd":"Qtd perdida","Perda_R":"Perda (R$)"}).round(2),use_container_width=True)
+                            st.caption("Fornecedor com perda alta por vencimento ou avaria pode indicar produto que chega com pouca validade ou com defeito.")
+                        with _tl:
+                            _pl=_perd_all[(_perd_all["Data"]>=pd.Timestamp(_p_ini))&(_perd_all["Data"]<=pd.Timestamp(_p_fim))]
+                            if (_pl["Filial"]=="").all(): st.markdown('<div class="al-i">ℹ️ O arquivo de perdas não tem a coluna Filial.</div>',unsafe_allow_html=True)
+                            else:
+                                _gl=_pl.assign(Filial=_pl["Filial"].replace("","(sem loja)")).groupby("Filial").agg(Produtos=("Produto","nunique"),Qtd=("Quantidade","sum"),Perda_R=("ValorPerda","sum")).reset_index().sort_values("Perda_R",ascending=False)
+                                st.dataframe(_gl.rename(columns={"Qtd":"Qtd perdida","Perda_R":"Perda (R$)"}).round(2),use_container_width=True)
+
 
             sec("Simulador de Cenário — Impacto no Giro e no Caixa")
 
@@ -19763,7 +22675,7 @@ elif pg=="compras":
                 st.session_state["compras_nivel_servico_backup"]=95
             st.session_state["compras_politica_ideal"]=st.session_state["compras_politica_ideal_backup"]
             st.session_state["compras_nivel_servico"]=st.session_state["compras_nivel_servico_backup"]
-            st.caption("Régua do estoque ideal: Sugestão por Curva, a mesma política que o Motor usa para decidir a compra.")
+            st.caption("Régua do estoque ideal: o Mín/Máx de cada produto, o mesmo que o Motor usa para decidir a compra.")
 
             df_cenario=preparar_cenario_motor(df_res_compras)
 
@@ -20005,6 +22917,13 @@ elif pg=="compras":
             # em vez do valor imediato (ValorSugerido) — participação de cada fornecedor no total
             # que vai ser gasto ao longo do horizonte, não só no que precisa comprar hoje.
             df_cal_forn=st.session_state.get("compras_calendario")
+            try:
+                _ff_c=st.session_state.get("compras_filial_sel")
+                if df_cal_forn is not None and not df_cal_forn.empty and st.session_state.cid and _ff_c and _ff_c!="(Todas as filiais)":
+                    _cfg_f=cfg_orc_vigente(st.session_state.cid,_ff_c,horizonte_meses)
+                    if _cfg_f.get("cal") and float(_cfg_f["valor"])>0: df_cal_forn=plano_com_orcamento(df_cal_forn,st.session_state.get("compras_resultado"),dict(_cfg_f,ativo=True))
+            except Exception:
+                pass
             if df_cal_forn is not None and not df_cal_forn.empty and "Fornecedor" in df_cal_forn.columns:
                 st.markdown("<br>",unsafe_allow_html=True)
                 
@@ -20052,8 +22971,8 @@ elif pg=="compras":
 
                 total_90dias=df_fluxo_compras["ValorCompra"].sum()
                 c_fx1,c_fx2,c_fx3=st.columns(3)
-                mc(c_fx1,"💸 Caixa Necessário (próximas semanas)",fmt(total_90dias),"r")
-                mc(c_fx2,"📅 Primeira Semana de Impacto",resumo_semanal["Semana"].iloc[0].strftime("%d/%m/%Y") if len(resumo_semanal)>0 else "—","b")
+                mc(c_fx1,"💸 Caixa Necessário (todo o calendário)",fmt(total_90dias),"r")
+                mc(c_fx2,"📅 Primeira Semana de Impacto (segunda-feira)",resumo_semanal["Semana"].iloc[0].strftime("%d/%m/%Y") if len(resumo_semanal)>0 else "—","b")
                 mc(c_fx3,"📊 Semanas com Compra Programada",str(len(resumo_semanal)),"b")
 
                 media_semanal=resumo_semanal["ValorSugerido"].mean()
@@ -20147,7 +23066,7 @@ elif pg=="compras":
 
                 _min_econ=min(10,_n_elegiveis_econ)
                 _max_econ=max(10,min(500,_n_elegiveis_econ))
-                _valor_atual_n_produtos_econ=st.session_state.get("compras_econ_n_produtos",min(100,_n_elegiveis_econ))
+                _valor_atual_n_produtos_econ=st.session_state.get("compras_econ_n_produtos") or min(100,_n_elegiveis_econ)
                 _valor_atual_n_produtos_econ=max(_min_econ,min(_max_econ,_valor_atual_n_produtos_econ))
                 n_produtos_econ=st.slider("Quantos produtos testar (amostra, do maior faturamento pro menor)",
                     _min_econ,_max_econ,value=_valor_atual_n_produtos_econ,
@@ -20303,7 +23222,7 @@ elif pg=="compras":
             _n_elegiveis_fr=df_res_compras[df_res_compras["ModeloUsado"].notna()]["Produto"].drop_duplicates().shape[0]
             _min_fr=min(10,_n_elegiveis_fr)
             _max_fr=max(10,min(500,_n_elegiveis_fr))
-            _valor_atual_fr=st.session_state.get("compras_fr_n_produtos",min(100,_n_elegiveis_fr))
+            _valor_atual_fr=st.session_state.get("compras_fr_n_produtos") or min(100,_n_elegiveis_fr)
             _valor_atual_fr=max(_min_fr,min(_max_fr,_valor_atual_fr))
             n_produtos_fr=st.slider("Quantos produtos testar (amostra, do maior faturamento pro menor)",
                 _min_fr,_max_fr,value=_valor_atual_fr,key="compras_fr_n_produtos_widget")
@@ -20672,6 +23591,7 @@ elif pg=="compras":
     st.stop()
 elif pg=="fluxo_compras":
     hdr("💰 Fluxo Projetado","Saída de caixa por compras x entrada por vendas, distribuídas pelos prazos reais de pagamento e recebimento")
+    voltar_assistente("fluxo_compras")
 
     df_v_ff=get_vendas_df()
 
@@ -20708,10 +23628,12 @@ elif pg=="fluxo_compras":
     # certa pra esse escopo específico — cada filial tem seu próprio arquivo salvo.
     _escopo_memoria_ff=st.session_state.get("compras_filial_sel")
     df_cal_ff=st.session_state.get("compras_calendario")
+    if df_cal_ff is not None and not df_cal_ff.empty and st.session_state.cid and _escopo_memoria_ff and _escopo_memoria_ff!="(Todas as filiais)":
+        df_cal_ff=plano_com_orcamento(df_cal_ff,st.session_state.get("compras_resultado"),load_orc_cfg(st.session_state.cid,_escopo_memoria_ff))
     if df_cal_ff is not None and not df_cal_ff.empty and _escopo_memoria_ff!=filial_sel_ff:
         df_cal_ff=None
     if (df_cal_ff is None or df_cal_ff.empty) and st.session_state.cid:
-        _,df_cal_ff,_=load_resultado_compras(st.session_state.cid,st.session_state.get("ff_filial_sel"))
+        _,df_cal_ff,_=load_resultado_compras_plano(st.session_state.cid,st.session_state.get("ff_filial_sel"))
 
     if (df_cal_ff is None or df_cal_ff.empty) and (df_v_ff is None or df_v_ff.empty):
         st.markdown('<div class="al-w">⚠️ Rode o <b>Motor de Compras</b> (em 📦 Gestão de Compras) e/ou importe a base de <b>Vendas</b> para ver este painel.</div>',unsafe_allow_html=True)
@@ -20884,7 +23806,7 @@ elif pg=="fluxo_compras":
                 st.session_state["ff_checkbox_incluir_pr"]=st.session_state.get("ff_incluir_contas_pr",False)
 
             def _on_change_incluir_contas_pr():
-                st.session_state["ff_incluir_contas_pr"]=st.session_state["ff_checkbox_incluir_pr"]
+                st.session_state["ff_incluir_contas_pr"]=st.session_state.get("ff_checkbox_incluir_pr",st.session_state.get("ff_incluir_contas_pr",False))
                 if st.session_state.cid:
                     save_fluxo_financeiro(st.session_state.cid,st.session_state.get("ff_filial_sel"))
 
@@ -20922,7 +23844,7 @@ elif pg=="fluxo_compras":
                         _totais_mensais_prontos_ff={}
                         for _fil_soma_ff in _filiais_disp_ff:
                             _p_ml_fil=load_cfgml_resultado(st.session_state.cid,_fil_soma_ff)
-                            _,_cal_fil,_=load_resultado_compras(st.session_state.cid,_fil_soma_ff)
+                            _,_cal_fil,_=load_resultado_compras_plano(st.session_state.cid,_fil_soma_ff)
                             if _p_ml_fil is None or _p_ml_fil.empty:
                                 _faltando_ml_ff.append(_fil_soma_ff)
                                 continue
@@ -21004,8 +23926,8 @@ elif pg=="fluxo_compras":
 
                 total_90dias_ff=df_fluxo_compras_ff["ValorCompra"].sum()
                 c_fx1,c_fx2,c_fx3=st.columns(3)
-                mc(c_fx1,"💸 Caixa Necessário (próximas semanas)",fmt(total_90dias_ff),"r")
-                mc(c_fx2,"📅 Primeira Semana de Impacto",resumo_semanal_ff["Semana"].iloc[0].strftime("%d/%m/%Y") if len(resumo_semanal_ff)>0 else "—","b")
+                mc(c_fx1,"💸 Caixa Necessário (todo o calendário)",fmt(total_90dias_ff),"r")
+                mc(c_fx2,"📅 Primeira Semana de Impacto (segunda-feira)",resumo_semanal_ff["Semana"].iloc[0].strftime("%d/%m/%Y") if len(resumo_semanal_ff)>0 else "—","b")
                 mc(c_fx3,"📊 Semanas com Compra Programada",str(len(resumo_semanal_ff)),"b")
 
                 media_semanal_ff=resumo_semanal_ff["ValorSugerido"].mean()
@@ -22298,6 +25220,8 @@ elif pg=="gestao_estoque":
         filial_sel_ge=st.selectbox("🏬 Filial",_opcoes_filial_ge,
           key="ge_filial_sel",on_change=_on_change_filial_ge)
 
+    if st.session_state.cid: aviso_previsao(st.session_state.cid,filial_sel_ge)
+
     # DADOS — sempre carregados do disco pra filial selecionada (não usa cache de sessão,
     # que poderia ser de outra filial rodada por último no Motor de Compras)
     df_est      = st.session_state.get("compras_df_estoque")
@@ -22310,7 +25234,7 @@ elif pg=="gestao_estoque":
 
     df_res=df_cal_gs=df_morto_gs=None
     if st.session_state.cid:
-        df_res,df_cal_gs,df_morto_gs=load_resultado_compras(st.session_state.cid,filial_sel_ge)
+        df_res,df_cal_gs,df_morto_gs=load_resultado_compras_plano(st.session_state.cid,filial_sel_ge)
         # Regra: o consolidado nunca pode ter parado que nenhuma filial mostre. Com a filial escolhida, o Capital Parado
         # vem SEMPRE da fatia dela no arquivo consolidado (fonte única); só usa o arquivo da filial se não houver consolidado novo.
         if filial_sel_ge and filial_sel_ge!="(Todas as filiais)":
@@ -22422,14 +25346,13 @@ elif pg=="gestao_estoque":
         def _wape_prod_de(g):
             _sr=g["Real"].abs().sum()
             return (g["Previsto"]-g["Real"]).abs().sum()/_sr*100 if _sr>0 else None
+        if "Produto" in _df_wape_ge.columns:
+            _df_wape_ge=separar_wape_alto(_df_wape_ge)[0]
         _wape_por_prod_de=_df_wape_ge.groupby("Produto").apply(_wape_prod_de) if "Produto" in _df_wape_ge.columns else None
         if _wape_por_prod_de is None or _wape_por_prod_de.dropna().empty:
             _sr_ge=_df_wape_ge["Real"].abs().sum()
             return round(float((_df_wape_ge["Previsto"]-_df_wape_ge["Real"]).abs().sum()/_sr_ge*100),1) if _sr_ge>0 else None
-        if "MediaHistorica" in _df_wape_ge.columns:
-            _peso_de=_df_wape_ge.groupby("Produto")["MediaHistorica"].first().clip(lower=0)
-        else:
-            _peso_de=_df_wape_ge.groupby("Produto")["Real"].mean().clip(lower=0)
+        _peso_de=_df_wape_ge.groupby("Produto")["Real"].apply(lambda _s:_s.abs().sum())
         _validos_de=_wape_por_prod_de.notna()
         _peso_total_de=_peso_de[_validos_de].sum()
         if _peso_total_de>0:
@@ -22609,22 +25532,49 @@ elif pg=="gestao_estoque":
     elif mape_ml and mape_ml<20: _ml_status="🟢 Bom"; _ml_cor="#059669"
     elif mape_ml and mape_ml<30: _ml_status="⚠️ Aceitável"; _ml_cor="#D97706"
     else: _ml_status="🔴 Baixa confiabilidade"; _ml_cor="#DC2626"
+    # Produtos previstos com Naive por terem histórico curto (coluna HistoricoCurto do Motor de Compras)
+    _n_hc_painel=int((df_res["HistoricoCurto"].fillna("")!="").sum()) if "HistoricoCurto" in df_res.columns else 0
+    _hc_linha=(f'<div class="ge-kpi-sub nt" title="Produtos previstos com o modelo Naive por terem pouco histórico. A previsão deles é menos confiável.">🕒 {_n_hc_painel} com histórico curto</div>' if _n_hc_painel>0 else "")
     k6.markdown(f'''<div class="ge-kpi-box">
         <div style="font-size:16px;margin-bottom:3px"></div>
         <div class="ge-kpi-lbl">Erro Médio</div>
         <div class="ge-kpi-val">{f"{mape_ml:.1f}%" if mape_ml else "—"}</div>
         <div class="ge-kpi-sub nt">precisão: {f"{_precisao:.1f}%" if _precisao else "—"}</div>
+        {_hc_linha}
         <div class="ge-kpi-sub" style="color:{_ml_cor};font-size:.62rem">{_ml_status if mape_ml else "sem dados"}</div>
     </div>''', unsafe_allow_html=True)
 
-    # k7 — Lead Time
-    _lt_status = "🟢 Ótimo" if lt_medio<=10 else ("⚠️ Aceitável" if lt_medio<=20 else "🔴 Elevado")
-    _lt_cor = "#059669" if lt_medio<=10 else ("#D97706" if lt_medio<=20 else "#DC2626")
+    # k7 — Lead Time: mostra o prazo PADRÃO (o que a maioria dos produtos usa) e, se houver, os fornecedores com prazo diferente
+    _lt_global=lt_medio; _lt_exc=[]
+    if "LeadTimeDias" in df_res.columns and len(df_res)>0:
+        _lt_num=pd.to_numeric(df_res["LeadTimeDias"],errors="coerce")
+        if _lt_num.notna().any():
+            _lt_global=float(_lt_num.dropna().round(0).mode().iloc[0])
+            if "Fornecedor" in df_res.columns:
+                _lt_forn=df_res.assign(_lt_n=_lt_num).groupby("Fornecedor")["_lt_n"].mean().round(0)
+                _lt_exc=sorted([(str(_f_lt),int(_v_lt)) for _f_lt,_v_lt in _lt_forn.items() if pd.notna(_v_lt) and int(_v_lt)!=int(_lt_global)],key=lambda x:-x[1])
+    # Folga de atraso (só aparece se o Motor já foi rodado com a coluna FolgaAtrasoDias)
+    _fg_txt=""
+    if "FolgaAtrasoDias" in df_res.columns and len(df_res)>0:
+        _fg_num=pd.to_numeric(df_res["FolgaAtrasoDias"],errors="coerce")
+        if _fg_num.notna().any():
+            _fg_global=int(round(float(_fg_num.dropna().round(0).mode().iloc[0])))
+            _fg_exc=[]
+            if "Fornecedor" in df_res.columns:
+                _fg_forn=df_res.assign(_fg_n=_fg_num).groupby("Fornecedor")["_fg_n"].mean().round(0)
+                _fg_exc=sorted([(str(_f_fg),int(_v_fg)) for _f_fg,_v_fg in _fg_forn.items() if pd.notna(_v_fg) and int(_v_fg)!=_fg_global],key=lambda x:-x[1])
+            _fg_txt=f"Folga de atraso: +{_fg_global}d"+(" · "+" · ".join(f"{str(_f_fg).replace('&','&amp;').replace('<','&lt;')}: +{_v_fg}d" for _f_fg,_v_fg in _fg_exc[:2])+(f" · +{len(_fg_exc)-2}" if len(_fg_exc)>2 else "") if _fg_exc else "")
+    _lt_status = "🟢 Ótimo" if _lt_global<=10 else ("⚠️ Aceitável" if _lt_global<=20 else "🔴 Elevado")
+    _lt_cor = "#059669" if _lt_global<=10 else ("#D97706" if _lt_global<=20 else "#DC2626")
+    _lt_esc=lambda t:str(t).replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
+    _lt_exc_txt=" · ".join(f"{_lt_esc(_f_lt)}: {_v_lt}d" for _f_lt,_v_lt in _lt_exc[:2])+(f" · +{len(_lt_exc)-2}" if len(_lt_exc)>2 else "") if _lt_exc else "sem fornecedor diferente"
+    _lt_exc_tip=_lt_esc("; ".join(f"{_f_lt}: {_v_lt}d" for _f_lt,_v_lt in _lt_exc))
     k7.markdown(f'''<div class="ge-kpi-box">
         <div style="font-size:16px;margin-bottom:3px"></div>
-        <div class="ge-kpi-lbl">Lead Time Médio</div>
-        <div class="ge-kpi-val">{lt_medio:.0f} dias</div>
-        <div class="ge-kpi-sub nt">meta: ≤ 10 dias</div>
+        <div class="ge-kpi-lbl">Lead Time Padrão</div>
+        <div class="ge-kpi-val">{_lt_global:.0f} dias</div>
+        <div class="ge-kpi-sub nt" title="{_lt_exc_tip}">{_lt_exc_txt}</div>
+        {f'<div class="ge-kpi-sub nt">{_fg_txt}</div>' if _fg_txt else ''}
         <div class="ge-kpi-sub" style="color:{_lt_cor};font-size:.62rem">{_lt_status}</div>
     </div>''', unsafe_allow_html=True)
 

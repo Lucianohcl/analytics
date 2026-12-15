@@ -1,0 +1,9 @@
+﻿Produto;n_periodos;modelo_escolhido;ultimo_real;previsao;meses_com_venda;var_pct_proximo_mes;status;rank;confiabilidade;historico_curto;_data_base_snapshot;_ProdutoUnico
+PC000529;6;Naive;23236,99;[25173.41, 25173.41, 25173.41, 25173.41, 25173.41, 25173.41];6;8,3;ok;;⚪ Histórico curto;🕒 Histórico curto (menos de 12 meses);2026-08-01;PC000529
+PC000318;9;Naive;9419,56;[9915.32, 9915.32, 9915.32, 9915.32, 9915.32, 9915.32];9;5,3;ok;;⚪ Histórico curto;🕒 Histórico curto (menos de 12 meses);2026-08-01;PC000318
+PC000348;6;Naive;11103,21;[13006.61, 13006.61, 13006.61, 13006.61, 13006.61, 13006.61];6;17,1;ok;;⚪ Histórico curto;🕒 Histórico curto (menos de 12 meses);2026-08-01;PC000348
+PC000441;7;Naive;7428,06;[8103.33, 8103.33, 8103.33, 8103.33, 8103.33, 8103.33];7;9,1;ok;;⚪ Histórico curto;🕒 Histórico curto (menos de 12 meses);2026-08-01;PC000441
+PC000100;6;Naive;6872,45;[8399.66, 8399.66, 8399.66, 8399.66, 8399.66, 8399.66];6;22,2;ok;;⚪ Histórico curto;🕒 Histórico curto (menos de 12 meses);2026-08-01;PC000100
+PC000926;10;Naive;2573,66;[3002.6, 3002.6, 3002.6, 3002.6, 3002.6, 3002.6];10;16,7;ok;;⚪ Histórico curto;🕒 Histórico curto (menos de 12 meses);2026-08-01;PC000926
+PC000033;9;Naive;3119,96;[3119.96, 3119.96, 3119.96, 3119.96, 3119.96, 3119.96];9;0,0;ok;;⚪ Histórico curto;🕒 Histórico curto (menos de 12 meses);2026-08-01;PC000033
+PC000621;7;Naive;3365,75;[3739.72, 3739.72, 3739.72, 3739.72, 3739.72, 3739.72];7;11,1;ok;;⚪ Histórico curto;🕒 Histórico curto (menos de 12 meses);2026-08-01;PC000621

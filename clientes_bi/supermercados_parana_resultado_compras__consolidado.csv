@@ -1,0 +1,98 @@
+﻿Produto;Filial;Fornecedor;Classe;Volatilidade;CVDemanda;PrecoVenda;EstoqueAtual;DemandaPrevMes(un);CoberturaDias;MinDias;MaxDias;LeadTimeDias;FolgaAtrasoDias;GiroAtual;GiroAlvo;Status;QtdSugerida;CustoUnitario;ValorSugerido;FontePrevisao;ModeloUsado;HistoricoCurto;MinUn;MaxUn;MinSugUn;MaxSugUn;OrigemMinMax
+7896275970611;;Fornecedor Delta;A;Média;38,02269305921358;4,17;2201,0;5511,4;12,0;23;38;15,0;0,0;30,47;11,97;🚨 RUPTURA IMINENTE;4780,0;3,4;16252,54;1-Config ML (Painel);LightGBM (pooled);;;;4225,0;6981,0;Sugerido
+7896275960896;;Fornecedor Delta;A;Média;40,069421423393706;5,19;550,0;2500,0;6,6;23;38;15,0;0,0;55,3;11,97;🚨 RUPTURA IMINENTE;2617,0;3,57;9341,3;1-Config ML (Painel);LightGBM (pooled);;;;1917,0;3167,0;Sugerido
+7898915578096;;Fornecedor Alfa;A;Alta;62,58196745792874;21,77;229,0;910,2;7,5;23;38;15,0;0,0;48,36;11,97;🚨 RUPTURA IMINENTE;924,0;15,77;14570,65;1-Config ML (Painel);LightGBM (pooled);;;;698,0;1153,0;Sugerido
+7896275960575;;Fornecedor Delta;A;Média;39,13692621083833;2,92;2912,0;1471,4;59,4;23;38;15,0;0,0;6,15;11,97;🟡 Estoque excessivo;0,0;2,0;0,0;1-Config ML (Painel);ExponentialSmoothing;;;;1128,0;1864,0;Sugerido
+7896275970185;;Fornecedor Delta;A;Média;36,83761197308307;10,67;536,0;513,7;31,3;23;38;15,0;0,0;11,66;11,97;🟢 OK;0,0;6,67;0,0;1-Config ML (Painel);ExponentialSmoothing;;;;394,0;651,0;Sugerido
+7896275970383;;Fornecedor Ômega;A;Média;45,549182043987294;9,93;1010,0;455,6;66,5;23;38;15,0;0,0;5,49;11,97;🟡 Estoque excessivo;0,0;6,96;0,0;1-Config ML (Painel);ARIMA;;;;349,0;577,0;Sugerido
+7898215152002;;Fornecedor Ômega;A;Alta;71,15381830095481;4,88;140,0;1099,7;3,8;23;38;15,0;0,0;95,57;11,97;🚨 RUPTURA IMINENTE;1253,0;3,5;4385,53;1-Config ML (Painel);SARIMAX;;;;843,0;1393,0;Sugerido
+7896504305061;;Fornecedor Gama;A;Média;33,66053649259177;9,25;83,0;387,2;6,4;23;38;15,0;0,0;56,76;11,97;🚨 RUPTURA IMINENTE;407,0;5,86;2387,82;1-Config ML (Painel);ARIMA;;;;297,0;490,0;Sugerido
+7896275900953;;Fornecedor Beta;A;Baixa;27,423129147062397;7,27;111,0;445,0;7,5;23;38;15,0;0,0;48,78;11,97;🚨 RUPTURA IMINENTE;453,0;4,37;1978,09;1-Config ML (Painel);ExponentialSmoothing;;;;341,0;564,0;Sugerido
+7891164027681;;Fornecedor Beta;A;Média;49,704846565880125;13,54;323,0;397,7;24,4;23;38;15,0;0,0;14,98;11,97;🟢 OK;0,0;11,0;0,0;1-Config ML (Painel);ExponentialSmoothing;;;;305,0;504,0;Sugerido
+7898994000082;;Fornecedor Delta;A;Média;46,01438281285847;18,94;78,0;70,1;33,4;23;38;15,0;0,0;10,93;11,97;🟢 OK;0,0;13,34;0,0;1-Config ML (Painel);Naive;;;;54,0;89,0;Sugerido
+7896275970628;;Fornecedor Beta;A;Baixa;28,560796472376985;3,97;980,0;420,3;70,0;23;38;15,0;0,0;5,22;11,97;🟡 Estoque excessivo;0,0;3,22;0,0;1-Config ML (Painel);SARIMAX;;;;322,0;532,0;Sugerido
+7896275940355;;Fornecedor Gama;A;Baixa;26,03857503890837;10,52;57,0;295,3;5,8;23;38;15,0;0,0;63,03;11,97;🚨 RUPTURA IMINENTE;317,0;7,78;2466,63;1-Config ML (Painel);LightGBM (pooled);;;;226,0;374,0;Sugerido
+7896275950316;;Fornecedor Gama;A;Média;53,278217683414596;10,91;80,0;128,2;18,7;23;38;15,0;0,0;19,49;11,97;🔴 Comprar agora;82,0;7,98;657,06;1-Config ML (Painel);Naive;;;;98,0;162,0;Sugerido
+7896275920579;;Fornecedor Alfa;A;Baixa;17,604419528555855;13,17;269,0;177,6;45,4;23;38;15,0;0,0;8,03;11,97;🟡 Estoque excessivo;0,0;9,94;0,0;1-Config ML (Painel);LightGBM (pooled);;;;136,0;225,0;Sugerido
+7896275960926;;Fornecedor Beta;A;Média;40,80273275984379;4,86;434,0;416,1;31,3;23;38;15,0;0,0;11,67;11,97;🟢 OK;0,0;3,84;0,0;1-Config ML (Painel);Naive;;;;319,0;527,0;Sugerido
+7896275900977;;Fornecedor Gama;A;Baixa;29,894873458553427;5,39;86,0;390,4;6,6;23;38;15,0;0,0;55,23;11,97;🚨 RUPTURA IMINENTE;409,0;3,66;1495,25;1-Config ML (Painel);ARIMA;;;;299,0;495,0;Sugerido
+7896275980870;;Fornecedor Ômega;A;Alta;62,23841995120692;23,7;19,0;80,8;7,1;23;38;15,0;0,0;51,72;11,97;🚨 RUPTURA IMINENTE;83,0;16,73;1393,86;1-Config ML (Painel);LightGBM (pooled);;;;62,0;102,0;Sugerido
+7896275920678;;Fornecedor Beta;A;Média;35,62510656740713;11,04;133,0;219,1;18,2;23;38;15,0;0,0;20,04;11,97;🔴 Comprar agora;145,0;8,18;1182,33;1-Config ML (Painel);ARIMA;;;;168,0;278,0;Sugerido
+7898581310242;;Fornecedor Beta;A;Baixa;29,187153927035066;14,71;74,0;110,5;20,1;23;38;15,0;0,0;18,16;11,97;🔴 Comprar agora;66,0;9,83;648,22;1-Config ML (Painel);ExponentialSmoothing;;;;85,0;140,0;Sugerido
+7896348840049;;Fornecedor Delta;A;Média;50,64613907037715;7,24;0,0;137,8;0,0;23;38;15,0;0,0;0,0;11,97;🚨 RUPTURA IMINENTE;175,0;4,57;797,69;1-Config ML (Painel);ExponentialSmoothing;;;;106,0;175,0;Sugerido
+7896569405003;;Fornecedor Gama;A;Alta;97,95531434014002;3,22;0,0;3793,8;0,0;23;38;15,0;0,0;0,0;11,97;🚨 RUPTURA IMINENTE;4805,0;2,88;13839,78;1-Config ML (Painel);Naive;🕒 Histórico curto;;;2909,0;4805,0;Sugerido
+7896275960193;;Fornecedor Ômega;B;Média;38,56446507371297;8,38;85,0;299,1;8,5;33;48;15,0;0,0;42,81;9,01;🚨 RUPTURA IMINENTE;394,0;4,88;1920,57;1-Config ML (Painel);SARIMAX;;;;329,0;479,0;Sugerido
+7896275970796;;Fornecedor Alfa;B;Baixa;28,027155960075685;4,13;410,0;369,3;33,3;33;48;15,0;0,0;10,96;9,01;🟢 OK;0,0;2,74;0,0;1-Config ML (Painel);LightGBM (pooled);;;;406,0;591,0;Sugerido
+7896275980733;;Fornecedor Beta;B;Média;30,505258615609005;6,29;199,0;323,3;18,5;33;48;15,0;0,0;19,77;9,01;🔴 Comprar agora;318,0;3,81;1212,6;1-Config ML (Painel);Prophet;;;;356,0;517,0;Sugerido
+7891164005320;;Fornecedor Delta;B;Baixa;26,25671992384237;10,23;95,0;159,1;17,9;33;48;15,0;0,0;20,37;9,01;🔴 Comprar agora;159,0;8,12;1295,0;1-Config ML (Painel);LightGBM (pooled);;;;175,0;254,0;Sugerido
+7891164005245;;Fornecedor Alfa;B;Média;31,87940827185947;10,44;70,0;117,2;17,9;33;48;15,0;0,0;20,36;9,01;🔴 Comprar agora;117,0;8,31;976,07;1-Config ML (Painel);LightGBM (pooled);;;;129,0;187,0;Sugerido
+7891999011039;;Fornecedor Gama;B;Média;39,75762338271164;6,37;140,0;211,6;19,9;33;48;15,0;0,0;18,39;9,01;🔴 Comprar agora;199,0;4,86;964,83;1-Config ML (Painel);LightGBM (pooled);;;;233,0;339,0;Sugerido
+7896275981945;;Fornecedor Gama;B;Média;35,872784033296085;10,15;123,0;198,2;18,6;33;48;15,0;0,0;19,6;9,01;🔴 Comprar agora;194,0;7,06;1370,47;1-Config ML (Painel);ExponentialSmoothing;;;;218,0;317,0;Sugerido
+7896275980436;;Fornecedor Gama;B;Baixa;24,16594582432152;3,9;144,0;254,1;17,0;33;48;15,0;0,0;21,47;9,01;🔴 Comprar agora;263,0;2,6;682,62;1-Config ML (Painel);LightGBM (pooled);;;;279,0;407,0;Sugerido
+7896275920838;;Fornecedor Gama;B;Alta;67,15038510101539;5,46;219,0;307,4;21,4;33;48;15,0;0,0;17,08;9,01;🔴 Comprar agora;273,0;3,85;1050,47;1-Config ML (Painel);LightGBM (pooled);;;;338,0;492,0;Sugerido
+7896275970635;;Fornecedor Delta;B;Média;33,53166010369831;3,93;126,0;215,2;17,6;33;48;15,0;0,0;20,78;9,01;🔴 Comprar agora;218,0;3,23;705,4;1-Config ML (Painel);SARIMAX;;;;237,0;344,0;Sugerido
+7622210709417;;Fornecedor Delta;B;Alta;65,38571170305076;8,48;0,0;197,9;0,0;33;48;15,0;0,0;0,0;9,01;🚨 RUPTURA IMINENTE;317,0;6,81;2156,82;1-Config ML (Painel);LightGBM (pooled);;;;218,0;317,0;Sugerido
+7891156001040;;Fornecedor Gama;B;Baixa;24,954230298866552;11,25;66,0;93,4;21,2;33;48;15,0;0,0;17,21;9,01;🔴 Comprar agora;83,0;7,97;664,81;1-Config ML (Painel);ARIMA;;;;103,0;149,0;Sugerido
+7896348841480;;Fornecedor Delta;C;Alta;88,88596380274063;2,81;0,0;856,0;0,0;43;58;15,0;0,0;0,0;7,23;🚨 RUPTURA IMINENTE;1655,0;2,26;3740,14;1-Config ML (Painel);Naive;🕒 Histórico curto;;;1227,0;1655,0;Sugerido
+7896275900571;;Fornecedor Ômega;C;Média;43,69617104532698;1,63;382,0;447,9;25,6;43;58;15,0;0,0;14,26;7,23;🔴 Comprar agora;484,0;1,02;493,56;1-Config ML (Painel);LightGBM (pooled);;;;642,0;866,0;Sugerido
+7896275921064;;Fornecedor Alfa;C;Média;39,48308462269684;2,63;452,0;425,4;31,9;43;58;15,0;0,0;11,45;7,23;🔴 Comprar agora;370,0;1,67;618,57;1-Config ML (Painel);ARIMA;;;;610,0;822,0;Sugerido
+7896275970239;;Fornecedor Alfa;C;Média;44,744935595815576;6,64;45,0;224,7;6,0;43;58;15,0;0,0;60,75;7,23;🚨 RUPTURA IMINENTE;389,0;4,03;1569,39;1-Config ML (Painel);SARIMAX;;;;322,0;434,0;Sugerido
+7896275981150;;Fornecedor Ômega;C;Média;48,42932438818547;7,61;0,0;98,2;0,0;43;58;15,0;0,0;0,0;7,23;🚨 RUPTURA IMINENTE;190,0;4,78;907,78;1-Config ML (Painel);ARIMA;;;;141,0;190,0;Sugerido
+7896275960452;;Fornecedor Delta;C;Média;45,01505061891208;4,78;470,0;181,2;77,8;43;58;15,0;0,0;4,69;7,23;🟡 Estoque excessivo;0,0;3,35;0,0;1-Config ML (Painel);ARIMA;;;;260,0;350,0;Sugerido
+7891000248768;;Fornecedor Ômega;C;Média;37,64224762793244;2,78;360,0;246,4;43,8;43;58;15,0;0,0;8,33;7,23;🟢 OK;0,0;2,0;0,0;1-Config ML (Painel);LightGBM (pooled);;;;353,0;476,0;Sugerido
+7896275920593;;Fornecedor Alfa;C;Baixa;20,901928715274178;5,37;109,0;193,6;16,9;43;58;15,0;0,0;21,61;7,23;🔴 Comprar agora;265,0;3,96;1050,46;1-Config ML (Painel);LightGBM (pooled);;;;277,0;374,0;Sugerido
+7891000126905;;Fornecedor Ômega;C;Alta;69,12564441454452;4,39;78,0;454,6;5,1;43;58;15,0;0,0;70,92;7,23;🚨 RUPTURA IMINENTE;801,0;3,16;2531,05;1-Config ML (Painel);LightGBM (pooled);;;;652,0;879,0;Sugerido
+7896275920401;;Fornecedor Ômega;C;Média;33,229584039211645;5,13;112,0;214,3;15,7;43;58;15,0;0,0;23,28;7,23;🔴 Comprar agora;302,0;3,79;1145,81;1-Config ML (Painel);LightGBM (pooled);;;;307,0;414,0;Sugerido
+7898915578102;;Fornecedor Alfa;C;Baixa;25,461138892376027;5,99;0,0;266,3;0,0;43;58;15,0;0,0;0,0;7,23;🚨 RUPTURA IMINENTE;515,0;4,22;2172,35;1-Config ML (Painel);ARIMA;;;;382,0;515,0;Sugerido
+7898215151708;;Fornecedor Beta;C;Alta;104,37686348326558;4,38;58,0;0,0;;0;0;15,0;0,0;0,0;0,0;🟢 OK;0,0;3,54;0,0;Mín/Máx manual (sem previsão);—;;40,0;60,0;;;Manual (unidades)
+7896434920570;;Fornecedor Ômega;C;Alta;84,13900574769352;3,68;0,0;310,2;0,0;43;58;15,0;0,0;0,0;7,23;🚨 RUPTURA IMINENTE;600,0;2,69;1613,19;1-Config ML (Painel);SARIMAX;;;;445,0;600,0;Sugerido
+7896275983192;;Fornecedor Alfa;C;Baixa;21,066185074570857;5,03;184,0;256,0;21,6;43;58;15,0;0,0;16,93;7,23;🔴 Comprar agora;311,0;3,35;1041,42;1-Config ML (Painel);ARIMA;;;;367,0;495,0;Sugerido
+7891097087448;;Fornecedor Delta;C;Média;51,077247798898505;1,09;219,0;775,3;8,5;43;58;15,0;0,0;43,07;7,23;🚨 RUPTURA IMINENTE;1280,0;0,68;870,28;1-Config ML (Painel);Naive;;;;1111,0;1499,0;Sugerido
+7896183902094;;Fornecedor Ômega;C;Média;48,38985510166815;5,38;86,0;169,2;15,2;43;58;15,0;0,0;23,94;7,23;🔴 Comprar agora;241,0;3,75;904,38;1-Config ML (Painel);LightGBM (pooled);;;;243,0;327,0;Sugerido
+7891164027117;;Fornecedor Beta;C;Média;35,539447047854125;7,08;0,0;59,4;0,0;43;58;15,0;0,0;0,0;7,23;🚨 RUPTURA IMINENTE;115,0;5,35;614,3;1-Config ML (Painel);ARIMA;;;;85,0;115,0;Sugerido
+7896275970376;;Fornecedor Ômega;C;Média;40,76922153536107;10,16;162,0;71,7;67,8;43;58;15,0;0,0;5,38;7,23;🟡 Estoque excessivo;0,0;7,1;0,0;1-Config ML (Painel);ARIMA;;;;103,0;139,0;Sugerido
+7891097087431;;Fornecedor Gama;C;Média;43,78179347241839;1,09;158,0;834,5;5,7;43;58;15,0;0,0;64,26;7,23;🚨 RUPTURA IMINENTE;1455,0;0,69;1004,22;1-Config ML (Painel);LightGBM (pooled);;;;1196,0;1613,0;Sugerido
+7891097087455;;Fornecedor Ômega;C;Média;52,75573247461076;1,08;158,0;632,6;7,5;43;58;15,0;0,0;48,71;7,23;🚨 RUPTURA IMINENTE;1065,0;0,68;724,25;1-Config ML (Painel);ExponentialSmoothing;;;;907,0;1223,0;Sugerido
+7896275960544;;Fornecedor Ômega;D;Alta;78,14563488604314;2,44;108,0;417,3;7,8;52;71;15,0;0,0;47,01;5,93;🚨 RUPTURA IMINENTE;880,0;1,43;1257,77;1-Config ML (Painel);ExponentialSmoothing;;;;723,0;988,0;Sugerido
+7896275960322;;Fornecedor Beta;D;Baixa;28,929775130459014;8,37;0,0;122,3;0,0;52;71;15,0;0,0;0,0;5,93;🚨 RUPTURA IMINENTE;289,0;5,11;1479,31;1-Config ML (Painel);SARIMAX;;;;212,0;289,0;Sugerido
+7891515989408;;Fornecedor Ômega;D;Média;43,4888856566008;1,32;817,0;349,5;70,1;52;71;15,0;0,0;5,2;5,93;🟢 OK;0,0;0,97;0,0;1-Config ML (Painel);ARIMA;;;;606,0;827,0;Sugerido
+7896504300103;;Fornecedor Alfa;D;Média;56,37457365568558;7,27;0,0;115,7;0,0;52;71;15,0;0,0;0,0;5,93;🚨 RUPTURA IMINENTE;274,0;4,54;1243,54;1-Config ML (Painel);ExponentialSmoothing;;;;201,0;274,0;Sugerido
+7894904500383;;Fornecedor Ômega;D;Média;44,957277073190305;1,46;223,0;362,0;18,5;52;71;15,0;0,0;19,75;5,93;🔴 Comprar agora;634,0;1,07;678,13;1-Config ML (Painel);ARIMA;;;;627,0;857,0;Sugerido
+7891164006846;;Fornecedor Alfa;D;Baixa;29,13575873913765;4,62;302,0;122,6;73,9;52;71;15,0;0,0;4,94;5,93;🟡 Estoque excessivo;0,0;3,62;0,0;1-Config ML (Painel);SARIMAX;;;;213,0;290,0;Sugerido
+7891164006860;;Fornecedor Beta;D;Média;32,14515046713157;4,94;30,0;128,1;7,0;52;71;15,0;0,0;51,97;5,93;🚨 RUPTURA IMINENTE;273,0;3,85;1052,05;1-Config ML (Painel);ARIMA;;;;222,0;303,0;Sugerido
+7896275900984;;Fornecedor Delta;D;Média;42,483984039474606;4,61;216,0;177,2;36,6;52;71;15,0;0,0;9,98;5,93;🔴 Comprar agora;203,0;2,99;607,81;1-Config ML (Painel);LightGBM (pooled);;;;307,0;419,0;Sugerido
+7891024110508;;Fornecedor Alfa;D;Média;54,35263023920639;3,19;213,0;160,0;39,9;52;71;15,0;0,0;9,14;5,93;🔴 Comprar agora;166,0;2,48;410,98;1-Config ML (Painel);ARIMA;;;;277,0;379,0;Sugerido
+7896275960209;;Fornecedor Delta;D;Média;48,58547684520393;7,67;56,0;89,8;18,7;52;71;15,0;0,0;19,5;5,93;🔴 Comprar agora;156,0;4,51;705,57;1-Config ML (Painel);ARIMA;;;;156,0;212,0;Sugerido
+7891164006853;;Fornecedor Ômega;D;Baixa;29,683284819694002;4,5;22,0;101,3;6,5;52;71;15,0;0,0;56,02;5,93;🚨 RUPTURA IMINENTE;218,0;3,54;770,73;1-Config ML (Painel);LightGBM (pooled);;;;176,0;240,0;Sugerido
+7891024110300;;Fornecedor Ômega;D;Alta;66,83023858083355;3,29;0,0;246,4;0,0;52;71;15,0;0,0;0,0;5,93;🚨 RUPTURA IMINENTE;583,0;2,62;1527,93;1-Config ML (Painel);LightGBM (pooled);;;;427,0;583,0;Sugerido
+7891164005740;;Fornecedor Beta;D;Média;32,003209138775404;7,81;0,0;69,0;0,0;52;71;15,0;0,0;0,0;5,93;🚨 RUPTURA IMINENTE;163,0;5,12;835,6;1-Config ML (Painel);ARIMA;;;;120,0;163,0;Sugerido
+7896022018320;;Fornecedor Beta;D;Média;39,3117453064288;4,21;0,0;235,4;0,0;52;71;15,0;0,0;0,0;5,93;🚨 RUPTURA IMINENTE;557,0;3,48;1939,01;1-Config ML (Painel);ARIMA;;;;408,0;557,0;Sugerido
+7896275900496;;Fornecedor Ômega;D;Média;33,45803623238861;6,51;0,0;55,0;0,0;52;71;15,0;0,0;0,0;5,93;🚨 RUPTURA IMINENTE;130,0;4,82;627,56;1-Config ML (Painel);ARIMA;;;;95,0;130,0;Sugerido
+7896275980801;;Fornecedor Beta;D;Média;41,68738411655192;2,17;179,0;308,5;17,4;52;71;15,0;0,0;20,97;5,93;🔴 Comprar agora;551,0;1,31;722,07;1-Config ML (Painel);Prophet;;;;535,0;730,0;Sugerido
+7898929966490;;Fornecedor Alfa;D;Alta;87,6926161491701;2,36;0,0;573,2;0,0;52;71;15,0;0,0;0,0;5,93;🚨 RUPTURA IMINENTE;1356,0;1,65;2238,18;1-Config ML (Painel);Naive;🕒 Histórico curto;;;993,0;1356,0;Sugerido
+7896012101315;;Fornecedor Alfa;D;Média;54,34870197508237;2,61;0,0;32,2;0,0;52;71;15,0;0,0;0,0;5,93;🚨 RUPTURA IMINENTE;76,0;1,67;127,07;1-Config ML (Painel);ARIMA;;;;56,0;76,0;Sugerido
+7898902207084;;Fornecedor Gama;D;Média;32,27633758885644;3,72;202,0;185,2;32,7;52;71;15,0;0,0;11,15;5,93;🔴 Comprar agora;236,0;2,73;644,94;1-Config ML (Painel);SARIMAX;;;;321,0;438,0;Sugerido
+7896275970246;;Fornecedor Delta;D;Média;31,680223096089065;6,24;73,0;64,5;33,9;52;71;15,0;0,0;10,76;5,93;🔴 Comprar agora;80,0;3,81;303,8;1-Config ML (Painel);LightGBM (pooled);;;;112,0;153,0;Sugerido
+7896022201913;;Fornecedor Beta;D;Média;48,20120587627213;1,08;716,0;433,8;49,5;52;71;15,0;0,0;7,37;5,93;🔴 Comprar agora;311,0;0,78;242,26;1-Config ML (Painel);ExponentialSmoothing;;;;752,0;1027,0;Sugerido
+7891164005986;;Fornecedor Alfa;D;Média;46,32674979754035;6,08;0,0;111,6;0,0;52;71;15,0;0,0;0,0;5,93;🚨 RUPTURA IMINENTE;264,0;4,52;1194,15;1-Config ML (Painel);ExponentialSmoothing;;;;193,0;264,0;Sugerido
+7891164005726;;Fornecedor Beta;D;Média;32,413866040411285;4,87;0,0;127,0;0,0;52;71;15,0;0,0;0,0;5,93;🚨 RUPTURA IMINENTE;300,0;3,6;1081,79;1-Config ML (Painel);Prophet;;;;220,0;300,0;Sugerido
+7898902207077;;Fornecedor Delta;D;Média;31,119684822788024;3,71;85,0;134,3;19,0;52;71;15,0;0,0;19,22;5,93;🔴 Comprar agora;233,0;2,72;633,27;1-Config ML (Painel);LightGBM (pooled);;;;233,0;318,0;Sugerido
+7896275970529;;Fornecedor Beta;D;Baixa;24,32811463217779;2,16;124,0;185,1;20,1;52;71;15,0;0,0;18,16;5,93;🔴 Comprar agora;314,0;1,27;398,89;1-Config ML (Painel);SARIMAX;;;;321,0;438,0;Sugerido
+7891025110668;;Fornecedor Ômega;E;Média;33,8407555170416;3,73;84,0;69,6;36,2;67;93;15,0;0,0;10,08;4,56;🔴 Comprar agora;132,0;2,44;321,54;1-Config ML (Painel);ARIMA;;;;155,0;216,0;Sugerido
+7897207900010;;Fornecedor Delta;E;Baixa;29,207530545509425;4,43;0,0;169,3;0,0;67;93;15,0;0,0;0,0;4,56;🚨 RUPTURA IMINENTE;525,0;3,3;1732,2;1-Config ML (Painel);Naive;;;;378,0;525,0;Sugerido
+7891164020026;;Fornecedor Alfa;E;Média;53,1258797785204;1,6;0,0;191,0;0,0;67;93;15,0;0,0;0,0;4,56;🚨 RUPTURA IMINENTE;592,0;1,17;692,74;1-Config ML (Painel);ARIMA;;;;427,0;592,0;Sugerido
+7896275970802;;Fornecedor Alfa;E;Baixa;29,33897176860022;4,76;26,0;30,9;25,2;67;93;15,0;0,0;14,47;4,56;🔴 Comprar agora;70,0;2,99;208,88;1-Config ML (Painel);LightGBM (pooled);;;;69,0;96,0;Sugerido
+7896022201890;;Fornecedor Beta;E;Média;49,97859237065597;1,08;162,0;291,3;16,7;67;93;15,0;0,0;21,88;4,56;🔴 Comprar agora;741,0;0,78;578,01;1-Config ML (Painel);ARIMA;;;;651,0;903,0;Sugerido
+7622300991456;;Fornecedor Alfa;E;Alta;64,13682262438118;4,4;0,0;71,1;0,0;67;93;15,0;0,0;0,0;4,56;🚨 RUPTURA IMINENTE;220,0;3,59;790,84;1-Config ML (Painel);ARIMA;;;;159,0;220,0;Sugerido
+7891025112983;;Fornecedor Delta;E;Média;37,91243689511617;3,77;43,0;54,2;23,8;67;93;15,0;0,0;15,34;4,56;🔴 Comprar agora;125,0;2,47;308,9;1-Config ML (Painel);ExponentialSmoothing;;;;121,0;168,0;Sugerido
+7896275970772;;Fornecedor Beta;E;Baixa;22,423981759251355;2,13;30,0;149,0;6,0;67;93;15,0;0,0;60,42;4,56;🚨 RUPTURA IMINENTE;432,0;1,25;539,77;1-Config ML (Painel);Prophet;;;;333,0;462,0;Sugerido
+7896022205225;;Fornecedor Delta;E;Média;38,48844518268443;3,41;0,0;71,5;0,0;67;93;15,0;0,0;0,0;4,56;🚨 RUPTURA IMINENTE;222,0;2,63;582,64;1-Config ML (Painel);ARIMA;;;;160,0;222,0;Sugerido
+7896022205201;;Fornecedor Ômega;E;Média;51,67983926981682;3,49;47,0;103,3;13,6;67;93;15,0;0,0;26,74;4,56;🚨 RUPTURA IMINENTE;273,0;2,71;740,5;1-Config ML (Painel);LightGBM (pooled);;;;231,0;320,0;Sugerido
+7896022204242;;Fornecedor Gama;E;Média;49,44830057035548;3,96;0,0;79,2;0,0;67;93;15,0;0,0;0,0;4,56;🚨 RUPTURA IMINENTE;245,0;2,81;689,68;1-Config ML (Painel);ARIMA;;;;177,0;245,0;Sugerido
+7896022207113;;Fornecedor Gama;E;Alta;63,4669264988433;1,27;166,0;138,3;36,0;67;93;15,0;0,0;10,14;4,56;🔴 Comprar agora;263,0;0,98;257,6;1-Config ML (Painel);Naive;;;;309,0;429,0;Sugerido
+7896022201906;;Fornecedor Gama;E;Média;56,32315820485802;1,08;0,0;148,9;0,0;67;93;15,0;0,0;0,0;4,56;🚨 RUPTURA IMINENTE;462,0;0,78;360,1;1-Config ML (Painel);ARIMA;;;;333,0;462,0;Sugerido
+7896022201937;;Fornecedor Ômega;E;Média;57,8389020638985;1,08;25,0;102,4;7,3;67;93;15,0;0,0;49,82;4,56;🚨 RUPTURA IMINENTE;292,0;0,79;230,96;1-Config ML (Painel);ARIMA;;;;229,0;317,0;Sugerido
+7896022202101;;Fornecedor Alfa;E;Média;52,83950130863738;1,1;25,0;72,0;10,4;67;93;15,0;0,0;35,06;4,56;🚨 RUPTURA IMINENTE;198,0;0,87;172,56;1-Config ML (Painel);ARIMA;;;;161,0;223,0;Sugerido
+7896022201852;;Fornecedor Alfa;E;Média;49,195888252573724;1,05;146,0;125,4;34,9;67;93;15,0;0,0;10,45;4,56;🔴 Comprar agora;243,0;0,77;186,8;1-Config ML (Painel);LightGBM (pooled);;;;280,0;389,0;Sugerido
+7896275981297;;Fornecedor Ômega;E;Média;32,370688910003324;1,69;0,0;109,8;0,0;67;93;15,0;0,0;0,0;4,56;🚨 RUPTURA IMINENTE;340,0;1,04;353,96;1-Config ML (Painel);ARIMA;;;;245,0;340,0;Sugerido
+7896022201869;;Fornecedor Ômega;E;Média;50,18047360842656;1,06;18,0;78,1;6,9;67;93;15,0;0,0;52,8;4,56;🚨 RUPTURA IMINENTE;224,0;0,76;170,37;1-Config ML (Painel);LightGBM (pooled);;;;174,0;242,0;Sugerido
