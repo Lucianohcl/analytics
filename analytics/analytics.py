@@ -22360,8 +22360,22 @@ elif pg=="compras":
                                 _gp=_gp[_gp.index.isin(_com)]
                                 _per.loc[_gp.index]=_gp
                         _vr=pd.Series(np.nan,index=_com)
+                        _vr_auto=False   # a venda real vem do arquivo de vendas de sempre (o cliente não precisa importar nada); só se ele não tiver vendas no período é que usa as "Vendas recentes"
+                        try:
+                            if col_prod_v and col_data_v and col_qtd_v:
+                                _dv=df_v_compras[[col_prod_v,col_data_v,col_qtd_v]].copy()
+                                _dv["_d"]=pd.to_datetime(_dv[col_data_v],errors="coerce",dayfirst=True)
+                                _dv["_q"]=pd.to_numeric(_dv[col_qtd_v],errors="coerce") if pd.api.types.is_numeric_dtype(_dv[col_qtd_v]) else pd.to_numeric(_dv[col_qtd_v].astype(str).str.replace(",","."),errors="coerce")
+                                _dv=_dv[(_dv["_d"]>pd.Timestamp(_d_base))&(_dv["_d"]<=pd.Timestamp(_d_atual))]
+                                if not _dv.empty:
+                                    _vr=pd.Series(0.0,index=_com)
+                                    _gv0=_dv.assign(Produto=_dv[col_prod_v].astype(str)).groupby("Produto")["_q"].sum()
+                                    _gv0=_gv0[_gv0.index.isin(_com)]
+                                    _vr.loc[_gv0.index]=_gv0
+                                    _vr_auto=True
+                        except Exception: pass
                         _vr_h=load_vendas_recentes(st.session_state.cid)
-                        if _vr_h is not None and not _vr_h.empty:
+                        if (not _vr_auto) and _vr_h is not None and not _vr_h.empty:
                             _vv=_vr_h[(_vr_h["Data"]>pd.Timestamp(_d_base))&(_vr_h["Data"]<=pd.Timestamp(_d_atual))].copy()
                             _fil_v=st.session_state.get("compras_filial_sel")
                             if _fil_v and _fil_v!="(Todas as filiais)": _vv=_vv[(_vv["Filial"]==_fil_v)|(_vv["Filial"]=="")]
@@ -22504,7 +22518,7 @@ elif pg=="compras":
                             "Venda prevista no período":"Quanto o Motor previa vender entre as duas rodadas (demanda prevista do mês ÷ 30 × dias).",
                             "Recebido no período":"Mercadoria que chegou entre as duas rodadas, segundo os pedidos de fornecedores importados (Data Real dentro do período).",
                             "Perdas no período":"Unidades baixadas como perda (quebra, vencimento, furto, avaria) entre as duas rodadas, segundo o arquivo de perdas.",
-                            "Venda real no período":"O que realmente foi vendido entre as duas rodadas, segundo o arquivo de Vendas recentes. Vazio = nenhuma venda recente importada para o período.",
+                            "Venda real no período":"O que realmente foi vendido entre as duas rodadas, segundo o arquivo de vendas (o de sempre). Se ele não tiver vendas no período, usa o arquivo de Vendas recentes, se houver. Vazio = nenhuma venda encontrada para o período.",
                             "Estoque esperado hoje":"Estoque que deveria ter hoje: estoque original − venda prevista + recebido − perdas.",
                             "Desvio (un)":"Estoque de hoje − estoque esperado. Negativo = tem menos do que o esperado; positivo = tem mais.",
                             "Fornecedor: atraso (dias)":"Maior atraso entre as entregas do período (Data Real − Data Prevista). Vazio = sem atraso.",
@@ -22538,7 +22552,7 @@ elif pg=="compras":
 
 **Como o sistema decide** (em unidades): Fornecedor = o que não chegou ou faltou. Previsão = venda real − venda prevista (ou, sem venda real, consumo estimado − venda prevista). Estoque = consumo estimado − venda real. Perdas = baixas registradas. Vale o motivo com mais unidades; o detalhe com a divisão está na lupa de cada produto.
 
-**Sem venda real importada**, o sistema não separa "vendeu mais que o previsto" de "baixa sem registro": mostra só o consumo estimado. Importe as Vendas recentes para separar.
+**Sem venda real no período** (o arquivo de vendas ainda não tem datas depois da rodada anterior), o sistema não separa "vendeu mais que o previsto" de "baixa sem registro": mostra só o consumo estimado. Atualize o arquivo de vendas para separar.
 
 Passe o mouse no título de cada coluna da tabela para ver o que ela significa.
 """)
