@@ -8104,10 +8104,20 @@ if _envio_tipo:
             _df_e=_pf[_cols_e].reset_index(drop=True)
             st.markdown(f'<div class="al-w">🧪 Link de TESTE: a tabela veio preenchida com as {len(_df_e)} baixas mais recentes das {_tot_pf} já salvas.</div>',unsafe_allow_html=True)
     if _df_e is None:
-        _df_e=pd.DataFrame({"Produto":[""]*5,"Filial":[""]*5,"Data":[""]*5,"Quantidade":[None]*5,"Motivo":[None]*5,"Valor":[None]*5})
+        _df_e=pd.DataFrame({"Produto":[""]*5,"Filial":[None]*5,"Data":[""]*5,"Quantidade":[None]*5,"Motivo":[None]*5,"Valor":[None]*5})
+    _fils_e=set()   # filiais da empresa: do estoque salvo e das perdas já salvas (o cliente só escolhe, não digita)
+    try:
+        _es_e=load_estoque_compras(_cid_e)
+        if _es_e is not None and "Filial" in _es_e.columns: _fils_e|=set(_es_e["Filial"].dropna().astype(str).str.strip())
+        _pf_e=load_perdas(_cid_e)
+        if _pf_e is not None and not _pf_e.empty: _fils_e|=set(_pf_e["Filial"].dropna().astype(str).str.strip())
+    except Exception:
+        pass
+    _fils_e=sorted(f for f in _fils_e if f and f.lower()!="nan")
+    if _fils_e: _df_e["Filial"]=_df_e["Filial"].replace("",None)
     _ph_e=st.container()   # o resultado do envio aparece aqui, em cima da tabela (e não embaixo, fora da tela)
     _ed_e=st.data_editor(_df_e,num_rows="dynamic",hide_index=True,use_container_width=True,key="envio_perdas_editor_"+_lid_e,
-        column_config={"Produto":st.column_config.TextColumn("Produto"),"Filial":st.column_config.TextColumn("Filial"),
+        column_config={"Produto":st.column_config.TextColumn("Produto"),"Filial":(st.column_config.SelectboxColumn("Filial",options=_fils_e) if _fils_e else st.column_config.TextColumn("Filial")),
             "Data":st.column_config.TextColumn("Data (dd/mm/aaaa)"),
             "Quantidade":st.column_config.NumberColumn("Quantidade",min_value=0),
             "Motivo":st.column_config.SelectboxColumn("Motivo",options=["Quebra","Vencimento","Furto","Avaria","Outro"]),
