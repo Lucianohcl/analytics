@@ -8054,7 +8054,7 @@ def criar_acesso_envio(cid,tipo,usuario,teste):
     d={_k:_v for _k,_v in d.items() if not (_v.get("cid")==cid and _v.get("tipo")==tipo)}
     lid=secrets.token_hex(5); pin="".join(secrets.choice("0123456789") for _ in range(6)); sal=secrets.token_hex(8)
     d[lid]={"cid":cid,"tipo":tipo,"usuario":usuario,"teste":bool(teste),"sal":sal,"hash":_hash_envio(pin,sal),
-            "criado":datetime.now().strftime("%d/%m/%Y %H:%M"),"ativo":True,"erros":0,"n_envios":0,"ultimo_envio":""}
+            "criado":(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y %H:%M"),"ativo":True,"erros":0,"n_envios":0,"ultimo_envio":""}
     save_envio_links(d)
     return pin,usuario
 
@@ -8093,7 +8093,7 @@ if _envio_tipo:
     st.markdown("#### 📉 Perdas e baixas de estoque")
     st.markdown('<div class="al-i">Preencha uma linha por baixa (quebra, vencimento, furto ou avaria). Obrigatórios: <b>Produto, Data (dd/mm/aaaa) e Quantidade</b>. '
                 'Filial, Motivo e Valor são opcionais (sem Valor, o sistema usa Quantidade × custo do estoque). Para incluir mais linhas, use a última linha da tabela. '
-                'Reenviar a mesma baixa (Produto, Filial, Data e Motivo) corrige a anterior.</div>',unsafe_allow_html=True)
+                'Reenviar a mesma baixa (Produto, Filial, Data e Motivo) corrige a anterior. <b>Depois de digitar em uma célula, aperte Enter</b> (ou clique fora da tabela) antes de clicar em «Enviar perdas».</div>',unsafe_allow_html=True)
     _cols_e=["Produto","Filial","Data","Quantidade","Motivo","Valor"]
     _df_e=None
     if _lk_e.get("teste"):
@@ -8105,6 +8105,7 @@ if _envio_tipo:
             st.markdown(f'<div class="al-w">🧪 Link de TESTE: a tabela veio preenchida com as {len(_df_e)} baixas mais recentes das {_tot_pf} já salvas.</div>',unsafe_allow_html=True)
     if _df_e is None:
         _df_e=pd.DataFrame({"Produto":[""]*5,"Filial":[""]*5,"Data":[""]*5,"Quantidade":[None]*5,"Motivo":[None]*5,"Valor":[None]*5})
+    _ph_e=st.container()   # o resultado do envio aparece aqui, em cima da tabela (e não embaixo, fora da tela)
     _ed_e=st.data_editor(_df_e,num_rows="dynamic",hide_index=True,use_container_width=True,key="envio_perdas_editor_"+_lid_e,
         column_config={"Produto":st.column_config.TextColumn("Produto"),"Filial":st.column_config.TextColumn("Filial"),
             "Data":st.column_config.TextColumn("Data (dd/mm/aaaa)"),
@@ -8114,16 +8115,18 @@ if _envio_tipo:
     if st.button("📤 Enviar perdas",key="envio_perdas_enviar",use_container_width=True):
         _x=_ed_e.copy(); _x=_x[_x["Produto"].fillna("").astype(str).str.strip()!=""]
         if _x.empty:
-            st.markdown('<div class="al-w">⚠️ Preencha pelo menos uma linha antes de enviar.</div>',unsafe_allow_html=True)
+            _ph_e.markdown('<div class="al-w">⚠️ Nada para enviar: preencha pelo menos o Produto de uma linha. Se você acabou de digitar, aperte Enter na célula e clique em Enviar de novo.</div>',unsafe_allow_html=True)
         else:
             _novo_e,_msg_e=preparar_perdas(_x[_cols_e])
             if _novo_e is None:
-                st.markdown(f'<div class="al-d">❌ {_msg_e}</div>',unsafe_allow_html=True)
+                _ph_e.markdown(f'<div class="al-d">❌ {_msg_e}</div>',unsafe_allow_html=True)
+            elif _novo_e.empty:
+                _ph_e.markdown(f'<div class="al-d">❌ Nenhuma linha válida{_msg_e}. Confira a Data (dd/mm/aaaa) e a Quantidade (maior que zero) de cada linha.</div>',unsafe_allow_html=True)
             else:
                 save_perdas(_cid_e,_novo_e)
                 _dl=load_envio_links(); _r=_dl.get(_lid_e)
-                if _r: _r["n_envios"]=int(_r.get("n_envios",0))+1; _r["ultimo_envio"]=datetime.now().strftime("%d/%m/%Y %H:%M"); save_envio_links(_dl)
-                st.markdown(f'<div class="al-s">✅ {len(_novo_e)} baixa(s) enviada(s) com sucesso{_msg_e}. Obrigado! Você pode fechar esta página ou enviar mais.</div>',unsafe_allow_html=True)
+                if _r: _r["n_envios"]=int(_r.get("n_envios",0))+1; _r["ultimo_envio"]=(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y %H:%M"); save_envio_links(_dl)
+                _ph_e.markdown(f'<div class="al-s">✅ {len(_novo_e)} baixa(s) enviada(s) com sucesso{_msg_e}. Obrigado! Você pode fechar esta página ou enviar mais.</div>',unsafe_allow_html=True)
     st.stop()
 
 # SIDEBAR — botões simples sem HTML wrapper
@@ -9392,6 +9395,7 @@ elif pg=="importar_perdas":
     except Exception:
         _base_lk=""
     st.code(f'{_base_lk}?envio=perdas',language=None)
+    if _base_lk: st.link_button("🔗 Abrir a página do cliente",f'{_base_lk}?envio=perdas')
     if not _base_lk: st.caption("Coloque o endereço do app antes do «?», como em https://seu-app.streamlit.app/?envio=perdas")
     if not st.session_state.cid:
         st.markdown('<div class="al-w">⚠️ Selecione um cliente primeiro.</div>',unsafe_allow_html=True)
@@ -9414,6 +9418,8 @@ elif pg=="importar_perdas":
         if _meus_lk:
             _k_lk=list(_meus_lk.keys())[0]; _v_lk=_meus_lk[_k_lk]
             _bloq=int(_v_lk.get("erros",0))>=5
+            _msg_lk=st.session_state.pop("envio_msg",None)
+            if _msg_lk: st.markdown(f'<div class="al-{_msg_lk[0]}">{_msg_lk[1]}</div>',unsafe_allow_html=True)
             st.dataframe(pd.DataFrame([{"Usuário":_v_lk.get("usuario",""),"Criado":_v_lk.get("criado",""),"Teste":"Sim" if _v_lk.get("teste") else "Não",
                 "Envios":_v_lk.get("n_envios",0),"Último envio":_v_lk.get("ultimo_envio","") or "—",
                 "Situação":("🔒 Bloqueado" if _bloq else ("🟢 Ativo" if _v_lk.get("ativo",True) else "⚪ Desativado"))}]),use_container_width=True,hide_index=True)
@@ -9422,12 +9428,17 @@ elif pg=="importar_perdas":
             _b_lib=_c2_lk.button("🔓 Liberar bloqueio (zera tentativas)",key="envio_libera",use_container_width=True)
             if _b_des or _b_lib:
                 if _sm_lk!=SENHA_MASTER:
-                    st.markdown('<div class="al-d">❌ Digite a senha master acima.</div>',unsafe_allow_html=True)
+                    st.session_state["envio_msg"]=('d','❌ Senha master vazia ou incorreta. Digite no campo «Senha master» no alto desta seção e clique de novo.')
+                    st.rerun()
                 else:
                     _dl2=load_envio_links()
                     if _k_lk in _dl2:
-                        if _b_des: _dl2[_k_lk]["ativo"]=not _dl2[_k_lk].get("ativo",True)
-                        if _b_lib: _dl2[_k_lk]["erros"]=0
+                        if _b_des:
+                            _dl2[_k_lk]["ativo"]=not _dl2[_k_lk].get("ativo",True)
+                            st.session_state["envio_msg"]=('s','✅ Acesso reativado.' if _dl2[_k_lk]["ativo"] else '✅ Acesso desativado: o cliente não consegue mais entrar.')
+                        if _b_lib:
+                            _dl2[_k_lk]["erros"]=0
+                            st.session_state["envio_msg"]=('s','✅ Bloqueio liberado: as tentativas erradas foram zeradas.')
                         save_envio_links(_dl2); st.rerun()
 
 elif pg=="importar_vendas_recentes":
