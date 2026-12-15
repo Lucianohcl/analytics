@@ -8019,6 +8019,113 @@ def get_df_filial(filial=None):
     return calcular(_ordenar_cronologico(df_filtrado))
 
 # ═══════════════════════════════════════════════════
+
+
+# ═══════════════════════════════════════════════════
+# LINK DE ENVIO PARA O CLIENTE (perdas): página isolada num endereço FIXO (o do app com ?envio=perdas), igual para todos os clientes.
+# O cliente abre sozinho e entra com o USUÁRIO e o PIN do responsável da empresa dele (não é a senha master); o usuário diz de qual cliente são os dados. Nunca abre o resto do sistema.
+# ═══════════════════════════════════════════════════
+def _path_envio_links(): return os.path.join(PASTA,"_envio_links.json")
+
+def load_envio_links():
+    try:
+        with open(_path_envio_links(),encoding="utf-8") as f: d=json.load(f)
+        return d if isinstance(d,dict) else {}
+    except Exception:
+        return {}
+
+def save_envio_links(d):
+    with open(_path_envio_links(),"w",encoding="utf-8") as f: json.dump(d,f,ensure_ascii=False,indent=1)
+
+def _hash_envio(senha,sal):
+    import hashlib
+    return hashlib.sha256((str(sal)+str(senha)).encode("utf-8")).hexdigest()
+
+def criar_acesso_envio(cid,tipo,usuario,teste):
+    """Cria (ou troca) o usuário e o PIN do responsável por este envio na empresa. É um só por empresa e tipo: o anterior é substituído.
+    O PIN só existe em texto aqui: no arquivo fica só o resumo (hash). Retorna (pin, mensagem); pin=None se não deu certo."""
+    import secrets
+    usuario=str(usuario).strip()
+    if not usuario: return None,"Digite o usuário."
+    d=load_envio_links()
+    for _k,_v in d.items():
+        if str(_v.get("usuario","")).strip().lower()==usuario.lower() and not (_v.get("cid")==cid and _v.get("tipo")==tipo):
+            return None,"Esse usuário já é de outra empresa. Escolha outro."
+    d={_k:_v for _k,_v in d.items() if not (_v.get("cid")==cid and _v.get("tipo")==tipo)}
+    lid=secrets.token_hex(5); pin="".join(secrets.choice("0123456789") for _ in range(6)); sal=secrets.token_hex(8)
+    d[lid]={"cid":cid,"tipo":tipo,"usuario":usuario,"teste":bool(teste),"sal":sal,"hash":_hash_envio(pin,sal),
+            "criado":datetime.now().strftime("%d/%m/%Y %H:%M"),"ativo":True,"erros":0,"n_envios":0,"ultimo_envio":""}
+    save_envio_links(d)
+    return pin,usuario
+
+_envio_tipo=st.query_params.get("envio")
+if _envio_tipo:
+    st.markdown("<style>[data-testid='stSidebar'],[data-testid='stSidebarCollapsedControl'],[data-testid='stToolbar'],#MainMenu,footer,header{display:none !important;}</style>",unsafe_allow_html=True)
+    st.markdown("### 📥 Envio de dados — NetExame")
+    if _envio_tipo!="perdas":
+        st.markdown('<div class="al-d">❌ Endereço inválido. Peça o endereço correto à NetExame.</div>',unsafe_allow_html=True); st.stop()
+    _lid_e=st.session_state.get("_envio_lid")
+    _lk_e=load_envio_links().get(_lid_e) if _lid_e else None
+    if (not _lk_e) or (not _lk_e.get("ativo",True)):
+        if int(st.session_state.get("_envio_erros",0))>=5:
+            st.markdown('<div class="al-d">🔒 Muitas tentativas erradas. Feche esta página e abra de novo mais tarde, ou peça ajuda à NetExame.</div>',unsafe_allow_html=True); st.stop()
+        st.markdown('<div class="al-i">Digite o <b>usuário</b> e o <b>PIN</b> que a NetExame deu para o responsável da sua empresa.</div>',unsafe_allow_html=True)
+        _us_e=st.text_input("Usuário",key="envio_usuario")
+        _pin_e=st.text_input("PIN",type="password",key="envio_senha_link")
+        if st.button("Entrar",key="envio_entrar",use_container_width=True):
+            _dl=load_envio_links(); _ach_e=None
+            for _k_e,_v_e in _dl.items():
+                if _v_e.get("tipo")=="perdas" and str(_v_e.get("usuario","")).strip().lower()==_us_e.strip().lower() and _us_e.strip(): _ach_e=_k_e; break
+            _r_e=_dl.get(_ach_e) if _ach_e else None
+            if _r_e and _r_e.get("ativo",True) and int(_r_e.get("erros",0))>=5:
+                st.markdown('<div class="al-d">🔒 Acesso bloqueado por tentativas erradas. Peça à NetExame para liberar.</div>',unsafe_allow_html=True)
+            elif _r_e and _r_e.get("ativo",True) and _hash_envio(_pin_e.strip(),_r_e.get("sal",""))==_r_e.get("hash"):
+                _r_e["erros"]=0; save_envio_links(_dl); st.session_state["_envio_lid"]=_ach_e; st.session_state["_envio_erros"]=0; st.rerun()
+            else:
+                st.session_state["_envio_erros"]=int(st.session_state.get("_envio_erros",0))+1
+                if _r_e and _r_e.get("ativo",True): _r_e["erros"]=int(_r_e.get("erros",0))+1; save_envio_links(_dl)
+                time.sleep(1)
+                st.markdown('<div class="al-d">❌ Usuário ou PIN incorretos, ou acesso desativado.</div>',unsafe_allow_html=True)
+        st.stop()
+    _cid_e=_lk_e["cid"]
+    _nome_e=(load_cli(_cid_e) or {}).get("nome",_cid_e)
+    st.markdown(f'<div class="al-s">Cliente: <b>{_nome_e}</b> · Responsável: <b>{_lk_e.get("usuario","")}</b></div>',unsafe_allow_html=True)
+    st.markdown("#### 📉 Perdas e baixas de estoque")
+    st.markdown('<div class="al-i">Preencha uma linha por baixa (quebra, vencimento, furto ou avaria). Obrigatórios: <b>Produto, Data (dd/mm/aaaa) e Quantidade</b>. '
+                'Filial, Motivo e Valor são opcionais (sem Valor, o sistema usa Quantidade × custo do estoque). Para incluir mais linhas, use a última linha da tabela. '
+                'Reenviar a mesma baixa (Produto, Filial, Data e Motivo) corrige a anterior.</div>',unsafe_allow_html=True)
+    _cols_e=["Produto","Filial","Data","Quantidade","Motivo","Valor"]
+    _df_e=None
+    if _lk_e.get("teste"):
+        _pf=load_perdas(_cid_e)
+        if _pf is not None and not _pf.empty:
+            _tot_pf=len(_pf); _pf=_pf.sort_values("Data",ascending=False).head(50).copy()
+            _pf["Data"]=_pf["Data"].dt.strftime("%d/%m/%Y")
+            _df_e=_pf[_cols_e].reset_index(drop=True)
+            st.markdown(f'<div class="al-w">🧪 Link de TESTE: a tabela veio preenchida com as {len(_df_e)} baixas mais recentes das {_tot_pf} já salvas.</div>',unsafe_allow_html=True)
+    if _df_e is None:
+        _df_e=pd.DataFrame({"Produto":[""]*5,"Filial":[""]*5,"Data":[""]*5,"Quantidade":[None]*5,"Motivo":[None]*5,"Valor":[None]*5})
+    _ed_e=st.data_editor(_df_e,num_rows="dynamic",hide_index=True,use_container_width=True,key="envio_perdas_editor_"+_lid_e,
+        column_config={"Produto":st.column_config.TextColumn("Produto"),"Filial":st.column_config.TextColumn("Filial"),
+            "Data":st.column_config.TextColumn("Data (dd/mm/aaaa)"),
+            "Quantidade":st.column_config.NumberColumn("Quantidade",min_value=0),
+            "Motivo":st.column_config.SelectboxColumn("Motivo",options=["Quebra","Vencimento","Furto","Avaria","Outro"]),
+            "Valor":st.column_config.NumberColumn("Valor (R$, opcional)",min_value=0)})
+    if st.button("📤 Enviar perdas",key="envio_perdas_enviar",use_container_width=True):
+        _x=_ed_e.copy(); _x=_x[_x["Produto"].fillna("").astype(str).str.strip()!=""]
+        if _x.empty:
+            st.markdown('<div class="al-w">⚠️ Preencha pelo menos uma linha antes de enviar.</div>',unsafe_allow_html=True)
+        else:
+            _novo_e,_msg_e=preparar_perdas(_x[_cols_e])
+            if _novo_e is None:
+                st.markdown(f'<div class="al-d">❌ {_msg_e}</div>',unsafe_allow_html=True)
+            else:
+                save_perdas(_cid_e,_novo_e)
+                _dl=load_envio_links(); _r=_dl.get(_lid_e)
+                if _r: _r["n_envios"]=int(_r.get("n_envios",0))+1; _r["ultimo_envio"]=datetime.now().strftime("%d/%m/%Y %H:%M"); save_envio_links(_dl)
+                st.markdown(f'<div class="al-s">✅ {len(_novo_e)} baixa(s) enviada(s) com sucesso{_msg_e}. Obrigado! Você pode fechar esta página ou enviar mais.</div>',unsafe_allow_html=True)
+    st.stop()
+
 # SIDEBAR — botões simples sem HTML wrapper
 # ═══════════════════════════════════════════════════
 with st.sidebar:
@@ -9269,6 +9376,59 @@ elif pg=="importar_perdas":
                 st.error("❌ Senha master incorreta — nada foi apagado.")
     else:
         st.markdown('<div class="al-i">ℹ️ Nenhuma perda salva ainda neste cliente.</div>',unsafe_allow_html=True)
+
+
+
+    # ── Link de envio para o cliente preencher as perdas direto numa tabela (sem arquivo) ──
+    st.markdown("---")
+    sec("🔗 Link de envio para o cliente (endereço fixo)")
+    st.markdown('<div class="al-i">O cliente acessa <b>sozinho</b> um endereço fixo, igual para todos, e entra com o <b>usuário e o PIN</b> do responsável da empresa dele para preencher as perdas direto numa tabela, sem arquivo. '
+        'O endereço abre <b>só o formulário de perdas</b>, nunca o resto do sistema. Aqui você cria o usuário e o PIN de <b>um responsável por empresa</b> (o PIN aparece <b>uma única vez</b>) e entrega ao cliente uma vez só; o endereço pode ir no guia de integração. '
+        'Depois de 5 PINs errados o acesso bloqueia até você liberar.</div>',unsafe_allow_html=True)
+    _base_lk=""
+    try:
+        _h=st.context.headers.get("Host","")
+        if _h: _base_lk=("http://" if _h.startswith(("localhost","127.")) else "https://")+_h+"/"
+    except Exception:
+        _base_lk=""
+    st.code(f'{_base_lk}?envio=perdas',language=None)
+    if not _base_lk: st.caption("Coloque o endereço do app antes do «?», como em https://seu-app.streamlit.app/?envio=perdas")
+    if not st.session_state.cid:
+        st.markdown('<div class="al-w">⚠️ Selecione um cliente primeiro.</div>',unsafe_allow_html=True)
+    else:
+        _sm_lk=st.text_input("Senha master (para criar ou alterar o acesso)",type="password",key="envio_senha_master")
+        _usr_lk=st.text_input("Usuário do responsável (ex.: nome ou setor)",key="envio_usuario_novo")
+        _teste_lk=st.checkbox("Acesso de teste: a tabela já vem preenchida com as perdas que já estão salvas (para o cliente real, deixe desmarcado: vem em branco)",key="envio_teste_lk")
+        if st.button("🔑 Gerar usuário e PIN (substitui o anterior desta empresa)",key="envio_gerar",use_container_width=True):
+            if _sm_lk!=SENHA_MASTER:
+                st.markdown('<div class="al-d">❌ Senha master incorreta.</div>',unsafe_allow_html=True)
+            else:
+                _pin_n,_msg_n=criar_acesso_envio(st.session_state.cid,"perdas",_usr_lk,_teste_lk)
+                if _pin_n is None: st.markdown(f'<div class="al-d">❌ {_msg_n}</div>',unsafe_allow_html=True)
+                else: st.session_state["envio_novo"]={"usuario":_msg_n,"pin":_pin_n}
+        _nv=st.session_state.get("envio_novo")
+        if _nv:
+            st.markdown('<div class="al-s">✅ Acesso criado. <b>Copie agora</b>: o PIN não aparece de novo.</div>',unsafe_allow_html=True)
+            st.code(f'Usuário: {_nv["usuario"]}\nPIN: {_nv["pin"]}',language=None)
+        _meus_lk={k:v for k,v in load_envio_links().items() if v.get("cid")==st.session_state.cid and v.get("tipo")=="perdas"}
+        if _meus_lk:
+            _k_lk=list(_meus_lk.keys())[0]; _v_lk=_meus_lk[_k_lk]
+            _bloq=int(_v_lk.get("erros",0))>=5
+            st.dataframe(pd.DataFrame([{"Usuário":_v_lk.get("usuario",""),"Criado":_v_lk.get("criado",""),"Teste":"Sim" if _v_lk.get("teste") else "Não",
+                "Envios":_v_lk.get("n_envios",0),"Último envio":_v_lk.get("ultimo_envio","") or "—",
+                "Situação":("🔒 Bloqueado" if _bloq else ("🟢 Ativo" if _v_lk.get("ativo",True) else "⚪ Desativado"))}]),use_container_width=True,hide_index=True)
+            _c1_lk,_c2_lk=st.columns(2)
+            _b_des=_c1_lk.button("⚪ Desativar / reativar",key="envio_toggle",use_container_width=True)
+            _b_lib=_c2_lk.button("🔓 Liberar bloqueio (zera tentativas)",key="envio_libera",use_container_width=True)
+            if _b_des or _b_lib:
+                if _sm_lk!=SENHA_MASTER:
+                    st.markdown('<div class="al-d">❌ Digite a senha master acima.</div>',unsafe_allow_html=True)
+                else:
+                    _dl2=load_envio_links()
+                    if _k_lk in _dl2:
+                        if _b_des: _dl2[_k_lk]["ativo"]=not _dl2[_k_lk].get("ativo",True)
+                        if _b_lib: _dl2[_k_lk]["erros"]=0
+                        save_envio_links(_dl2); st.rerun()
 
 elif pg=="importar_vendas_recentes":
     hdr("📈 Importar Vendas Recentes","Só para acompanhar a previsão: separa venda real de perda sem registro. Não entra no ML nem no Motor")
