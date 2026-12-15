@@ -8648,7 +8648,7 @@ Cada base funciona sozinha, mas as análises ficam mais completas quando as base
         'arquivo de exemplo de cada tipo de dado manualmente. Isso confirma que os dados estão sendo entendidos '
         'corretamente <b>antes</b> de qualquer coisa rodar sozinha — automatizar um processo com dado errado é o '
         'maior risco de qualquer integração.</div>',unsafe_allow_html=True)
-    st.caption("O NetExame tem 8 pontos de entrada de dado — clique no que você quer enviar primeiro:")
+    st.caption("O NetExame tem 7 pontos de entrada de dado — clique no que você quer enviar primeiro:")
     ca1,ca2,ca3=st.columns(3)
     if ca1.button("📊 Financeiro\n(DRE/Balanço/Fluxo)",use_container_width=True): ir("importar")
     if ca2.button("📈 Vendas",use_container_width=True): ir("importar_vendas")
@@ -8659,7 +8659,7 @@ Cada base funciona sozinha, mas as análises ficam mais completas quando as base
     if ca6.button("📦 Fornecedores\n(Prazo/Qualidade/OTIF)",use_container_width=True): ir("importar_fornecedores")
     ca7,ca8,ca9=st.columns(3)
     if ca7.button("📉 Perdas\n(opcional)",use_container_width=True): ir("importar_perdas")
-    if ca8.button("📈 Vendas recentes\n(acompanhar previsão)",use_container_width=True): ir("importar_vendas_recentes")
+    # (botão "Vendas recentes" retirado: a venda real do Histórico do Motor agora vem do arquivo de vendas; a tela continua no código como plano B)
     _n_pend_ass=len(load_pendentes(st.session_state.cid))
     st.caption("Arquivos que chegam por e-mail ou pasta ficam numa fila até você confirmar cada um:")
     if st.button(f"📬 Recebidos — fila de arquivos para confirmar ({_n_pend_ass})",use_container_width=True,key="ass_recebidos_fixo"): ir("recebidos")
