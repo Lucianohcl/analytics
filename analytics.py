@@ -4552,8 +4552,9 @@ def path_perdas(cid): return os.path.join(PASTA,f"{gid(cid)}_perdas_baixas.csv")
 # GUARDAR NO GITHUB o acesso do link e as perdas enviadas pelo link (a nuvem apaga os arquivos quando reinicia).
 # Usa o token DB_TOKEN dos segredos do Streamlit. Sem token (ex.: no teste local), nada disso roda e tudo segue só em arquivo local.
 # ═══════════════════════════════════════════════════
-_GH_REPO_DADOS="lucianohcl/formulario-colaborador"
+_GH_REPO_DADOS="Lucianohcl/analytics"
 _GH_PASTA_DADOS="netexame_dados"
+_GH_RAMO_DADOS="dados"   # ramo separado do master: gravar nele não reinicia o app no Streamlit Cloud
 
 @st.cache_resource
 def _gh_restaurado_set(): return set()   # vale enquanto o app estiver no ar (zera quando a nuvem reinicia)
@@ -4565,12 +4566,32 @@ def _gh_headers():
 
 def _gh_url(nome): return f"https://api.github.com/repos/{_GH_REPO_DADOS}/contents/{_GH_PASTA_DADOS}/{nome}"
 
+def _gh_garantir_ramo():
+    """Cria o ramo de dados (cópia do master) se ainda não existir. Retorna True se o ramo está pronto."""
+    h=_gh_headers()
+    if not h: return False
+    _ok=_gh_restaurado_set()
+    if "ramo" in _ok: return True
+    try:
+        base=f"https://api.github.com/repos/{_GH_REPO_DADOS}/git"
+        r=requests.get(f"{base}/ref/heads/{_GH_RAMO_DADOS}",headers=h,timeout=15)
+        if r.status_code==404:
+            m=requests.get(f"{base}/ref/heads/master",headers=h,timeout=15)
+            if m.status_code!=200: return False
+            r2=requests.post(f"{base}/refs",headers=h,json={"ref":"refs/heads/"+_GH_RAMO_DADOS,"sha":m.json()["object"]["sha"]},timeout=20)
+            if r2.status_code not in (200,201): return False
+        elif r.status_code!=200:
+            return False
+        _ok.add("ramo"); return True
+    except Exception:
+        return False
+
 def _gh_ler(nome):
     """(conteúdo em bytes, sha) do arquivo na pasta de dados do GitHub; (None, None) se não houver token, arquivo ou conexão."""
     h=_gh_headers()
     if not h: return None,None
     try:
-        r=requests.get(_gh_url(nome),headers=h,timeout=15)
+        r=requests.get(_gh_url(nome),headers=h,params={"ref":_GH_RAMO_DADOS},timeout=15)
         if r.status_code==200:
             j=r.json(); return base64.b64decode(j.get("content","")),j.get("sha")
     except Exception:
@@ -4582,8 +4603,9 @@ def _gh_gravar(nome,dados):
     h=_gh_headers()
     if not h: return False
     try:
+        if not _gh_garantir_ramo(): return False
         _,sha=_gh_ler(nome)
-        corpo={"message":"NetExame dados: "+nome,"content":base64.b64encode(dados).decode("ascii")}
+        corpo={"message":"NetExame dados: "+nome,"content":base64.b64encode(dados).decode("ascii"),"branch":_GH_RAMO_DADOS}
         if sha: corpo["sha"]=sha
         r=requests.put(_gh_url(nome),headers=h,json=corpo,timeout=20)
         return r.status_code in (200,201)
@@ -8301,6 +8323,44 @@ def ui_link_envio_admin(tipo,rotulo,sfx):
                     if _bl:
                         _d2[_k]["erros"]=0; st.session_state["envio_msg"+sfx]=('s','✅ Bloqueio liberado: as tentativas erradas foram zeradas.')
                     save_envio_links(_d2); st.rerun()
+    with st.expander("🔎 Conferir o que está guardado no GitHub"):
+        st.caption(f"Pasta de dados: {_GH_REPO_DADOS}, ramo «{_GH_RAMO_DADOS}», pasta {_GH_PASTA_DADOS}. Guarda o acesso do link e o que o cliente envia pelo link, para não se perder quando o app reinicia.")
+        _hh=_gh_headers()
+        if not _hh:
+            st.markdown('<div class="al-w">⚠️ O segredo DB_TOKEN não está configurado neste app: nada é guardado no GitHub (só em arquivo local, que a nuvem apaga ao reiniciar).</div>',unsafe_allow_html=True)
+        else:
+            _cb1,_cb2=st.columns(2)
+            _b_lista=_cb1.button("📂 Listar arquivos guardados",key="gh_lista"+sfx,use_container_width=True)
+            _b_teste=_cb2.button("🧪 Testar gravação",key="gh_teste"+sfx,use_container_width=True)
+            if _b_lista:
+                try:
+                    _r=requests.get(f"https://api.github.com/repos/{_GH_REPO_DADOS}/contents/{_GH_PASTA_DADOS}",headers=_hh,params={"ref":_GH_RAMO_DADOS},timeout=15)
+                    if _r.status_code==200:
+                        _it=[i for i in _r.json() if isinstance(i,dict)]
+                        if _it: st.dataframe(pd.DataFrame([{"Arquivo":i.get("name",""),"Tamanho (bytes)":i.get("size",0)} for i in _it]),use_container_width=True,hide_index=True)
+                        else: st.markdown('<div class="al-i">A pasta existe, mas está vazia.</div>',unsafe_allow_html=True)
+                    elif _r.status_code==404:
+                        st.markdown('<div class="al-w">⚠️ Pasta ou ramo não encontrados (HTTP 404). Ou ainda não foram criados (nascem no primeiro envio), ou o token não enxerga o repositório. Clique em «Testar gravação» para saber qual.</div>',unsafe_allow_html=True)
+                    else:
+                        st.markdown(f'<div class="al-d">❌ GitHub respondeu HTTP {_r.status_code}: {str(_r.json().get("message",""))[:200]}</div>',unsafe_allow_html=True)
+                except Exception as _e_gh:
+                    st.markdown(f'<div class="al-d">❌ Não consegui falar com o GitHub: {str(_e_gh)[:200]}</div>',unsafe_allow_html=True)
+            if _b_teste:
+                try:
+                    if not _gh_garantir_ramo():
+                        st.markdown(f'<div class="al-d">❌ Não consegui criar ou acessar o ramo «{_GH_RAMO_DADOS}» em {_GH_REPO_DADOS}. Confira se o token DB_TOKEN tem permissão de escrita nesse repositório.</div>',unsafe_allow_html=True)
+                    else:
+                        _agora=(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y %H:%M")
+                        _corpo={"message":"NetExame dados: teste de gravação","content":base64.b64encode(f"teste de gravação {_agora}".encode("utf-8")).decode("ascii"),"branch":_GH_RAMO_DADOS}
+                        _,_sha_t=_gh_ler("_teste_gravacao.txt")
+                        if _sha_t: _corpo["sha"]=_sha_t
+                        _r2=requests.put(_gh_url("_teste_gravacao.txt"),headers=_hh,json=_corpo,timeout=20)
+                        if _r2.status_code in (200,201):
+                            st.markdown(f'<div class="al-s">✅ Gravação funcionou ({_agora}). O token consegue escrever na pasta de dados.</div>',unsafe_allow_html=True)
+                        else:
+                            st.markdown(f'<div class="al-d">❌ Gravação falhou (HTTP {_r2.status_code}): {str(_r2.json().get("message",""))[:200]}. Se for 403 ou 404, o token não tem permissão de escrita nesse repositório.</div>',unsafe_allow_html=True)
+                except Exception as _e_gh2:
+                    st.markdown(f'<div class="al-d">❌ Não consegui falar com o GitHub: {str(_e_gh2)[:200]}</div>',unsafe_allow_html=True)
 
 _envio_tipo=st.query_params.get("envio")
 if _envio_tipo:
