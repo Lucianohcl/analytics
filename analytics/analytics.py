@@ -8325,6 +8325,69 @@ def get_df_filial(filial=None):
 # ═══════════════════════════════════════════════════
 def _path_envio_links(): return os.path.join(PASTA,"_envio_links.json")
 
+# ── Aviso diário de envio (Perdas e Fornecedores), com liga/desliga por cliente ──
+def _path_alertas_envio(): return os.path.join(PASTA,"_alertas_envio.json")
+
+@st.cache_data(ttl=60,show_spinner=False)
+def load_alertas_envio():
+    _b,_=_gh_ler("_alertas_envio.json")   # o GitHub é a fonte principal (sobrevive ao reinício da nuvem)
+    if _b:
+        try:
+            _d=json.loads(_b.decode("utf-8"))
+            if isinstance(_d,dict): return _d
+        except Exception:
+            pass
+    try:
+        with open(_path_alertas_envio(),encoding="utf-8") as f: d=json.load(f)
+        return d if isinstance(d,dict) else {}
+    except Exception:
+        return {}
+
+def save_alertas_envio(d):
+    _s=json.dumps(d,ensure_ascii=False,indent=1)
+    try:
+        os.makedirs(PASTA,exist_ok=True)
+        with open(_path_alertas_envio(),"w",encoding="utf-8") as f: f.write(_s)
+    except Exception:
+        pass
+    _gh_gravar("_alertas_envio.json",_s.encode("utf-8"))
+    load_alertas_envio.clear()
+
+def registrar_envio(cid,tipo):
+    """Guarda a data e hora do último envio (link ou arquivo) de 'perdas' ou 'fornecedores'."""
+    try:
+        d=dict(load_alertas_envio()); k=gid(cid)
+        d[k]=dict(d.get(k,{})); d[k][tipo]=dict(d[k].get(tipo,{}))
+        d[k][tipo]["ultimo"]=(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y %H:%M")
+        save_alertas_envio(d)
+    except Exception:
+        pass
+
+def ui_alertas_envio(cid):
+    """Na Gestão de Estoque: avisa (só informativo) se hoje não chegou Perdas e/ou Fornecedores. Cada cliente liga ou desliga; padrão desligado."""
+    try:
+        d=load_alertas_envio(); k=gid(cid); r=d.get(k,{})
+        hoje=(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y")
+        _tipos=(("perdas","Perdas"),("fornecedores","Fornecedores"))
+        with st.expander("🔔 Avisos de envio diário (Perdas e Fornecedores)"):
+            st.caption("Ligado, o painel avisa quando hoje ainda não chegou o envio (pelo link ou por arquivo). Desligado, não avisa nada. Vale só para este cliente.")
+            _cols=st.columns(2); _novos={}
+            for _c,(_t,_rot) in zip(_cols,_tipos):
+                _novos[_t]=_c.toggle(f"Avisar se não enviou {_rot} hoje",value=bool(r.get(_t,{}).get("aviso",False)),key=f"alerta_envio_{_t}_{k}")
+            if any(_novos[_t]!=bool(r.get(_t,{}).get("aviso",False)) for _t,_ in _tipos):
+                d=dict(d); d[k]=dict(d.get(k,{}))
+                for _t,_ in _tipos:
+                    d[k][_t]=dict(d[k].get(_t,{})); d[k][_t]["aviso"]=_novos[_t]
+                save_alertas_envio(d); r=d[k]
+        for _t,_rot in _tipos:
+            if r.get(_t,{}).get("aviso"):
+                _ult=str(r[_t].get("ultimo","") or "")
+                if not _ult.startswith(hoje):
+                    _txt=f"último envio: {_ult}" if _ult else "nenhum envio registrado ainda"
+                    st.markdown(f'<div class="al-w">🔔 <b>{_rot}: nenhum envio hoje</b> ({_txt}).</div>',unsafe_allow_html=True)
+    except Exception:
+        pass
+
 def load_envio_links():
     _b,_=_gh_ler("_envio_links.json")   # o GitHub é a fonte principal (sobrevive ao reinício da nuvem); sem ele, vale o arquivo local
     if _b:
@@ -8547,6 +8610,7 @@ if _envio_tipo:
                 else:
                     _nfe,_nab=acumular_pedidos_fornecedores(_cid_e,_nf)
                     gh_guardar_forn_link(_cid_e,_nf)
+                    registrar_envio(_cid_e,"fornecedores")
                     _dlf=load_envio_links(); _rf=_dlf.get(_lid_e)
                     if _rf: _rf["n_envios"]=int(_rf.get("n_envios",0))+1; _rf["ultimo_envio"]=(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y %H:%M"); save_envio_links(_dlf)
                     _av=" Atenção: há pedido em aberto sem Filial; informe a Filial para o sistema descontar da compra." if (_nab>0 and (_nf[_nf["Data Real"].isna()]["Filial"]=="").any() and not empresa_uma_filial(_cid_e)) else ""
@@ -8597,6 +8661,7 @@ if _envio_tipo:
             else:
                 save_perdas(_cid_e,_novo_e)
                 gh_guardar_perdas_link(_cid_e,_novo_e)
+                registrar_envio(_cid_e,"perdas")
                 _dl=load_envio_links(); _r=_dl.get(_lid_e)
                 if _r: _r["n_envios"]=int(_r.get("n_envios",0))+1; _r["ultimo_envio"]=(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y %H:%M"); save_envio_links(_dl)
                 _ph_e.markdown(f'<div class="al-s">✅ {len(_novo_e)} baixa(s) enviada(s) com sucesso{_msg_e}. Obrigado! Você pode fechar esta página ou enviar mais.</div>',unsafe_allow_html=True)
@@ -9838,6 +9903,7 @@ elif pg=="importar_perdas":
             st.dataframe(_novo_perd.head(20),use_container_width=True,hide_index=True)
             if st.button("💾 Salvar perdas",key="perd_salvar",use_container_width=True) and st.session_state.cid:
                 save_perdas(st.session_state.cid,_novo_perd)
+                registrar_envio(st.session_state.cid,"perdas")
                 st.markdown('<div class="al-s">✅ Perdas salvas.</div>',unsafe_allow_html=True)
     _perd_ok=load_perdas(st.session_state.cid) if st.session_state.cid else None
     st.markdown("---")
@@ -10074,6 +10140,7 @@ elif pg=="importar_fornecedores":
                         df_sc_acumulado_forn=pd.DataFrame(_linhas_sc_acum_forn)
 
                         save_pedidos_fornecedores(st.session_state.cid,_df_acumulado_forn)
+                        registrar_envio(st.session_state.cid,"fornecedores")
                         _kk_ab=["Fornecedor","Pedido","Produto"]
                         _ab_old=load_pedidos_abertos(st.session_state.cid)
                         _ab_new=_abertos_forn.copy()
@@ -25902,6 +25969,7 @@ elif pg=="gestao_estoque":
           key="ge_filial_sel",on_change=_on_change_filial_ge)
 
     if st.session_state.cid: aviso_previsao(st.session_state.cid,filial_sel_ge)
+    if st.session_state.cid: ui_alertas_envio(st.session_state.cid)
 
     # DADOS — sempre carregados do disco pra filial selecionada (não usa cache de sessão,
     # que poderia ser de outra filial rodada por último no Motor de Compras)
