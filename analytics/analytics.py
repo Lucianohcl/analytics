@@ -4548,8 +4548,84 @@ def load_historico_motor(cid,filial=None):
 
 def path_perdas(cid): return os.path.join(PASTA,f"{gid(cid)}_perdas_baixas.csv")
 
+# ═══════════════════════════════════════════════════
+# GUARDAR NO GITHUB o acesso do link e as perdas enviadas pelo link (a nuvem apaga os arquivos quando reinicia).
+# Usa o token DB_TOKEN dos segredos do Streamlit. Sem token (ex.: no teste local), nada disso roda e tudo segue só em arquivo local.
+# ═══════════════════════════════════════════════════
+_GH_REPO_DADOS="lucianohcl/formulario-colaborador"
+_GH_PASTA_DADOS="netexame_dados"
+
+@st.cache_resource
+def _gh_restaurado_set(): return set()   # vale enquanto o app estiver no ar (zera quando a nuvem reinicia)
+
+def _gh_headers():
+    try: tk=st.secrets["DB_TOKEN"]
+    except Exception: return None
+    return {"Authorization":f"token {tk}","Accept":"application/vnd.github+json"} if tk else None
+
+def _gh_url(nome): return f"https://api.github.com/repos/{_GH_REPO_DADOS}/contents/{_GH_PASTA_DADOS}/{nome}"
+
+def _gh_ler(nome):
+    """(conteúdo em bytes, sha) do arquivo na pasta de dados do GitHub; (None, None) se não houver token, arquivo ou conexão."""
+    h=_gh_headers()
+    if not h: return None,None
+    try:
+        r=requests.get(_gh_url(nome),headers=h,timeout=15)
+        if r.status_code==200:
+            j=r.json(); return base64.b64decode(j.get("content","")),j.get("sha")
+    except Exception:
+        pass
+    return None,None
+
+def _gh_gravar(nome,dados):
+    """Cria ou troca o arquivo na pasta de dados do GitHub. Retorna True se gravou."""
+    h=_gh_headers()
+    if not h: return False
+    try:
+        _,sha=_gh_ler(nome)
+        corpo={"message":"NetExame dados: "+nome,"content":base64.b64encode(dados).decode("ascii")}
+        if sha: corpo["sha"]=sha
+        r=requests.put(_gh_url(nome),headers=h,json=corpo,timeout=20)
+        return r.status_code in (200,201)
+    except Exception:
+        return False
+
+def _gh_nome_perdas(cid): return f"{gid(cid)}_perdas_link.csv"
+
+def gh_guardar_perdas_link(cid,novo):
+    """Soma as baixas enviadas pelo link às já guardadas no GitHub (a mesma baixa substitui a anterior). Retorna True se gravou."""
+    nome=_gh_nome_perdas(cid); chave=["Produto","Filial","Data","Motivo"]
+    n=novo.copy(); n["Data"]=pd.to_datetime(n["Data"]).dt.strftime("%Y-%m-%d")
+    b,_=_gh_ler(nome)
+    if b:
+        try:
+            a=pd.read_csv(io.BytesIO(b),sep=";",encoding="utf-8-sig",dtype=str)
+            a["Filial"]=a["Filial"].fillna("")
+            k_novo=set(map(tuple,n[chave].fillna("").astype(str).values))
+            a=a[~a[chave].fillna("").astype(str).apply(tuple,axis=1).isin(k_novo)]
+            n=pd.concat([a,n],ignore_index=True)
+        except Exception:
+            pass
+    return _gh_gravar(nome,n.to_csv(sep=";",decimal=",",index=False,encoding="utf-8-sig").encode("utf-8-sig"))
+
+def _gh_restaurar_perdas(cid):
+    """Uma vez por reinício do app: traz de volta do GitHub as baixas enviadas pelo link e junta às perdas locais."""
+    _feitos=_gh_restaurado_set()
+    if not cid or cid in _feitos: return
+    _feitos.add(cid)
+    b,_=_gh_ler(_gh_nome_perdas(cid))
+    if not b: return
+    try:
+        d=pd.read_csv(io.BytesIO(b),sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str,"Filial":str,"Motivo":str})
+        d["Data"]=pd.to_datetime(d["Data"],errors="coerce"); d=d.dropna(subset=["Data"])
+        d["Filial"]=d["Filial"].fillna(""); d["Motivo"]=d["Motivo"].fillna("Não informado")
+        if not d.empty: save_perdas(cid,d[["Produto","Filial","Data","Quantidade","Motivo","Valor"]])
+    except Exception:
+        pass
+
 def load_perdas(cid):
     """Perdas/baixas de estoque salvas (ou None). Colunas: Produto, Filial, Data, Quantidade, Motivo, Valor."""
+    _gh_restaurar_perdas(cid)
     try:
         p=path_perdas(cid)
         if not os.path.exists(p): return None
@@ -8028,6 +8104,13 @@ def get_df_filial(filial=None):
 def _path_envio_links(): return os.path.join(PASTA,"_envio_links.json")
 
 def load_envio_links():
+    _b,_=_gh_ler("_envio_links.json")   # o GitHub é a fonte principal (sobrevive ao reinício da nuvem); sem ele, vale o arquivo local
+    if _b:
+        try:
+            _d=json.loads(_b.decode("utf-8"))
+            if isinstance(_d,dict): return _d
+        except Exception:
+            pass
     try:
         with open(_path_envio_links(),encoding="utf-8") as f: d=json.load(f)
         return d if isinstance(d,dict) else {}
@@ -8036,6 +8119,7 @@ def load_envio_links():
 
 def save_envio_links(d):
     with open(_path_envio_links(),"w",encoding="utf-8") as f: json.dump(d,f,ensure_ascii=False,indent=1)
+    _gh_gravar("_envio_links.json",json.dumps(d,ensure_ascii=False,indent=1).encode("utf-8"))
 
 def _hash_envio(senha,sal):
     import hashlib
@@ -8134,6 +8218,7 @@ if _envio_tipo:
                 _ph_e.markdown(f'<div class="al-d">❌ Nenhuma linha válida{_msg_e}. Confira a Data (dd/mm/aaaa) e a Quantidade (maior que zero) de cada linha.</div>',unsafe_allow_html=True)
             else:
                 save_perdas(_cid_e,_novo_e)
+                gh_guardar_perdas_link(_cid_e,_novo_e)
                 _dl=load_envio_links(); _r=_dl.get(_lid_e)
                 if _r: _r["n_envios"]=int(_r.get("n_envios",0))+1; _r["ultimo_envio"]=(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y %H:%M"); save_envio_links(_dl)
                 _ph_e.markdown(f'<div class="al-s">✅ {len(_novo_e)} baixa(s) enviada(s) com sucesso{_msg_e}. Obrigado! Você pode fechar esta página ou enviar mais.</div>',unsafe_allow_html=True)
