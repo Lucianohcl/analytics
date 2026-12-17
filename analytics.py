@@ -5195,6 +5195,18 @@ def decidir_mudancas(cid,filial,decisoes):
     congelar_agora(cid,filial)
     return n
 
+def empresa_uma_filial(cid):
+    """True se o estoque do cliente tem uma loja só (ou não tem coluna Filial): então o pedido sem Filial é dessa loja."""
+    try:
+        _e=load_estoque_compras(cid) if cid else None
+        if _e is None or _e.empty: return False
+        _cf=col_filial(_e)
+        if not _cf: return True
+        _n=_e[_cf].dropna().astype(str).str.strip()
+        return _n[_n!=""].nunique()<=1
+    except Exception:
+        return False
+
 def mapa_pedidos_abertos(cid,filial=None):
     """Pedidos em aberto por produto, para o Motor descontar mercadoria a caminho.
     Só conta pedido que informa a Filial (coluna opcional do arquivo de fornecedores). Retorna ({produto:(un_pendentes,data_prevista_mais_proxima)}, n_pedidos_sem_filial)."""
@@ -5207,9 +5219,15 @@ def mapa_pedidos_abertos(cid,filial=None):
         d=d[d["_un"]>0]
         fil=d["Filial"].fillna("").astype(str).str.strip() if "Filial" in d.columns else pd.Series("",index=d.index)
         n_sem=int((fil=="").sum())
-        d=d[fil!=""]; fil=fil[fil!=""]
-        if filial and filial!="(Todas as filiais)":
-            d=d[fil.str.casefold()==str(filial).strip().casefold()]
+        _uma_fil=empresa_uma_filial(cid)   # empresa de uma loja só: pedido sem Filial é dessa loja
+        if _uma_fil:
+            n_sem=0
+            if filial and filial!="(Todas as filiais)":
+                d=d[(fil=="")|(fil.str.casefold()==str(filial).strip().casefold())]
+        else:
+            d=d[fil!=""]; fil=fil[fil!=""]
+            if filial and filial!="(Todas as filiais)":
+                d=d[fil.str.casefold()==str(filial).strip().casefold()]
         g=d.groupby("Produto").agg(_un=("_un","sum"),_dt=("_dt","min"))
         return {p:(float(r["_un"]),r["_dt"]) for p,r in g.iterrows()},n_sem
     except Exception:
@@ -8531,7 +8549,7 @@ if _envio_tipo:
                     gh_guardar_forn_link(_cid_e,_nf)
                     _dlf=load_envio_links(); _rf=_dlf.get(_lid_e)
                     if _rf: _rf["n_envios"]=int(_rf.get("n_envios",0))+1; _rf["ultimo_envio"]=(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y %H:%M"); save_envio_links(_dlf)
-                    _av=" Atenção: há pedido em aberto sem Filial; informe a Filial para o sistema descontar da compra." if (_nab>0 and (_nf[_nf["Data Real"].isna()]["Filial"]=="").any()) else ""
+                    _av=" Atenção: há pedido em aberto sem Filial; informe a Filial para o sistema descontar da compra." if (_nab>0 and (_nf[_nf["Data Real"].isna()]["Filial"]=="").any() and not empresa_uma_filial(_cid_e)) else ""
                     _ph_f.markdown(f'<div class="al-s">✅ Enviado: {_nfe} linha(s) recebida(s) e {_nab} pedido(s) em aberto{_mf}.{_av} Obrigado! Você pode fechar esta página ou enviar mais.</div>',unsafe_allow_html=True)
         st.stop()
     st.markdown("#### 📉 Perdas e baixas de estoque")
