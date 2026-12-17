@@ -5478,6 +5478,18 @@ def load_resultado_compras_plano(cid,filial=None):
     try:
         if filial and filial!="(Todas as filiais)" and cal is not None:
             cal=plano_com_orcamento(cal,res,load_orc_cfg(cid,filial))
+        elif cal is not None and not cal.empty and "Filial" in cal.columns:
+            # Todas as filiais: aplica o orçamento de cada loja ao calendário DELA e soma (Centro+Norte+Sul).
+            # Loja sem orçamento ativo (ou sem arquivo próprio) fica como está no consolidado.
+            _partes=[]
+            for _f in cal["Filial"].dropna().astype(str).unique():
+                _cfg_f=load_orc_cfg(cid,_f)
+                _r_f,_c_f,_=load_resultado_compras(cid,_f) if _cfg_f.get("ativo") else (None,None,None)
+                if _c_f is not None and not _c_f.empty:
+                    _partes.append(plano_com_orcamento(_c_f,_r_f,_cfg_f))
+                else:
+                    _partes.append(cal[cal["Filial"].astype(str)==_f])
+            cal=pd.concat(_partes,ignore_index=True)
     except Exception:
         pass
     return res,cal,morto
