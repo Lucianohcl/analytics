@@ -10060,15 +10060,7 @@ elif pg=="importar_fornecedores":
             st.dataframe(_pedidos_salvos_forn,use_container_width=True,hide_index=True)
         st.caption("📈 A variação do prazo por fornecedor (média, desvio e P90 do atraso) fica em 📦 Gestão de Compras › Configurar, no fim da página.")
 
-    _ab_lista=load_pedidos_abertos(st.session_state.cid) if st.session_state.cid else None
-    if _ab_lista is not None and not _ab_lista.empty:
-        with st.expander(f"📦 Pedidos em aberto, ainda não chegaram ({len(_ab_lista)} linha(s))"):
-            _ab_v=_ab_lista.copy()
-            for _c in ["Data Prevista","Data Pedido"]:
-                if _c in _ab_v.columns: _ab_v[_c]=pd.to_datetime(_ab_v[_c],errors="coerce").dt.strftime("%d/%m/%Y").fillna("")
-            _ab_v=_ab_v[[c for c in ["Fornecedor","Pedido","Produto","Qtd Pedida","Data Pedido","Data Prevista","Filial"] if c in _ab_v.columns]]
-            st.dataframe(_ab_v,use_container_width=True,hide_index=True)
-            st.caption("Quando a mercadoria chegar, envie de novo a mesma linha (mesmo Fornecedor, Pedido e Produto) com a Qtd Recebida e a Data Real: ela sai desta lista e entra nos indicadores. O Motor de Compras desconta estes pedidos da compra (precisa da Filial).")
+    st.caption("📦 A lista de pedidos em aberto (que ainda não chegaram) fica em 📦 Gestão de Compras › Configurar, na seção Desempenho de Entrega.")
     _msg_ex=st.session_state.pop("forn_excluir_msg",None)
     if _msg_ex: st.markdown(f'<div class="al-{_msg_ex[0]}">{_msg_ex[1]}</div>',unsafe_allow_html=True)
     _lst_ex=listar_pedidos_forn(st.session_state.cid) if st.session_state.cid else []
@@ -24225,6 +24217,15 @@ Passe o mouse no título de cada coluna da tabela para ver o que ela significa.
             st.dataframe(_df_perf,use_container_width=True,hide_index=True)
             st.caption("Desvio e P90 só aparecem com pelo menos 3 pedidos. Sem a data em que o pedido foi feito, o desvio do atraso representa a variação do prazo de entrega "
                 "enquanto o prazo prometido for estável. Fornecedor sem participação ou sem Prazo/OTIF tem o nome diferente entre o estoque e a planilha de pedidos.")
+        _ab_lista=load_pedidos_abertos(st.session_state.cid) if st.session_state.cid else None
+        if _ab_lista is not None and not _ab_lista.empty:
+            with st.expander(f"📦 Pedidos em aberto, ainda não chegaram ({len(_ab_lista)} linha(s))"):
+                _ab_v=_ab_lista.copy()
+                for _c in ["Data Prevista","Data Pedido"]:
+                    if _c in _ab_v.columns: _ab_v[_c]=pd.to_datetime(_ab_v[_c],errors="coerce").dt.strftime("%d/%m/%Y").fillna("")
+                _ab_v=_ab_v[[c for c in ["Fornecedor","Pedido","Produto","Qtd Pedida","Data Pedido","Data Prevista","Filial"] if c in _ab_v.columns]]
+                st.dataframe(_ab_v,use_container_width=True,hide_index=True)
+                st.caption("Quando a mercadoria chegar, envie de novo a mesma linha (mesmo Fornecedor, Pedido e Produto) com a Qtd Recebida e a Data Real: ela sai desta lista e entra nos indicadores. O Motor de Compras desconta estes pedidos da compra (precisa da Filial).")
 
     st.stop()
 elif pg=="fluxo_compras":
