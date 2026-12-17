@@ -8615,6 +8615,60 @@ if _envio_tipo:
                     if _rf: _rf["n_envios"]=int(_rf.get("n_envios",0))+1; _rf["ultimo_envio"]=(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y %H:%M"); save_envio_links(_dlf)
                     _av=" Atenção: há pedido em aberto sem Filial; informe a Filial para o sistema descontar da compra." if (_nab>0 and (_nf[_nf["Data Real"].isna()]["Filial"]=="").any() and not empresa_uma_filial(_cid_e)) else ""
                     _ph_f.markdown(f'<div class="al-s">✅ Enviado: {_nfe} linha(s) recebida(s) e {_nab} pedido(s) em aberto{_mf}.{_av} Obrigado! Você pode fechar esta página ou enviar mais.</div>',unsafe_allow_html=True)
+        # ── Pedidos em aberto: o cliente só informa a chegada (Qtd Recebida e Data Real), sem digitar o pedido de novo ──
+        _ab_c=load_pedidos_abertos(_cid_e)
+        if _ab_c is not None and not _ab_c.empty:
+            st.markdown("---")
+            st.markdown("#### 📥 Pedidos em aberto — informar a chegada")
+            st.markdown('<div class="al-i">Estes pedidos ainda não chegaram. Quando a mercadoria chegar, preencha só a <b>Qtd Recebida</b> e a <b>Data Real</b> (data da chegada, dd/mm/aaaa) na linha do pedido, aperte Enter e clique em «Enviar chegadas». '
+                        'Se houve quebra, vencimento ou defeito, preencha também a <b>Qtd com divergência</b> e o <b>Motivo</b>. '
+                        'Chegou só uma parte e ainda vem o resto? Preencha a Qtd Recebida e <b>deixe a Data Real vazia</b>: o pedido continua em aberto, só com o que falta chegar. Se foi a última entrega, preencha a Data Real: o pedido fecha.</div>',unsafe_allow_html=True)
+            _cols_ch=["Fornecedor","Pedido","Produto","Qtd Pedida","Qtd Recebida","Qtd Divergencia","Motivo Divergencia","Data Real","Data Prevista","Data Pedido","Filial"]
+            _dch=_ab_c.copy()
+            for _c in ["Fornecedor","Pedido","Produto"]: _dch[_c]=_dch[_c].astype(str)
+            for _c in ["Data Prevista","Data Pedido"]:
+                _dch[_c]=pd.to_datetime(_dch[_c] if _c in _dch.columns else pd.Series(pd.NaT,index=_dch.index),errors="coerce").dt.strftime("%d/%m/%Y").fillna("")
+            for _c in ["Qtd Recebida","Qtd Divergencia"]:
+                _dch[_c]=pd.to_numeric(_dch[_c] if _c in _dch.columns else pd.Series(np.nan,index=_dch.index),errors="coerce").replace(0,np.nan)
+            _dch["Motivo Divergencia"]=_dch["Motivo Divergencia"].replace({"":None}) if "Motivo Divergencia" in _dch.columns else None
+            _dch["Filial"]=_dch["Filial"].fillna("").astype(str).replace({"nan":""}) if "Filial" in _dch.columns else ""
+            _dch["Data Real"]=""
+            _dch=_dch[_cols_ch].reset_index(drop=True)
+            _rec0=_dch["Qtd Recebida"].fillna(0)
+            _n_ch=st.session_state.get("_forn_ch_n",0)
+            _ph_ch=st.container()
+            _msg_ch=st.session_state.pop("_forn_ch_msg",None)
+            if _msg_ch: _ph_ch.markdown(_msg_ch,unsafe_allow_html=True)
+            _ed_ch=st.data_editor(_dch,num_rows="fixed",hide_index=True,use_container_width=True,key=f"envio_forn_chegada_{_lid_e}_{_n_ch}",
+                disabled=["Fornecedor","Pedido","Produto","Qtd Pedida","Data Prevista","Data Pedido","Filial"],
+                column_config={"Qtd Pedida":st.column_config.NumberColumn("Qtd Pedida"),"Qtd Recebida":st.column_config.NumberColumn("Qtd Recebida",min_value=0),
+                    "Qtd Divergencia":st.column_config.NumberColumn("Qtd com divergência",min_value=0),
+                    "Motivo Divergencia":st.column_config.SelectboxColumn("Motivo da divergência",options=["Quebra","Vencimento","Defeito","Produto errado","Outro"]),
+                    "Data Real":st.column_config.TextColumn("Data Real (dd/mm/aaaa)"),"Data Prevista":st.column_config.TextColumn("Data Prevista"),"Data Pedido":st.column_config.TextColumn("Data do Pedido")})
+            if st.button("📥 Enviar chegadas",key="envio_forn_chegada_enviar",use_container_width=True):
+                _xc=_ed_ch.copy()
+                _real_txt=_xc["Data Real"].fillna("").astype(str).str.strip()
+                _rec_n=pd.to_numeric(_xc["Qtd Recebida"],errors="coerce").fillna(0)
+                _xc=_xc[(_real_txt!="")|(_rec_n>_rec0.reindex(_xc.index).fillna(0))]
+                if _xc.empty:
+                    _ph_ch.markdown('<div class="al-w">⚠️ Nada para enviar: preencha a Qtd Recebida e a Data Real de pelo menos um pedido. Se você acabou de digitar, aperte Enter na célula e clique em Enviar de novo.</div>',unsafe_allow_html=True)
+                else:
+                    _nc,_mc=preparar_pedidos_forn(_xc)
+                    _hoje_ch=pd.Timestamp(datetime.utcnow()-pd.Timedelta(hours=3)).normalize()
+                    if _nc.empty:
+                        _ph_ch.markdown(f'<div class="al-d">❌ Nenhuma linha válida{_mc}. Confira a Data Real (dd/mm/aaaa) de cada linha.</div>',unsafe_allow_html=True)
+                    elif (_nc["Data Real"]>_hoje_ch).any():
+                        _ph_ch.markdown('<div class="al-d">❌ A Data Real é a data em que a mercadoria <b>chegou</b> e não pode ser futura. Corrija e envie de novo; nada foi enviado.</div>',unsafe_allow_html=True)
+                    else:
+                        _nfe,_nab=acumular_pedidos_fornecedores(_cid_e,_nc)
+                        gh_guardar_forn_link(_cid_e,_nc)
+                        registrar_envio(_cid_e,"fornecedores")
+                        _dlc=load_envio_links(); _rc=_dlc.get(_lid_e)
+                        if _rc: _rc["n_envios"]=int(_rc.get("n_envios",0))+1; _rc["ultimo_envio"]=(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y %H:%M"); save_envio_links(_dlc)
+                        _npar=int(_nc["Data Real"].isna().sum())
+                        st.session_state["_forn_ch_msg"]=(f'<div class="al-s">✅ Chegada registrada: {_nfe} linha(s) fechada(s)'+(f' e {_npar} com chegada parcial (continuam em aberto, só com o que falta)' if _npar>0 else '')+f'. Ainda em aberto: {_nab} linha(s). Obrigado!</div>')
+                        st.session_state["_forn_ch_n"]=_n_ch+1
+                        st.rerun()
         st.stop()
     st.markdown("#### 📉 Perdas e baixas de estoque")
     st.markdown('<div class="al-i">Preencha uma linha por baixa (quebra, vencimento, furto ou avaria). Obrigatórios: <b>Produto, Data (dd/mm/aaaa) e Quantidade</b>. '
