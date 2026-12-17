@@ -5520,6 +5520,7 @@ def save_scorecard_forn(cid,df,filial=None):
     df.to_csv(path_scorecard_forn(cid,filial),sep=";",decimal=",",index=False,encoding="utf-8-sig")
 
 def load_scorecard_forn(cid,filial=None):
+    _gh_restaurar_forn(cid)
     p=path_scorecard_forn(cid,filial)
     if not os.path.exists(p): return None
     try: return pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig")
@@ -5533,7 +5534,101 @@ def save_pedidos_fornecedores(cid,df):
     # que originou aquele cálculo, em vez de discutir uma % sem lastro.
     df.to_csv(path_pedidos_fornecedores(cid),sep=";",decimal=",",index=False,encoding="utf-8-sig")
 
+def preparar_pedidos_forn(df):
+    """Valida o que o cliente preencheu no link de fornecedores. Retorna (df_ok, mensagem). Data Real em branco = pedido ainda em aberto."""
+    d=df.copy()
+    for c in ["Fornecedor","Pedido","Produto"]:
+        d[c]=d[c].fillna("").astype(str).str.strip() if c in d.columns else ""
+    d=d[(d["Fornecedor"]!="")&(d["Pedido"]!="")&(d["Produto"]!="")].copy()
+    for c in ["Qtd Pedida","Qtd Recebida","Qtd Divergencia"]:
+        d[c]=pd.to_numeric(d[c].astype(str).str.replace(",",".",regex=False),errors="coerce") if c in d.columns else np.nan
+    d["Qtd Recebida"]=d["Qtd Recebida"].fillna(0); d["Qtd Divergencia"]=d["Qtd Divergencia"].fillna(0)
+    def _dt(col):
+        t=(d[col] if col in d.columns else pd.Series("",index=d.index)).fillna("").astype(str).str.strip().replace({"nan":"","NaT":"","None":""})
+        a=pd.to_datetime(t,format="%d/%m/%Y",errors="coerce")
+        b=pd.to_datetime(t.where(a.isna()&(t!=""),""),errors="coerce",dayfirst=True)
+        return a.fillna(b),t
+    prev,_=_dt("Data Prevista"); real,real_txt=_dt("Data Real"); ped,_=_dt("Data Pedido")
+    d["Data Prevista"]=prev; d["Data Real"]=real; d["Data Pedido"]=ped
+    d["Filial"]=d["Filial"].fillna("").astype(str).str.strip() if "Filial" in d.columns else ""
+    n0=len(d)
+    ok=d["Data Prevista"].notna()&d["Qtd Pedida"].notna()&(d["Qtd Pedida"]>0)&~(real.isna()&(real_txt!=""))
+    d=d[ok]
+    desc=n0-len(d)
+    cols=["Fornecedor","Pedido","Produto","Qtd Pedida","Qtd Recebida","Qtd Divergencia","Data Prevista","Data Real","Data Pedido","Filial"]
+    return d[cols].reset_index(drop=True),(f" ({desc} linha(s) descartada(s): confira Qtd Pedida e as datas dd/mm/aaaa)" if desc>0 else "")
+
+def acumular_pedidos_fornecedores(cid,d):
+    """Acumula ao histórico os pedidos já validados (preparar_pedidos_forn): igual à importação por arquivo.
+    Reenviar o mesmo Fornecedor+Pedido+Produto corrige a linha; pedido fechado sai da lista de abertos. Retorna (n_fechados, n_abertos)."""
+    chave=["Fornecedor","Pedido","Produto"]
+    fech=d[d["Data Real"].notna()].copy(); ab=d[d["Data Real"].isna()].copy()
+    hist=load_pedidos_fornecedores(cid)
+    if hist is not None and not hist.empty:
+        for c in ["Data Prevista","Data Real","Data Pedido"]:
+            if c in hist.columns: hist[c]=pd.to_datetime(hist[c],errors="coerce")
+        k_novas=set(map(tuple,fech[chave].astype(str).values))
+        manter=~hist[chave].astype(str).apply(tuple,axis=1).isin(k_novas)
+        acum=pd.concat([hist[manter],fech],ignore_index=True)
+    else:
+        acum=fech.copy()
+    if not acum.empty:
+        linhas=[]
+        for nome,g in acum.groupby("Fornecedor"):
+            gp=g.groupby("Pedido").agg(qtd_pedida=("Qtd Pedida","sum"),qtd_recebida=("Qtd Recebida","sum"),
+                data_prevista=("Data Prevista","first"),data_real=("Data Real","first")).reset_index()
+            gp["no_prazo"]=gp["data_real"]<=gp["data_prevista"]; gp["completo"]=gp["qtd_recebida"]>=gp["qtd_pedida"]
+            sr=g["Qtd Recebida"].sum()
+            linhas.append({"Fornecedor":nome,"Prazo":round(gp["no_prazo"].mean()*100),
+                "Qualidade":round((1-g["Qtd Divergencia"].sum()/sr)*100) if sr>0 else 100,
+                "OTIF":round((gp["no_prazo"]&gp["completo"]).mean()*100)})
+        save_pedidos_fornecedores(cid,acum)
+        save_scorecard_forn(cid,pd.DataFrame(linhas))
+    ab_old=load_pedidos_abertos(cid)
+    if ab_old is not None and not ab_old.empty:
+        ab_old["Data Prevista"]=pd.to_datetime(ab_old["Data Prevista"],errors="coerce")
+        k_fora=set(map(tuple,acum[chave].astype(str).values))|set(map(tuple,ab[chave].astype(str).values))
+        ab_old=ab_old[~pd.Series(list(map(tuple,ab_old[chave].astype(str).values)),index=ab_old.index).isin(k_fora)]
+        ab=pd.concat([ab_old,ab],ignore_index=True)
+    elif len(ab)>0 and not acum.empty:
+        k_fech=set(map(tuple,acum[chave].astype(str).values))
+        ab=ab[~pd.Series(list(map(tuple,ab[chave].astype(str).values)),index=ab.index).isin(k_fech)]
+    if len(ab)>0 or (ab_old is not None and not ab_old.empty): save_pedidos_abertos(cid,ab)
+    return len(fech),len(ab)
+
+def _gh_nome_forn(cid): return f"{gid(cid)}_fornecedores_link.csv"
+
+def gh_guardar_forn_link(cid,d):
+    """Soma ao GitHub os pedidos enviados pelo link (o mesmo Fornecedor+Pedido+Produto substitui o anterior). Retorna True se gravou."""
+    nome=_gh_nome_forn(cid); chave=["Fornecedor","Pedido","Produto"]
+    n=d.copy()
+    for c in ["Data Prevista","Data Real","Data Pedido"]: n[c]=pd.to_datetime(n[c],errors="coerce").dt.strftime("%d/%m/%Y").fillna("")
+    b,_=_gh_ler(nome)
+    if b:
+        try:
+            a=pd.read_csv(io.BytesIO(b),sep=";",encoding="utf-8-sig",dtype=str).fillna("")
+            k_novo=set(map(tuple,n[chave].astype(str).values))
+            a=a[~a[chave].astype(str).apply(tuple,axis=1).isin(k_novo)]
+            n=pd.concat([a,n],ignore_index=True)
+        except Exception:
+            pass
+    return _gh_gravar(nome,n.to_csv(sep=";",decimal=",",index=False,encoding="utf-8-sig").encode("utf-8-sig"))
+
+def _gh_restaurar_forn(cid):
+    """Uma vez por reinício do app: traz de volta do GitHub os pedidos enviados pelo link e junta ao histórico local."""
+    _feitos=_gh_restaurado_set(); k=("forn",cid)
+    if not cid or k in _feitos: return
+    _feitos.add(k)
+    b,_=_gh_ler(_gh_nome_forn(cid))
+    if not b: return
+    try:
+        d,_m=preparar_pedidos_forn(pd.read_csv(io.BytesIO(b),sep=";",encoding="utf-8-sig",dtype=str))
+        if not d.empty: acumular_pedidos_fornecedores(cid,d)
+    except Exception:
+        pass
+
 def load_pedidos_fornecedores(cid):
+    _gh_restaurar_forn(cid)
     p=path_pedidos_fornecedores(cid)
     if not os.path.exists(p): return None
     try: return pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig")
@@ -5547,6 +5642,7 @@ def save_pedidos_abertos(cid,df):
     df.to_csv(path_pedidos_abertos(cid),sep=";",decimal=",",index=False,encoding="utf-8-sig")
 
 def load_pedidos_abertos(cid):
+    _gh_restaurar_forn(cid)
     p=path_pedidos_abertos(cid)
     if not os.path.exists(p): return None
     try: return pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig")
@@ -8142,14 +8238,69 @@ def criar_acesso_envio(cid,tipo,usuario,teste):
     save_envio_links(d)
     return pin,usuario
 
+def ui_link_envio_admin(tipo,rotulo,sfx):
+    """Seção do administrador para criar/gerenciar o usuário e PIN do link de envio de um tipo (aqui: fornecedores). Igual à de perdas."""
+    st.markdown("---")
+    sec("🔗 Link de envio para o cliente (endereço fixo)")
+    st.markdown(f'<div class="al-i">O cliente acessa <b>sozinho</b> um endereço fixo e entra com o <b>usuário e o PIN</b> do responsável da empresa dele para preencher os {rotulo} direto numa tabela, sem arquivo. '
+        'Aqui você cria o usuário e o PIN de <b>um responsável por empresa</b> (o PIN aparece <b>uma única vez</b>). Depois de 5 PINs errados o acesso bloqueia até você liberar.</div>',unsafe_allow_html=True)
+    _base=""
+    try:
+        _h=st.context.headers.get("Host","")
+        if _h: _base=("http://" if _h.startswith(("localhost","127.")) else "https://")+_h+"/"
+    except Exception:
+        _base=""
+    st.code(f'{_base}?envio={tipo}',language=None)
+    if _base: st.link_button("🔗 Abrir a página do cliente",f'{_base}?envio={tipo}',key="envio_abrir"+sfx)
+    if not st.session_state.cid:
+        st.markdown('<div class="al-w">⚠️ Selecione um cliente primeiro.</div>',unsafe_allow_html=True); return
+    _sm=st.text_input("Senha master (para criar ou alterar o acesso)",type="password",key="envio_senha_master"+sfx)
+    _us=st.text_input("Usuário do responsável (ex.: nome ou setor)",key="envio_usuario_novo"+sfx)
+    _te=st.checkbox("Acesso de teste: a tabela já vem preenchida com os pedidos que já estão salvos (para o cliente real, deixe desmarcado: vem em branco)",key="envio_teste_lk"+sfx)
+    if st.button("🔑 Gerar usuário e PIN (substitui o anterior desta empresa)",key="envio_gerar"+sfx,use_container_width=True):
+        if _sm!=SENHA_MASTER:
+            st.markdown('<div class="al-d">❌ Senha master incorreta.</div>',unsafe_allow_html=True)
+        else:
+            _pn,_mn=criar_acesso_envio(st.session_state.cid,tipo,_us,_te)
+            if _pn is None: st.markdown(f'<div class="al-d">❌ {_mn}</div>',unsafe_allow_html=True)
+            else: st.session_state["envio_novo"+sfx]={"usuario":_mn,"pin":_pn}
+    _nv=st.session_state.get("envio_novo"+sfx)
+    if _nv:
+        st.markdown('<div class="al-s">✅ Acesso criado. <b>Copie agora</b>: o PIN não aparece de novo.</div>',unsafe_allow_html=True)
+        st.code(f'Usuário: {_nv["usuario"]}\nPIN: {_nv["pin"]}',language=None)
+    _meus={k:v for k,v in load_envio_links().items() if v.get("cid")==st.session_state.cid and v.get("tipo")==tipo}
+    if _meus:
+        _k=list(_meus.keys())[0]; _v=_meus[_k]; _bq=int(_v.get("erros",0))>=5
+        _ms=st.session_state.pop("envio_msg"+sfx,None)
+        if _ms: st.markdown(f'<div class="al-{_ms[0]}">{_ms[1]}</div>',unsafe_allow_html=True)
+        st.dataframe(pd.DataFrame([{"Usuário":_v.get("usuario",""),"Criado":_v.get("criado",""),"Teste":"Sim" if _v.get("teste") else "Não",
+            "Envios":_v.get("n_envios",0),"Último envio":_v.get("ultimo_envio","") or "—",
+            "Situação":("🔒 Bloqueado" if _bq else ("🟢 Ativo" if _v.get("ativo",True) else "⚪ Desativado"))}]),use_container_width=True,hide_index=True)
+        _c1,_c2=st.columns(2)
+        _bd=_c1.button("⚪ Desativar / reativar",key="envio_toggle"+sfx,use_container_width=True)
+        _bl=_c2.button("🔓 Liberar bloqueio (zera tentativas)",key="envio_libera"+sfx,use_container_width=True)
+        if _bd or _bl:
+            if _sm!=SENHA_MASTER:
+                st.session_state["envio_msg"+sfx]=('d','❌ Senha master vazia ou incorreta. Digite no campo «Senha master» no alto desta seção e clique de novo.'); st.rerun()
+            else:
+                _d2=load_envio_links()
+                if _k in _d2:
+                    if _bd:
+                        _d2[_k]["ativo"]=not _d2[_k].get("ativo",True)
+                        st.session_state["envio_msg"+sfx]=('s','✅ Acesso reativado.' if _d2[_k]["ativo"] else '✅ Acesso desativado: o cliente não consegue mais entrar.')
+                    if _bl:
+                        _d2[_k]["erros"]=0; st.session_state["envio_msg"+sfx]=('s','✅ Bloqueio liberado: as tentativas erradas foram zeradas.')
+                    save_envio_links(_d2); st.rerun()
+
 _envio_tipo=st.query_params.get("envio")
 if _envio_tipo:
     st.markdown("<style>[data-testid='stSidebar'],[data-testid='stSidebarCollapsedControl'],[data-testid='stToolbar'],#MainMenu,footer,header{display:none !important;}</style>",unsafe_allow_html=True)
     st.markdown("### 📥 Envio de dados — NetExame")
-    if _envio_tipo!="perdas":
+    if _envio_tipo not in ("perdas","fornecedores"):
         st.markdown('<div class="al-d">❌ Endereço inválido. Peça o endereço correto à NetExame.</div>',unsafe_allow_html=True); st.stop()
     _lid_e=st.session_state.get("_envio_lid")
     _lk_e=load_envio_links().get(_lid_e) if _lid_e else None
+    if _lk_e and _lk_e.get("tipo")!=_envio_tipo: _lk_e=None   # o acesso de perdas não abre o de fornecedores e vice-versa
     if (not _lk_e) or (not _lk_e.get("ativo",True)):
         if int(st.session_state.get("_envio_erros",0))>=5:
             st.markdown('<div class="al-d">🔒 Muitas tentativas erradas. Feche esta página e abra de novo mais tarde, ou peça ajuda à NetExame.</div>',unsafe_allow_html=True); st.stop()
@@ -8159,7 +8310,7 @@ if _envio_tipo:
         if st.button("Entrar",key="envio_entrar",use_container_width=True):
             _dl=load_envio_links(); _ach_e=None
             for _k_e,_v_e in _dl.items():
-                if _v_e.get("tipo")=="perdas" and str(_v_e.get("usuario","")).strip().lower()==_us_e.strip().lower() and _us_e.strip(): _ach_e=_k_e; break
+                if _v_e.get("tipo")==_envio_tipo and str(_v_e.get("usuario","")).strip().lower()==_us_e.strip().lower() and _us_e.strip(): _ach_e=_k_e; break
             _r_e=_dl.get(_ach_e) if _ach_e else None
             if _r_e and _r_e.get("ativo",True) and int(_r_e.get("erros",0))>=5:
                 st.markdown('<div class="al-d">🔒 Acesso bloqueado por tentativas erradas. Peça à NetExame para liberar.</div>',unsafe_allow_html=True)
@@ -8174,6 +8325,63 @@ if _envio_tipo:
     _cid_e=_lk_e["cid"]
     _nome_e=(load_cli(_cid_e) or {}).get("nome",_cid_e)
     st.markdown(f'<div class="al-s">Cliente: <b>{_nome_e}</b> · Responsável: <b>{_lk_e.get("usuario","")}</b></div>',unsafe_allow_html=True)
+    if _envio_tipo=="fornecedores":
+        st.markdown("#### 📦 Pedidos de compra e recebimento (fornecedores)")
+        st.markdown('<div class="al-i">Preencha <b>uma linha por produto do pedido</b>. Obrigatórios: <b>Fornecedor, Pedido, Produto, Qtd Pedida e Data Prevista (dd/mm/aaaa)</b>. '
+                    'Quando a mercadoria chegar, preencha <b>Qtd Recebida</b>, <b>Qtd Divergencia</b> (quanto veio com defeito ou diferente) e <b>Data Real</b>. '
+                    'Pedido que <b>ainda não chegou</b>: deixe a Data Real em branco (informe a Filial, para o sistema descontar da próxima compra). '
+                    'Reenviar o mesmo Fornecedor + Pedido + Produto corrige a linha anterior. <b>Depois de digitar em uma célula, aperte Enter</b> (ou clique fora da tabela) antes de clicar em «Enviar pedidos».</div>',unsafe_allow_html=True)
+        _cols_f=["Fornecedor","Pedido","Produto","Qtd Pedida","Qtd Recebida","Qtd Divergencia","Data Prevista","Data Real","Data Pedido","Filial"]
+        _df_f=None
+        if _lk_e.get("teste"):
+            _pf_f=load_pedidos_fornecedores(_cid_e)
+            if _pf_f is not None and not _pf_f.empty:
+                _tot_f=len(_pf_f); _pf_f=_pf_f.copy()
+                for _c in ["Data Prevista","Data Real","Data Pedido"]:
+                    _pf_f[_c]=pd.to_datetime(_pf_f[_c] if _c in _pf_f.columns else pd.Series(pd.NaT,index=_pf_f.index),errors="coerce")
+                _pf_f=_pf_f.sort_values("Data Prevista",ascending=False).head(50).copy()
+                for _c in ["Data Prevista","Data Real","Data Pedido"]: _pf_f[_c]=_pf_f[_c].dt.strftime("%d/%m/%Y").fillna("")
+                for _c in ["Fornecedor","Pedido","Produto"]: _pf_f[_c]=_pf_f[_c].astype(str)
+                if "Filial" not in _pf_f.columns: _pf_f["Filial"]=None
+                _df_f=_pf_f[_cols_f].reset_index(drop=True)
+                st.markdown(f'<div class="al-w">🧪 Link de TESTE: a tabela veio preenchida com as {len(_df_f)} linhas mais recentes das {_tot_f} já salvas.</div>',unsafe_allow_html=True)
+        if _df_f is None:
+            _df_f=pd.DataFrame({"Fornecedor":[""]*5,"Pedido":[""]*5,"Produto":[""]*5,"Qtd Pedida":[None]*5,"Qtd Recebida":[None]*5,"Qtd Divergencia":[None]*5,
+                                "Data Prevista":[""]*5,"Data Real":[""]*5,"Data Pedido":[""]*5,"Filial":[None]*5})
+        _fils_f=set()
+        try:
+            _es_f=load_estoque_compras(_cid_e)
+            if _es_f is not None and "Filial" in _es_f.columns: _fils_f|=set(_es_f["Filial"].dropna().astype(str).str.strip())
+            _pa_f=load_pedidos_fornecedores(_cid_e)
+            if _pa_f is not None and "Filial" in _pa_f.columns: _fils_f|=set(_pa_f["Filial"].dropna().astype(str).str.strip())
+        except Exception:
+            pass
+        _fils_f=sorted(f for f in _fils_f if f and f.lower()!="nan")
+        if _fils_f: _df_f["Filial"]=_df_f["Filial"].replace("",None)
+        _ph_f=st.container()
+        _ed_f=st.data_editor(_df_f,num_rows="dynamic",hide_index=True,use_container_width=True,key="envio_forn_editor_"+_lid_e,
+            column_config={"Fornecedor":st.column_config.TextColumn("Fornecedor"),"Pedido":st.column_config.TextColumn("Pedido"),"Produto":st.column_config.TextColumn("Produto"),
+                "Qtd Pedida":st.column_config.NumberColumn("Qtd Pedida",min_value=0),"Qtd Recebida":st.column_config.NumberColumn("Qtd Recebida",min_value=0),
+                "Qtd Divergencia":st.column_config.NumberColumn("Qtd com divergência",min_value=0),
+                "Data Prevista":st.column_config.TextColumn("Data Prevista (dd/mm/aaaa)"),"Data Real":st.column_config.TextColumn("Data Real (vazio = não chegou)"),
+                "Data Pedido":st.column_config.TextColumn("Data do Pedido (opcional)"),
+                "Filial":(st.column_config.SelectboxColumn("Filial",options=_fils_f) if _fils_f else st.column_config.TextColumn("Filial"))})
+        if st.button("📤 Enviar pedidos",key="envio_forn_enviar",use_container_width=True):
+            _xf=_ed_f.copy(); _xf=_xf[_xf["Produto"].fillna("").astype(str).str.strip()!=""]
+            if _xf.empty:
+                _ph_f.markdown('<div class="al-w">⚠️ Nada para enviar: preencha pelo menos Fornecedor, Pedido e Produto de uma linha. Se você acabou de digitar, aperte Enter na célula e clique em Enviar de novo.</div>',unsafe_allow_html=True)
+            else:
+                _nf,_mf=preparar_pedidos_forn(_xf)
+                if _nf.empty:
+                    _ph_f.markdown(f'<div class="al-d">❌ Nenhuma linha válida{_mf}. Cada linha precisa de Fornecedor, Pedido, Produto, Qtd Pedida maior que zero e Data Prevista (dd/mm/aaaa).</div>',unsafe_allow_html=True)
+                else:
+                    _nfe,_nab=acumular_pedidos_fornecedores(_cid_e,_nf)
+                    gh_guardar_forn_link(_cid_e,_nf)
+                    _dlf=load_envio_links(); _rf=_dlf.get(_lid_e)
+                    if _rf: _rf["n_envios"]=int(_rf.get("n_envios",0))+1; _rf["ultimo_envio"]=(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y %H:%M"); save_envio_links(_dlf)
+                    _av=" Atenção: há pedido em aberto sem Filial; informe a Filial para o sistema descontar da compra." if (_nab>0 and (_nf[_nf["Data Real"].isna()]["Filial"]=="").any()) else ""
+                    _ph_f.markdown(f'<div class="al-s">✅ Enviado: {_nfe} linha(s) recebida(s) e {_nab} pedido(s) em aberto{_mf}.{_av} Obrigado! Você pode fechar esta página ou enviar mais.</div>',unsafe_allow_html=True)
+        st.stop()
     st.markdown("#### 📉 Perdas e baixas de estoque")
     st.markdown('<div class="al-i">Preencha uma linha por baixa (quebra, vencimento, furto ou avaria). Obrigatórios: <b>Produto, Data (dd/mm/aaaa) e Quantidade</b>. '
                 'Filial, Motivo e Valor são opcionais (sem Valor, o sistema usa Quantidade × custo do estoque). Para incluir mais linhas, use a última linha da tabela. '
@@ -9722,6 +9930,7 @@ elif pg=="importar_fornecedores":
             st.dataframe(_pedidos_salvos_forn,use_container_width=True,hide_index=True)
         st.caption("📈 A variação do prazo por fornecedor (média, desvio e P90 do atraso) fica em 📦 Gestão de Compras › Configurar, no fim da página.")
 
+    ui_link_envio_admin("fornecedores","pedidos de fornecedores","_f")
     st.stop()
 elif pg=="erp":
     hdr("🔗 ERP","Omie, Conta Azul e TOTVS/Protheus")
