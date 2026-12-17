@@ -10060,7 +10060,7 @@ elif pg=="importar_fornecedores":
             st.dataframe(_pedidos_salvos_forn,use_container_width=True,hide_index=True)
         st.caption("📈 A variação do prazo por fornecedor (média, desvio e P90 do atraso) fica em 📦 Gestão de Compras › Configurar, no fim da página.")
 
-    st.caption("📦 A lista de pedidos em aberto (que ainda não chegaram) fica em 📦 Gestão de Compras › Configurar, na seção Desempenho de Entrega.")
+    st.caption("📦 A lista de pedidos em aberto (que ainda não chegaram) fica em 📦 Gestão de Compras › aba 📊 Resultado, no fim da página (seção Desempenho de Entrega).")
     _msg_ex=st.session_state.pop("forn_excluir_msg",None)
     if _msg_ex: st.markdown(f'<div class="al-{_msg_ex[0]}">{_msg_ex[1]}</div>',unsafe_allow_html=True)
     _lst_ex=listar_pedidos_forn(st.session_state.cid) if st.session_state.cid else []
