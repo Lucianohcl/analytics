@@ -8038,6 +8038,16 @@ def ir(p):
     st.session_state.pg=p
     st.session_state["_nav_counter"]=st.session_state.get("_nav_counter",0)+1
     st.rerun()
+def ir_aba(p,aba):
+    # abre a página p já na aba indicada (se esta versão do Streamlit permitir)
+    st.session_state["_aba_ini"]={"pg":p,"aba":aba,"nav":st.session_state.get("_nav_counter",0)+1}
+    ir(p)
+def tabs_ini(rotulos):
+    _ai=st.session_state.get("_aba_ini")
+    if _ai and _ai.get("pg")==st.session_state.get("pg") and _ai.get("nav")==st.session_state.get("_nav_counter",0) and _ai.get("aba") in rotulos:
+        try: return st.tabs(rotulos,default=_ai["aba"])
+        except TypeError: pass
+    return st.tabs(rotulos)
 def limpar_sessao_cliente():
     """Remove dados de ML/Compras/Validação da sessão anterior, para não 'vazar'
     entre clientes diferentes quando o usuário troca de cliente sem reiniciar o app."""
@@ -9195,10 +9205,12 @@ Cada base funciona sozinha, mas as análises ficam mais completas quando as base
     ca1,ca2,ca3=st.columns(3)
     if ca1.button("📊 Financeiro\n(DRE/Balanço/Fluxo)",use_container_width=True): ir("importar")
     if ca2.button("📈 Vendas",use_container_width=True): ir("importar_vendas")
-    if ca3.button("📦 Estoque",use_container_width=True): ir("compras")
+    if ca3.button("📦 Estoque",use_container_width=True): ir_aba("compras","⚙️ Configurar")
     ca4,ca5,ca6=st.columns(3)
-    if ca4.button("💰 Contas a Pagar",use_container_width=True): ir("fluxo_compras")
-    if ca5.button("💵 Contas a Receber",use_container_width=True): ir("fluxo_compras")
+    if ca4.button("💰 Contas a Pagar",use_container_width=True):
+        st.session_state["ff_expander_aberto"]=True; ir_aba("fluxo_compras","⚙️ Configurar")
+    if ca5.button("💵 Contas a Receber",use_container_width=True):
+        st.session_state["ff_expander_aberto"]=True; ir_aba("fluxo_compras","⚙️ Configurar")
     if ca6.button("📦 Fornecedores\n(Prazo/Qualidade/OTIF)",use_container_width=True): ir("importar_fornecedores")
     ca7,ca8,ca9=st.columns(3)
     if ca7.button("📉 Perdas\n(opcional)",use_container_width=True): ir("importar_perdas")
@@ -21022,7 +21034,7 @@ elif pg=="compras":
         st.selectbox("🏬 Filial",_opcoes_filial_top_cp,
           key="compras_filial_sel",on_change=_on_change_filial_compras)
 
-    tab_resultado,tab_config,tab_minmax=st.tabs(["📊 Resultado","⚙️ Configurar","📐 Mín/Máx (unidades)"])
+    tab_resultado,tab_config,tab_minmax=tabs_ini(["📊 Resultado","⚙️ Configurar","📐 Mín/Máx (unidades)"])
     with tab_config:
         sec("Importar Estoque, Fornecedor e Lead Time")
         st.markdown('<div class="al-i">Suba um arquivo com: Produto, EstoqueAtual, CustoUnitario, Fornecedor e LeadTimeDias. O sistema tenta reconhecer as colunas automaticamente.</div>',unsafe_allow_html=True)
@@ -24278,7 +24290,7 @@ elif pg=="fluxo_compras":
         st.markdown('<div class="al-w">⚠️ Rode o <b>Motor de Compras</b> (em 📦 Gestão de Compras) e/ou importe a base de <b>Vendas</b> para ver este painel.</div>',unsafe_allow_html=True)
         st.stop()
 
-    tab_resultado,tab_config=st.tabs(["📊 Resultado","⚙️ Configurar"])
+    tab_resultado,tab_config=tabs_ini(["📊 Resultado","⚙️ Configurar"])
     with tab_config:    
 
         if "ff_expander_aberto" not in st.session_state:
