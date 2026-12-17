@@ -8639,7 +8639,13 @@ if _envio_tipo:
             _exp.markdown('<div class="al-i">Estes pedidos ainda não chegaram. Quando a mercadoria chegar, preencha só a <b>Qtd Recebida</b> e a <b>Data Real</b> (data da chegada, dd/mm/aaaa) na linha do pedido, aperte Enter e clique em «Enviar chegadas». '
                         'Se houve quebra, vencimento ou defeito, preencha também a <b>Qtd com divergência</b> e o <b>Motivo</b>. '
                         'Chegou só uma parte e ainda vem o resto? Preencha a Qtd Recebida e <b>deixe a Data Real vazia</b>: o pedido continua em aberto, só com o que falta chegar. Se foi a última entrega, preencha a Data Real: o pedido fecha.</div>',unsafe_allow_html=True)
-            _ed_ch=_exp.data_editor(_dch,num_rows="fixed",hide_index=True,use_container_width=True,key=f"envio_forn_chegada_{_lid_e}_{_n_ch}",
+            _q_ch=_exp.text_input("🔎 Pesquisar (fornecedor, pedido ou produto)",key=f"envio_forn_chegada_busca_{_lid_e}_{_n_ch}").strip().lower()
+            if _q_ch:
+                _m_ch=_dch[["Fornecedor","Pedido","Produto"]].apply(lambda _c: _c.astype(str).str.lower().str.contains(_q_ch,regex=False)).any(axis=1)
+                _dch=_dch[_m_ch]
+                if _dch.empty: _exp.info("Nenhum pedido encontrado para essa pesquisa.")
+                else: _exp.caption(f"{len(_dch)} pedido(s) encontrado(s). Se trocar a pesquisa antes de enviar, o que você digitou na tabela se perde.")
+            _ed_ch=_exp.data_editor(_dch,num_rows="fixed",hide_index=True,use_container_width=True,key=f"envio_forn_chegada_{_lid_e}_{_n_ch}_{_q_ch}",
                 disabled=["Fornecedor","Pedido","Produto","Qtd Pedida","Data Prevista","Data Pedido","Filial"],
                 column_config={"Qtd Pedida":st.column_config.NumberColumn("Qtd Pedida"),"Qtd Recebida":st.column_config.NumberColumn("Qtd Recebida",min_value=0),
                     "Qtd Divergencia":st.column_config.NumberColumn("Qtd com divergência",min_value=0),
