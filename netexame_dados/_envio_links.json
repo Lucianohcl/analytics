@@ -1,17 +1,4 @@
 {
- "e551beb6f7": {
-  "cid": "empresa_sucesso",
-  "tipo": "perdas",
-  "usuario": "Carlos Roberto",
-  "teste": false,
-  "sal": "4abf4b4cb6526852",
-  "hash": "86534f0c489cfc64423216c2dcd0938d65b68c36a9b1d10d65143b50dde0cae5",
-  "criado": "17/12/2026 09:24",
-  "ativo": true,
-  "erros": 0,
-  "n_envios": 1,
-  "ultimo_envio": "17/12/2026 09:28"
- },
  "5d3c6df651": {
   "cid": "empresa_sucesso",
   "tipo": "fornecedores",
@@ -24,5 +11,18 @@
   "erros": 0,
   "n_envios": 1,
   "ultimo_envio": "17/12/2026 12:36"
+ },
+ "a489d0a6c8": {
+  "cid": "empresa_sucesso",
+  "tipo": "perdas",
+  "usuario": "Carlos Roberto",
+  "teste": false,
+  "sal": "e935a3390d6b9802",
+  "hash": "dae623762c18fb053b3bf14d5dc2dfbee319142dce1f4ce27907bb93b2343481",
+  "criado": "17/12/2026 12:46",
+  "ativo": true,
+  "erros": 0,
+  "n_envios": 0,
+  "ultimo_envio": ""
  }
 }
