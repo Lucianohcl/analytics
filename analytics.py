@@ -5559,6 +5559,14 @@ def preparar_pedidos_forn(df):
     cols=["Fornecedor","Pedido","Produto","Qtd Pedida","Qtd Recebida","Qtd Divergencia","Motivo Divergencia","Data Prevista","Data Real","Data Pedido","Filial"]
     return d[cols].reset_index(drop=True),(f" ({desc} linha(s) descartada(s): confira Qtd Pedida e as datas dd/mm/aaaa)" if desc>0 else "")
 
+def _nk_pedido(df,cols):
+    """Chaves para comparar pedidos sem confundir 0123 com 123 (o arquivo salvo é lido como número e perde o zero da frente)."""
+    def _n(v):
+        t=str(v).strip()
+        if t.endswith(".0"): t=t[:-2]
+        return t.lstrip("0") if t.isdigit() else t
+    return [tuple(_n(v) for v in r) for r in df[cols].itertuples(index=False,name=None)]
+
 def acumular_pedidos_fornecedores(cid,d):
     """Acumula ao histórico os pedidos já validados (preparar_pedidos_forn): igual à importação por arquivo.
     Reenviar o mesmo Fornecedor+Pedido+Produto corrige a linha; pedido fechado sai da lista de abertos. Retorna (n_fechados, n_abertos)."""
@@ -5568,8 +5576,8 @@ def acumular_pedidos_fornecedores(cid,d):
     if hist is not None and not hist.empty:
         for c in ["Data Prevista","Data Real","Data Pedido"]:
             if c in hist.columns: hist[c]=pd.to_datetime(hist[c],errors="coerce")
-        k_novas=set(map(tuple,fech[chave].astype(str).values))
-        manter=~hist[chave].astype(str).apply(tuple,axis=1).isin(k_novas)
+        k_novas=set(_nk_pedido(fech,chave))
+        manter=~pd.Series(_nk_pedido(hist,chave),index=hist.index).isin(k_novas)
         acum=pd.concat([hist[manter],fech],ignore_index=True)
     else:
         acum=fech.copy()
@@ -5586,15 +5594,16 @@ def acumular_pedidos_fornecedores(cid,d):
         save_pedidos_fornecedores(cid,acum)
         save_scorecard_forn(cid,pd.DataFrame(linhas))
     ab_old=load_pedidos_abertos(cid)
-    if ab_old is not None and not ab_old.empty:
+    _tinha_ab=ab_old is not None and not ab_old.empty
+    if _tinha_ab:
         ab_old["Data Prevista"]=pd.to_datetime(ab_old["Data Prevista"],errors="coerce")
-        k_fora=set(map(tuple,acum[chave].astype(str).values))|set(map(tuple,ab[chave].astype(str).values))
-        ab_old=ab_old[~pd.Series(list(map(tuple,ab_old[chave].astype(str).values)),index=ab_old.index).isin(k_fora)]
+        k_fora=set(_nk_pedido(acum,chave))|set(_nk_pedido(ab,chave))
+        ab_old=ab_old[~pd.Series(_nk_pedido(ab_old,chave),index=ab_old.index).isin(k_fora)]
         ab=pd.concat([ab_old,ab],ignore_index=True)
     elif len(ab)>0 and not acum.empty:
-        k_fech=set(map(tuple,acum[chave].astype(str).values))
-        ab=ab[~pd.Series(list(map(tuple,ab[chave].astype(str).values)),index=ab.index).isin(k_fech)]
-    if len(ab)>0 or (ab_old is not None and not ab_old.empty): save_pedidos_abertos(cid,ab)
+        k_fech=set(_nk_pedido(acum,chave))
+        ab=ab[~pd.Series(_nk_pedido(ab,chave),index=ab.index).isin(k_fech)]
+    if len(ab)>0 or _tinha_ab: save_pedidos_abertos(cid,ab)
     return len(fech),len(ab)
 
 def _gh_nome_forn(cid): return f"{gid(cid)}_fornecedores_link.csv"
@@ -9933,6 +9942,15 @@ elif pg=="importar_fornecedores":
             st.dataframe(_pedidos_salvos_forn,use_container_width=True,hide_index=True)
         st.caption("📈 A variação do prazo por fornecedor (média, desvio e P90 do atraso) fica em 📦 Gestão de Compras › Configurar, no fim da página.")
 
+    _ab_lista=load_pedidos_abertos(st.session_state.cid) if st.session_state.cid else None
+    if _ab_lista is not None and not _ab_lista.empty:
+        with st.expander(f"📦 Pedidos em aberto, ainda não chegaram ({len(_ab_lista)} linha(s))"):
+            _ab_v=_ab_lista.copy()
+            for _c in ["Data Prevista","Data Pedido"]:
+                if _c in _ab_v.columns: _ab_v[_c]=pd.to_datetime(_ab_v[_c],errors="coerce").dt.strftime("%d/%m/%Y").fillna("")
+            _ab_v=_ab_v[[c for c in ["Fornecedor","Pedido","Produto","Qtd Pedida","Data Pedido","Data Prevista","Filial"] if c in _ab_v.columns]]
+            st.dataframe(_ab_v,use_container_width=True,hide_index=True)
+            st.caption("Quando a mercadoria chegar, envie de novo a mesma linha (mesmo Fornecedor, Pedido e Produto) com a Qtd Recebida e a Data Real: ela sai desta lista e entra nos indicadores. O Motor de Compras desconta estes pedidos da compra (precisa da Filial).")
     ui_link_envio_admin("fornecedores","pedidos de fornecedores","_f")
     st.stop()
 elif pg=="erp":
