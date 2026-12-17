@@ -5242,7 +5242,7 @@ def ui_congelamento():
             c2.selectbox("Valor",["(arquivo de vendas sem coluna Categoria)"],key="cg_val_x",disabled=True)
             val=None
         else:
-            val=c2.selectbox("Valor",ops,key=f"cg_val_{tp}")
+            val=c2.selectbox(tp,ops,key=f"cg_val_{tp}")   # o nome do campo acompanha o que foi escolhido em «Congelar por»
         dias=c3.number_input("Dias",min_value=1,max_value=90,value=7,step=1,key="cg_dias")
         c4.write(""); c4.write("")
         if c4.button("🧊 Congelar",key="cg_add",use_container_width=True) and val:
