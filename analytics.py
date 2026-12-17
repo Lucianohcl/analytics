@@ -5659,6 +5659,60 @@ def _gh_restaurar_forn(cid):
     except Exception:
         pass
 
+def listar_pedidos_forn(cid):
+    """Pedidos (Fornecedor+Pedido) já guardados, recebidos e em aberto, para o administrador escolher o que excluir."""
+    linhas=[]
+    for df,stt in ((load_pedidos_fornecedores(cid),"recebido"),(load_pedidos_abertos(cid),"em aberto")):
+        if df is not None and not df.empty:
+            g=df.groupby(["Fornecedor","Pedido"],dropna=False).size().reset_index(name="n")
+            for r in g.itertuples(index=False): linhas.append((str(r[0]),str(r[1]),stt,int(r[2])))
+    return linhas
+
+def excluir_pedidos_forn(cid,alvos):
+    """Remove os pedidos inteiros (Fornecedor+Pedido) do histórico, da lista de em aberto e do GitHub, e recalcula o scorecard.
+    Retorna (linhas_removidas, github_ok)."""
+    cols=["Fornecedor","Pedido"]
+    ks=set(_nk_pedido(pd.DataFrame(alvos,columns=cols),cols)); n=0
+    h=load_pedidos_fornecedores(cid)
+    if h is not None and not h.empty:
+        m=pd.Series(_nk_pedido(h,cols),index=h.index).isin(ks); n+=int(m.sum())
+        if m.any(): save_pedidos_fornecedores(cid,h[~m])
+        h=h[~m]
+    a=load_pedidos_abertos(cid)
+    if a is not None and not a.empty:
+        m2=pd.Series(_nk_pedido(a,cols),index=a.index).isin(ks); n+=int(m2.sum())
+        if m2.any(): save_pedidos_abertos(cid,a[~m2])
+    if h is None or h.empty:
+        p=path_scorecard_forn(cid)
+        if os.path.exists(p): os.remove(p)
+    else:
+        vazio=pd.DataFrame({c:pd.Series(dtype="object") for c in ["Fornecedor","Pedido","Produto","Qtd Pedida","Qtd Recebida","Qtd Divergencia","Motivo Divergencia","Data Prevista","Data Real","Data Pedido","Filial"]})
+        vazio["Data Real"]=pd.to_datetime(vazio["Data Real"])
+        acumular_pedidos_fornecedores(cid,vazio)   # só recalcula o scorecard em cima do que restou
+    gh_ok=True
+    b,_=_gh_ler(_gh_nome_forn(cid))
+    if b:
+        try:
+            g=pd.read_csv(io.BytesIO(b),sep=";",encoding="utf-8-sig",dtype=str).fillna("")
+            g=g[~pd.Series(_nk_pedido(g,cols),index=g.index).isin(ks)]
+            gh_ok=_gh_gravar(_gh_nome_forn(cid),g.to_csv(sep=";",index=False,encoding="utf-8-sig").encode("utf-8-sig"))
+        except Exception:
+            gh_ok=False
+    return n,gh_ok
+
+def _cb_excluir_forn(rot):
+    """Botão «Excluir os pedidos escolhidos» (roda antes da página redesenhar, por isso pode limpar a seleção)."""
+    cid=st.session_state.get("cid"); esc=st.session_state.get("forn_excluir_sel",[])
+    if st.session_state.get("forn_excluir_senha","")!=SENHA_MASTER:
+        msg=('d','❌ Senha master incorreta: nada foi excluído.')
+    elif not esc:
+        msg=('w','⚠️ Escolha pelo menos um pedido para excluir.')
+    else:
+        n,ok=excluir_pedidos_forn(cid,[rot[k] for k in esc if k in rot])
+        st.session_state["forn_excluir_sel"]=[]
+        msg=('s',f'✅ {n} linha(s) excluída(s). Prazo, Qualidade e OTIF foram recalculados.'+('' if ok else ' Atenção: não consegui atualizar o GitHub; o pedido pode voltar quando o app reiniciar.'))
+    st.session_state["forn_excluir_msg"]=msg
+
 def load_pedidos_fornecedores(cid):
     _gh_restaurar_forn(cid)
     p=path_pedidos_fornecedores(cid)
@@ -8397,7 +8451,7 @@ if _envio_tipo:
     st.markdown(f'<div class="al-s">Cliente: <b>{_nome_e}</b> · Responsável: <b>{_lk_e.get("usuario","")}</b></div>',unsafe_allow_html=True)
     if _envio_tipo=="fornecedores":
         st.markdown("#### 📦 Pedidos de compra e recebimento (fornecedores)")
-        st.markdown('<div class="al-i">Preencha <b>uma linha por produto do pedido</b>. Obrigatórios: <b>Fornecedor, Pedido, Produto, Qtd Pedida e Data Prevista (dd/mm/aaaa)</b>. '
+        st.markdown('<div class="al-i">Preencha <b>uma linha por produto do pedido</b>. Obrigatórios: <b>Fornecedor, Pedido, Produto, Qtd Pedida, Data do Pedido e Data Prevista (dd/mm/aaaa)</b>. '
                     'Quando a mercadoria chegar, preencha <b>Qtd Recebida</b>, <b>Qtd Divergencia</b> (quanto veio com defeito ou diferente) e <b>Data Real</b>. '
                     'Pedido que <b>ainda não chegou</b>: deixe a Data Real em branco (informe a Filial, para o sistema descontar da próxima compra). '
                     'Reenviar o mesmo Fornecedor + Pedido + Produto corrige a linha anterior. <b>Depois de digitar em uma célula, aperte Enter</b> (ou clique fora da tabela) antes de clicar em «Enviar pedidos».</div>',unsafe_allow_html=True)
@@ -8436,7 +8490,7 @@ if _envio_tipo:
                 "Qtd Divergencia":st.column_config.NumberColumn("Qtd com divergência",min_value=0),
                 "Motivo Divergencia":st.column_config.SelectboxColumn("Motivo da divergência",options=["Quebra","Vencimento","Defeito","Produto errado","Outro"]),
                 "Data Prevista":st.column_config.TextColumn("Data Prevista (dd/mm/aaaa)"),"Data Real":st.column_config.TextColumn("Data Real (vazio = não chegou)"),
-                "Data Pedido":st.column_config.TextColumn("Data do Pedido (opcional)"),
+                "Data Pedido":st.column_config.TextColumn("Data do Pedido (dd/mm/aaaa)"),
                 "Filial":(st.column_config.SelectboxColumn("Filial",options=_fils_f) if _fils_f else st.column_config.TextColumn("Filial"))})
         if st.button("📤 Enviar pedidos",key="envio_forn_enviar",use_container_width=True):
             _xf=_ed_f.copy(); _xf=_xf[_xf["Produto"].fillna("").astype(str).str.strip()!=""]
@@ -8444,7 +8498,11 @@ if _envio_tipo:
                 _ph_f.markdown('<div class="al-w">⚠️ Nada para enviar: preencha pelo menos Fornecedor, Pedido e Produto de uma linha. Se você acabou de digitar, aperte Enter na célula e clique em Enviar de novo.</div>',unsafe_allow_html=True)
             else:
                 _nf,_mf=preparar_pedidos_forn(_xf)
-                if _nf.empty:
+                if (not _nf.empty) and _nf["Data Pedido"].isna().any():
+                    _ph_f.markdown(f'<div class="al-d">❌ Falta a Data do Pedido (dd/mm/aaaa) em {int(_nf["Data Pedido"].isna().sum())} linha(s). Preencha e envie de novo; nada foi enviado.</div>',unsafe_allow_html=True)
+                elif (not _nf.empty) and (_nf["Data Real"]>pd.Timestamp(datetime.utcnow()-pd.Timedelta(hours=3)).normalize()).any():
+                    _ph_f.markdown(f'<div class="al-d">❌ A Data Real é a data em que a mercadoria <b>chegou</b> e não pode ser futura ({int((_nf["Data Real"]>pd.Timestamp(datetime.utcnow()-pd.Timedelta(hours=3)).normalize()).sum())} linha(s)). Se o pedido ainda não chegou, deixe a Data Real em <b>branco</b>. Nada foi enviado.</div>',unsafe_allow_html=True)
+                elif _nf.empty:
                     _ph_f.markdown(f'<div class="al-d">❌ Nenhuma linha válida{_mf}. Cada linha precisa de Fornecedor, Pedido, Produto, Qtd Pedida maior que zero e Data Prevista (dd/mm/aaaa).</div>',unsafe_allow_html=True)
                 else:
                     _nfe,_nab=acumular_pedidos_fornecedores(_cid_e,_nf)
@@ -10011,6 +10069,16 @@ elif pg=="importar_fornecedores":
             _ab_v=_ab_v[[c for c in ["Fornecedor","Pedido","Produto","Qtd Pedida","Data Pedido","Data Prevista","Filial"] if c in _ab_v.columns]]
             st.dataframe(_ab_v,use_container_width=True,hide_index=True)
             st.caption("Quando a mercadoria chegar, envie de novo a mesma linha (mesmo Fornecedor, Pedido e Produto) com a Qtd Recebida e a Data Real: ela sai desta lista e entra nos indicadores. O Motor de Compras desconta estes pedidos da compra (precisa da Filial).")
+    _msg_ex=st.session_state.pop("forn_excluir_msg",None)
+    if _msg_ex: st.markdown(f'<div class="al-{_msg_ex[0]}">{_msg_ex[1]}</div>',unsafe_allow_html=True)
+    _lst_ex=listar_pedidos_forn(st.session_state.cid) if st.session_state.cid else []
+    if _lst_ex:
+        with st.expander("🗑️ Excluir pedidos (erro de digitação ou teste)"):
+            st.caption("Remove o pedido inteiro (todas as linhas dele) do histórico, da lista de em aberto e do que está guardado no GitHub. Depois, Prazo, Qualidade e OTIF são recalculados. Para só corrigir um valor não precisa excluir: envie de novo a mesma linha pelo link.")
+            _rot_ex={f"{f} · pedido {p} · {s} · {n} linha(s)":(f,p) for f,p,s,n in _lst_ex}
+            st.multiselect("Pedidos a excluir",list(_rot_ex.keys()),key="forn_excluir_sel")
+            st.text_input("Senha master",type="password",key="forn_excluir_senha")
+            st.button("🗑️ Excluir os pedidos escolhidos",key="forn_excluir_btn",use_container_width=True,on_click=_cb_excluir_forn,args=(_rot_ex,))
     ui_link_envio_admin("fornecedores","pedidos de fornecedores","_f")
     st.stop()
 elif pg=="erp":
