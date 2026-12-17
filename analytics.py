@@ -5551,11 +5551,12 @@ def preparar_pedidos_forn(df):
     prev,_=_dt("Data Prevista"); real,real_txt=_dt("Data Real"); ped,_=_dt("Data Pedido")
     d["Data Prevista"]=prev; d["Data Real"]=real; d["Data Pedido"]=ped
     d["Filial"]=d["Filial"].fillna("").astype(str).str.strip() if "Filial" in d.columns else ""
+    d["Motivo Divergencia"]=d["Motivo Divergencia"].fillna("").astype(str).str.strip().replace({"nan":"","None":""}) if "Motivo Divergencia" in d.columns else ""
     n0=len(d)
     ok=d["Data Prevista"].notna()&d["Qtd Pedida"].notna()&(d["Qtd Pedida"]>0)&~(real.isna()&(real_txt!=""))
     d=d[ok]
     desc=n0-len(d)
-    cols=["Fornecedor","Pedido","Produto","Qtd Pedida","Qtd Recebida","Qtd Divergencia","Data Prevista","Data Real","Data Pedido","Filial"]
+    cols=["Fornecedor","Pedido","Produto","Qtd Pedida","Qtd Recebida","Qtd Divergencia","Motivo Divergencia","Data Prevista","Data Real","Data Pedido","Filial"]
     return d[cols].reset_index(drop=True),(f" ({desc} linha(s) descartada(s): confira Qtd Pedida e as datas dd/mm/aaaa)" if desc>0 else "")
 
 def acumular_pedidos_fornecedores(cid,d):
@@ -8331,7 +8332,7 @@ if _envio_tipo:
                     'Quando a mercadoria chegar, preencha <b>Qtd Recebida</b>, <b>Qtd Divergencia</b> (quanto veio com defeito ou diferente) e <b>Data Real</b>. '
                     'Pedido que <b>ainda não chegou</b>: deixe a Data Real em branco (informe a Filial, para o sistema descontar da próxima compra). '
                     'Reenviar o mesmo Fornecedor + Pedido + Produto corrige a linha anterior. <b>Depois de digitar em uma célula, aperte Enter</b> (ou clique fora da tabela) antes de clicar em «Enviar pedidos».</div>',unsafe_allow_html=True)
-        _cols_f=["Fornecedor","Pedido","Produto","Qtd Pedida","Qtd Recebida","Qtd Divergencia","Data Prevista","Data Real","Data Pedido","Filial"]
+        _cols_f=["Fornecedor","Pedido","Produto","Qtd Pedida","Qtd Recebida","Qtd Divergencia","Motivo Divergencia","Data Prevista","Data Real","Data Pedido","Filial"]
         _df_f=None
         if _lk_e.get("teste"):
             _pf_f=load_pedidos_fornecedores(_cid_e)
@@ -8343,10 +8344,11 @@ if _envio_tipo:
                 for _c in ["Data Prevista","Data Real","Data Pedido"]: _pf_f[_c]=_pf_f[_c].dt.strftime("%d/%m/%Y").fillna("")
                 for _c in ["Fornecedor","Pedido","Produto"]: _pf_f[_c]=_pf_f[_c].astype(str)
                 if "Filial" not in _pf_f.columns: _pf_f["Filial"]=None
+                if "Motivo Divergencia" not in _pf_f.columns: _pf_f["Motivo Divergencia"]=None
                 _df_f=_pf_f[_cols_f].reset_index(drop=True)
                 st.markdown(f'<div class="al-w">🧪 Link de TESTE: a tabela veio preenchida com as {len(_df_f)} linhas mais recentes das {_tot_f} já salvas.</div>',unsafe_allow_html=True)
         if _df_f is None:
-            _df_f=pd.DataFrame({"Fornecedor":[""]*5,"Pedido":[""]*5,"Produto":[""]*5,"Qtd Pedida":[None]*5,"Qtd Recebida":[None]*5,"Qtd Divergencia":[None]*5,
+            _df_f=pd.DataFrame({"Fornecedor":[""]*5,"Pedido":[""]*5,"Produto":[""]*5,"Qtd Pedida":[None]*5,"Qtd Recebida":[None]*5,"Qtd Divergencia":[None]*5,"Motivo Divergencia":[None]*5,
                                 "Data Prevista":[""]*5,"Data Real":[""]*5,"Data Pedido":[""]*5,"Filial":[None]*5})
         _fils_f=set()
         try:
@@ -8363,6 +8365,7 @@ if _envio_tipo:
             column_config={"Fornecedor":st.column_config.TextColumn("Fornecedor"),"Pedido":st.column_config.TextColumn("Pedido"),"Produto":st.column_config.TextColumn("Produto"),
                 "Qtd Pedida":st.column_config.NumberColumn("Qtd Pedida",min_value=0),"Qtd Recebida":st.column_config.NumberColumn("Qtd Recebida",min_value=0),
                 "Qtd Divergencia":st.column_config.NumberColumn("Qtd com divergência",min_value=0),
+                "Motivo Divergencia":st.column_config.SelectboxColumn("Motivo da divergência",options=["Quebra","Vencimento","Defeito","Produto errado","Outro"]),
                 "Data Prevista":st.column_config.TextColumn("Data Prevista (dd/mm/aaaa)"),"Data Real":st.column_config.TextColumn("Data Real (vazio = não chegou)"),
                 "Data Pedido":st.column_config.TextColumn("Data do Pedido (opcional)"),
                 "Filial":(st.column_config.SelectboxColumn("Filial",options=_fils_f) if _fils_f else st.column_config.TextColumn("Filial"))})
