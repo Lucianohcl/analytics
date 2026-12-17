@@ -8618,11 +8618,7 @@ if _envio_tipo:
         # ── Pedidos em aberto: o cliente só informa a chegada (Qtd Recebida e Data Real), sem digitar o pedido de novo ──
         _ab_c=load_pedidos_abertos(_cid_e)
         if _ab_c is not None and not _ab_c.empty:
-            st.markdown("---")
-            st.markdown("#### 📥 Pedidos em aberto — informar a chegada")
-            st.markdown('<div class="al-i">Estes pedidos ainda não chegaram. Quando a mercadoria chegar, preencha só a <b>Qtd Recebida</b> e a <b>Data Real</b> (data da chegada, dd/mm/aaaa) na linha do pedido, aperte Enter e clique em «Enviar chegadas». '
-                        'Se houve quebra, vencimento ou defeito, preencha também a <b>Qtd com divergência</b> e o <b>Motivo</b>. '
-                        'Chegou só uma parte e ainda vem o resto? Preencha a Qtd Recebida e <b>deixe a Data Real vazia</b>: o pedido continua em aberto, só com o que falta chegar. Se foi a última entrega, preencha a Data Real: o pedido fecha.</div>',unsafe_allow_html=True)
+
             _cols_ch=["Fornecedor","Pedido","Produto","Qtd Pedida","Qtd Recebida","Qtd Divergencia","Motivo Divergencia","Data Real","Data Prevista","Data Pedido","Filial"]
             _dch=_ab_c.copy()
             for _c in ["Fornecedor","Pedido","Produto"]: _dch[_c]=_dch[_c].astype(str)
@@ -8639,13 +8635,17 @@ if _envio_tipo:
             _ph_ch=st.container()
             _msg_ch=st.session_state.pop("_forn_ch_msg",None)
             if _msg_ch: _ph_ch.markdown(_msg_ch,unsafe_allow_html=True)
-            _ed_ch=st.data_editor(_dch,num_rows="fixed",hide_index=True,use_container_width=True,key=f"envio_forn_chegada_{_lid_e}_{_n_ch}",
+            _exp=st.expander(f"📥 Pedidos em aberto — informar a chegada ({len(_ab_c)} linha(s))",expanded=(_msg_ch is not None))
+            _exp.markdown('<div class="al-i">Estes pedidos ainda não chegaram. Quando a mercadoria chegar, preencha só a <b>Qtd Recebida</b> e a <b>Data Real</b> (data da chegada, dd/mm/aaaa) na linha do pedido, aperte Enter e clique em «Enviar chegadas». '
+                        'Se houve quebra, vencimento ou defeito, preencha também a <b>Qtd com divergência</b> e o <b>Motivo</b>. '
+                        'Chegou só uma parte e ainda vem o resto? Preencha a Qtd Recebida e <b>deixe a Data Real vazia</b>: o pedido continua em aberto, só com o que falta chegar. Se foi a última entrega, preencha a Data Real: o pedido fecha.</div>',unsafe_allow_html=True)
+            _ed_ch=_exp.data_editor(_dch,num_rows="fixed",hide_index=True,use_container_width=True,key=f"envio_forn_chegada_{_lid_e}_{_n_ch}",
                 disabled=["Fornecedor","Pedido","Produto","Qtd Pedida","Data Prevista","Data Pedido","Filial"],
                 column_config={"Qtd Pedida":st.column_config.NumberColumn("Qtd Pedida"),"Qtd Recebida":st.column_config.NumberColumn("Qtd Recebida",min_value=0),
                     "Qtd Divergencia":st.column_config.NumberColumn("Qtd com divergência",min_value=0),
                     "Motivo Divergencia":st.column_config.SelectboxColumn("Motivo da divergência",options=["Quebra","Vencimento","Defeito","Produto errado","Outro"]),
                     "Data Real":st.column_config.TextColumn("Data Real (dd/mm/aaaa)"),"Data Prevista":st.column_config.TextColumn("Data Prevista"),"Data Pedido":st.column_config.TextColumn("Data do Pedido")})
-            if st.button("📥 Enviar chegadas",key="envio_forn_chegada_enviar",use_container_width=True):
+            if _exp.button("📥 Enviar chegadas",key="envio_forn_chegada_enviar",use_container_width=True):
                 _xc=_ed_ch.copy()
                 _real_txt=_xc["Data Real"].fillna("").astype(str).str.strip()
                 _rec_n=pd.to_numeric(_xc["Qtd Recebida"],errors="coerce").fillna(0)
