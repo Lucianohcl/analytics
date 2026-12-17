@@ -12,17 +12,17 @@
   "n_envios": 1,
   "ultimo_envio": "17/12/2026 09:28"
  },
- "fb11ad8267": {
+ "5d3c6df651": {
   "cid": "empresa_sucesso",
   "tipo": "fornecedores",
   "usuario": "Pedro Santos",
   "teste": false,
-  "sal": "b1f9f5bf63841b39",
-  "hash": "9c7e0cf43fa978ae910812858faffd3bba53cbf7bde9476582c99145c4cedfd6",
-  "criado": "17/12/2026 11:52",
+  "sal": "e6e0f24e3bfa0024",
+  "hash": "75551252397c05012d52fdf94d274e90612dcdba7de56d4157baecf8d4527d92",
+  "criado": "17/12/2026 12:22",
   "ativo": true,
   "erros": 0,
-  "n_envios": 1,
-  "ultimo_envio": "17/12/2026 11:56"
+  "n_envios": 0,
+  "ultimo_envio": ""
  }
 }
