@@ -14407,6 +14407,8 @@ alternativo, não o principal.
         _fatores_validos=[v["pess" if cenario=="Pessimista" else "otim"] for v in _fatores_mc_cen.values() if v.get("n_erros",0)>=3]
         _fator_txt=f" | Fator médio (Monte Carlo, por conta): ×{np.mean(_fatores_validos):.2f}" if _fatores_validos else " | Fator: ×0.85-1.15 (reserva)"
     col_info.markdown(f'<div class="al-i">📌 Cenário: <b>{cenario}</b> | {n_m} meses projetados{_fator_txt}</div>',unsafe_allow_html=True)
+    if cenario!="Base":
+        st.caption("Cenários de estresse: mostram o pior e o melhor resultado que o histórico de erros de cada conta indica, com todas as contas no extremo ao mesmo tempo. Use para se preparar nos dois lados.")
     if col_rst.button("🔄 Resetar tudo",key="rst_all",use_container_width=True):
         st.session_state.fp_edicoes[chave_cen]={}
         st.rerun()
