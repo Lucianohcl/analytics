@@ -8740,6 +8740,18 @@ if _envio_tipo:
                 _dl=load_envio_links(); _r=_dl.get(_lid_e)
                 if _r: _r["n_envios"]=int(_r.get("n_envios",0))+1; _r["ultimo_envio"]=(datetime.utcnow()-pd.Timedelta(hours=3)).strftime("%d/%m/%Y %H:%M"); save_envio_links(_dl)
                 _ph_e.markdown(f'<div class="al-s">✅ {len(_novo_e)} baixa(s) enviada(s) com sucesso{_msg_e}. Obrigado! Você pode fechar esta página ou enviar mais.</div>',unsafe_allow_html=True)
+    # ── Já enviados: baixas já salvas, só para consulta ──
+    try:
+        _hp=load_perdas(_cid_e)
+        if _hp is not None and not _hp.empty:
+            _tot_hp=len(_hp); _hp=_hp.sort_values("Data",ascending=False).head(50).copy()
+            _hp["Data"]=_hp["Data"].dt.strftime("%d/%m/%Y")
+            _ch_hp=[c for c in ["Produto","Filial","Data","Quantidade","Motivo","Valor"] if c in _hp.columns]
+            with st.expander(f"✅ Já enviados — baixas já salvas ({_tot_hp} linha(s))"):
+                st.caption(f"Só para consulta: as {len(_hp)} mais recentes. Para corrigir uma baixa, envie de novo na tabela de cima (mesmo Produto, Filial, Data e Motivo).")
+                st.dataframe(_hp[_ch_hp].reset_index(drop=True),hide_index=True,use_container_width=True)
+    except Exception:
+        pass
     st.stop()
 
 # SIDEBAR — botões simples sem HTML wrapper
