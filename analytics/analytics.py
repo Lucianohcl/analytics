@@ -13991,6 +13991,12 @@ elif pg=="cenarios":
         st.session_state[_cache_key_mc_cen]=_fatores_mc_calc
 
     _fatores_mc_cen=st.session_state[_cache_key_mc_cen]
+    # Conta de CUSTO/DESPESA: custo maior é PIOR. No pessimista o custo sobe e no otimista desce (antes subia nos dois sentidos junto com a receita,
+    # e o cenário "otimista" saía com lucro menor que o "pessimista").
+    _CONTAS_CUSTO_CEN={"impostos sobre vendas","devoluções de vendas","CMV (custo da mercadoria vendida)","despesas comerciais","despesas administrativas",
+        "despesas financeiras líquidas","despesas com depreciações e amortizações","despesas não operacionais","provisão para imposto de renda",
+        "provisão para contribuição social","Disponibilidades Saida"}
+    _fatores_mc_cen={c:({**v,"pess":v["otim"],"otim":v["pess"]} if c in _CONTAS_CUSTO_CEN else v) for c,v in _fatores_mc_cen.items()}
 
     # Session state para edições
     if "fp_edicoes" not in st.session_state: st.session_state.fp_edicoes={}
