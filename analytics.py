@@ -4756,13 +4756,13 @@ def save_vendas_recentes(cid,novo):
 
 def path_alerta_previsao(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_alerta_previsao__{_sufixo_filial_compras(filial)}.json")
 
-def save_alerta_previsao(cid,filial,pct,n_prev,n_tot,d_base,d_atual,com_vr):
+def save_alerta_previsao(cid,filial,pct,n_prev,n_tot,d_base,d_atual,com_vr,lista=None):
     """Guarda o resultado da última comparação do Motor (% de produtos com falha de previsão) para o aviso."""
     try:
         import json
         with open(path_alerta_previsao(cid,filial),"w",encoding="utf-8") as f:
             json.dump({"pct":float(pct),"n_prev":int(n_prev),"n_tot":int(n_tot),
-                       "base":pd.Timestamp(d_base).strftime("%d/%m/%Y"),"atual":pd.Timestamp(d_atual).strftime("%d/%m/%Y"),"com_vr":bool(com_vr)},f)
+                       "base":pd.Timestamp(d_base).strftime("%d/%m/%Y"),"atual":pd.Timestamp(d_atual).strftime("%d/%m/%Y"),"com_vr":bool(com_vr),"lista":(lista or [])[:300]},f)
     except Exception:
         pass
 
@@ -8385,6 +8385,51 @@ def ui_alertas_envio(cid):
                 if not _ult.startswith(hoje):
                     _txt=f"último envio: {_ult}" if _ult else "nenhum envio registrado ainda"
                     st.markdown(f'<div class="al-w">🔔 <b>{_rot}: nenhum envio hoje</b> ({_txt}).</div>',unsafe_allow_html=True)
+    except Exception:
+        pass
+
+def ui_alertas_semana(cid,df_res,filial=None):
+    """Quadro 'Alertas da semana' (só informativo): produtos perto de virar 'Comprar agora' e produtos com a venda desviando da previsão. Padrão desligado."""
+    try:
+        d=load_alertas_envio(); k=gid(cid); r=dict(d.get(k,{}).get("semana",{}))
+        on=bool(r.get("on",False)); dias=int(r.get("dias",7)); desv=int(r.get("desvio",30))
+        with st.expander("📬 Alertas da semana (perto de Comprar agora e venda desviando)"):
+            st.caption("Ligado, o painel lista os produtos que merecem uma olhada do comprador. É só aviso: não muda nada no plano. Vale só para este cliente.")
+            _c1,_c2,_c3=st.columns(3)
+            n_on=_c1.toggle("Ligar os alertas",value=on,key=f"alerta_sem_on_{k}")
+            n_dias=int(_c2.number_input("Avisar quando faltarem até (dias) para Comprar agora",min_value=1,max_value=60,value=dias,step=1,key=f"alerta_sem_dias_{k}"))
+            n_desv=int(_c3.number_input("Venda desviando mais de (%)",min_value=5,max_value=300,value=desv,step=5,key=f"alerta_sem_desv_{k}"))
+            if (n_on,n_dias,n_desv)!=(on,dias,desv):
+                d=dict(d); d[k]=dict(d.get(k,{})); d[k]["semana"]={"on":n_on,"dias":n_dias,"desvio":n_desv}
+                save_alertas_envio(d)
+        if not n_on: return
+        # 1) perto de Comprar agora: hoje está OK, mas a cobertura chega no mínimo em poucos dias
+        if df_res is not None and not df_res.empty and {"Status","CoberturaDias","MinDias"}.issubset(df_res.columns):
+            x=df_res[df_res["Status"].astype(str).str.endswith("OK")].copy()
+            x["Faltam (dias)"]=(pd.to_numeric(x["CoberturaDias"],errors="coerce")-pd.to_numeric(x["MinDias"],errors="coerce")).round(0)
+            x=x[(x["Faltam (dias)"]>0)&(x["Faltam (dias)"]<=n_dias)].sort_values("Faltam (dias)")
+            if x.empty:
+                st.markdown(f'<div class="al-s">✅ Nenhum produto a {n_dias} dia(s) ou menos de virar Comprar agora.</div>',unsafe_allow_html=True)
+            else:
+                st.markdown(f'<div class="al-w">⏳ <b>{len(x)} produto(s) a até {n_dias} dia(s) de virar Comprar agora.</b> Vale conferir lead time e fornecedor antes.</div>',unsafe_allow_html=True)
+                _cx=[c for c in ["Produto","Filial","Fornecedor","Classe","EstoqueAtual","CoberturaDias","MinDias","Faltam (dias)","LeadTimeDias"] if c in x.columns]
+                with st.expander(f"Ver os {len(x)} produto(s) perto de Comprar agora"):
+                    st.dataframe(x[_cx].reset_index(drop=True),hide_index=True,use_container_width=True)
+        # 2) venda desviando da previsão (última comparação entre rodadas do Motor)
+        _p=path_alerta_previsao(cid,filial)
+        if os.path.exists(_p):
+            with open(_p,encoding="utf-8") as f: _j=json.load(f)
+            _l=pd.DataFrame(_j.get("lista") or [])
+            if not _l.empty:
+                _l=_l[_l["Desvio"].abs()>=n_desv].copy()
+                if _l.empty:
+                    st.markdown(f'<div class="al-s">✅ Nenhum produto com a venda desviando mais de {n_desv}% da previsão (comparação de {_j.get("base","")} a {_j.get("atual","")}).</div>',unsafe_allow_html=True)
+                else:
+                    _l=_l.sort_values("Desvio",key=lambda s_:-s_.abs())
+                    st.markdown(f'<div class="al-w">📉 <b>{len(_l)} produto(s) com a venda desviando mais de {n_desv}% da previsão</b> (comparação de {_j.get("base","")} a {_j.get("atual","")}). Pode não pedir mudança agora, mas vale acompanhar.</div>',unsafe_allow_html=True)
+                    _l=_l.rename(columns={"Previsto":"Venda prevista (un)","Real":"Venda real (un)","Desvio":"Desvio (%)"})
+                    with st.expander(f"Ver os {len(_l)} produto(s) com venda desviando"):
+                        st.dataframe(_l.reset_index(drop=True),hide_index=True,use_container_width=True)
     except Exception:
         pass
 
@@ -23307,7 +23352,16 @@ elif pg=="compras":
                         _qfc=_t["Quem falhou"]
                         _n_ok=int(_cp.str.startswith("✅").sum()); _n_for=int(_qfc.str.contains("Fornecedor").sum()); _n_prev=int(_qfc.str.contains("Previsão").sum()); _n_perd=int(_qfc.str.contains("Perdas").sum())
                         _n_est=int(_qfc.str.contains("Estoque").sum())
-                        save_alerta_previsao(st.session_state.cid,st.session_state.get("compras_filial_sel"),_n_prev/max(1,len(_t))*100,_n_prev,len(_t),_d_base,_d_atual,bool(_vr.notna().any()))
+                        _lst_prev=[]
+                        try:
+                            for _, _rw in _t[_t["Quem falhou"].astype(str).str.contains("Previsão")].iterrows():
+                                _pv=float(_rw["Venda prevista no período"]); _rl=_rw["Venda real no período"]
+                                if pd.isna(_rl): _rl=_rw["Consumo real estimado (un)"]
+                                if pd.notna(_pv) and pd.notna(_rl) and _pv>0:
+                                    _lst_prev.append({"Produto":str(_rw["Produto"]),"Fornecedor":str(_rw.get("Fornecedor","") or ""),"Previsto":float(_pv),"Real":float(_rl),"Desvio":round((float(_rl)-_pv)/_pv*100,0)})
+                        except Exception:
+                            _lst_prev=[]
+                        save_alerta_previsao(st.session_state.cid,st.session_state.get("compras_filial_sel"),_n_prev/max(1,len(_t))*100,_n_prev,len(_t),_d_base,_d_atual,bool(_vr.notna().any()),_lst_prev)
                         _h1,_h2,_h3,_h4,_h5=st.columns(5)
                         mc(_h1,"✅ Dentro do esperado",str(_n_ok),"g","a previsão acertou")
                         mc(_h2,"🚚 Falha do fornecedor",str(_n_for),"r","atrasou ou entregou menos")
@@ -26071,6 +26125,7 @@ elif pg=="gestao_estoque":
     df_res=df_cal_gs=df_morto_gs=None
     if st.session_state.cid:
         df_res,df_cal_gs,df_morto_gs=load_resultado_compras_plano(st.session_state.cid,filial_sel_ge)
+        ui_alertas_semana(st.session_state.cid,df_res,filial_sel_ge)
         # Regra: o consolidado nunca pode ter parado que nenhuma filial mostre. Com a filial escolhida, o Capital Parado
         # vem SEMPRE da fatia dela no arquivo consolidado (fonte única); só usa o arquivo da filial se não houver consolidado novo.
         if filial_sel_ge and filial_sel_ge!="(Todas as filiais)":
