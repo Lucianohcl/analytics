@@ -8302,6 +8302,47 @@ def _ordenar_cronologico(df):
     df=df.sort_values("_ord").drop(columns=["_ord"]).reset_index(drop=True)
     return df
 
+SUBTOTAIS_DERIVADOS={"receita líquida","lucro bruto","margem contrib","lucro operacional","lucro líquido","EBITDA",
+    "margem bruta %","margem contrib %","margem op %","margem líquida %","EBITDA %",
+    "ativo circ","ativo total","pass circ","pass total","PL",
+    "liquidez corrente","liquidez imediata","ROE","kanitz","PMR","PMP","PME","ciclo de caixa","giro estoque","ICD",
+    "saldo período","saldo acumulado"}
+
+def derivar_subtotais_projetados(valores,df_hist):
+    """Subtotais, totais e indicadores projetados = FÓRMULA das contas projetadas (mesma calcular() do histórico), nunca previsão direta.
+    valores = {campo: lista de meses}. Devolve só os subtotais presentes em `valores`, recalculados. Conta sem projeção fica no último valor real."""
+    try:
+        contas={c:list(v) for c,v in valores.items() if c not in SUBTOTAIS_DERIVADOS and c in df_hist.columns and v}
+        if not contas: return {}
+        n=max(len(v) for v in contas.values())
+        d=pd.concat([df_hist.iloc[[-1]].copy()]*n,ignore_index=True)
+        for c,v in contas.items():
+            v=[float(x) if x is not None else 0.0 for x in v]; v=v+[v[-1]]*(n-len(v))
+            d[c]=pd.Series(v[:n],dtype=float).values
+        out=calcular(d)
+        res={}
+        for c in SUBTOTAIS_DERIVADOS:
+            if c in valores and c in out.columns:
+                sr=pd.to_numeric(out[c],errors="coerce")
+                if c=="saldo acumulado":
+                    _h=pd.to_numeric(df_hist["saldo acumulado"],errors="coerce").dropna() if "saldo acumulado" in df_hist.columns else pd.Series(dtype=float)
+                    sr=pd.to_numeric(out["saldo período"],errors="coerce").fillna(0).cumsum()+(float(_h.iloc[-1]) if len(_h) else 0.0)
+                _ant=list(valores[c])
+                res[c]=[float(x) if pd.notna(x) else (float(_ant[i]) if i<len(_ant) and _ant[i] is not None else 0.0) for i,x in enumerate(sr)]
+        return res
+    except Exception:
+        return {}
+
+def aplicar_subtotais_derivados(projs,df_hist):
+    """Aplica derivar_subtotais_projetados em um dicionário de projeções (cópia rasa de cada item alterado)."""
+    try:
+        _der=derivar_subtotais_projetados({c:p.get("valores",[]) for c,p in projs.items()},df_hist)
+        for c,v in _der.items():
+            projs[c]=dict(projs[c]); projs[c]["valores"]=v; projs[c]["modelo"]="Soma das contas"
+    except Exception:
+        pass
+    return projs
+
 def get_df_filial(filial=None):
     """Como get_df(), mas ciente de Filial. Sem Filial no banco (cliente antigo) ou filial=None,
     comportamento idêntico ao get_df() de sempre."""
@@ -13618,6 +13659,7 @@ elif pg=="ml":
         if _nao_conectados:
             st.markdown('<div class="al-w">⚠️ <b>'+str(len(_nao_conectados))+' conta(s) não geraram projeção nessa '
                 'rodada:</b><br>'+"<br>".join(_nao_conectados)+'</div>',unsafe_allow_html=True)
+        projs=aplicar_subtotais_derivados(projs,df)   # subtotais = soma das contas projetadas
         st.session_state.projecoes=projs
         st.session_state["projecoes_filial_atual"]=filial_sel_mlp2
         if st.session_state.cid:
@@ -13626,7 +13668,7 @@ elif pg=="ml":
         addlog(f"ML: {len(projs)} campos × {n_m} meses")
 
     if st.session_state.projecoes:
-        projs=st.session_state.projecoes
+        projs=aplicar_subtotais_derivados(dict(st.session_state.projecoes),df)
 
         TH_ML=dict(plot_bgcolor="white",paper_bgcolor="white",
             font=dict(color="#6B7280",size=10,family="Inter"),
@@ -14155,7 +14197,7 @@ alternativo, não o principal.
                                 'indicam caixa negativo em algum momento do horizonte projetado.</div>',
                                 unsafe_allow_html=True)
 
-    def get_proj(campo):
+    def _get_conta(campo):
         base=[]
         if campo in projs:
             if "Pessimista" in cenario:
@@ -14182,6 +14224,18 @@ alternativo, não o principal.
         for i,v_edit in edicoes.items():
             if 0<=int(i)<len(base): base[int(i)]=v_edit
         return base
+
+    def get_proj(campo):
+        # Subtotais, totais e indicadores = FÓRMULA das contas do próprio cenário (base, pessimista ou otimista, com as edições):
+        # a DRE, o Balanço e os indicadores sempre fecham com a soma das contas.
+        if campo in SUBTOTAIS_DERIVADOS and campo in projs:
+            _v_ct={c:_get_conta(c) for c in projs if c not in SUBTOTAIS_DERIVADOS}
+            _dv=derivar_subtotais_projetados({**_v_ct,campo:projs[campo]["valores"]},df)
+            if campo in _dv:
+                _b=list(_dv[campo])
+                if len(_b)<n_m and len(_b)>0: _b=_b+[_b[-1]]*(n_m-len(_b))
+                return _b[:n_m]
+        return _get_conta(campo)
 
     def painel_edicao(campos_editaveis):
         st.divider()
