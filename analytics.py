@@ -22844,6 +22844,7 @@ elif pg=="compras":
                 _aviso_est=aviso_estoque_desatualizado(st.session_state.cid,st.session_state.get("compras_filial_sel"))
                 pass   # o aviso de estoque desatualizado agora aparece no topo da aba Resultado
                 aviso_previsao(st.session_state.cid,st.session_state.get("compras_filial_sel"))
+                ui_alertas_semana(st.session_state.cid,df_res_compras,st.session_state.get("compras_filial_sel"))
                 _n_ab_sf=mapa_pedidos_abertos(st.session_state.cid,st.session_state.get("compras_filial_sel"))[1]
                 if _n_ab_sf>0: st.markdown(f'<div class="al-w">⚠️ {_n_ab_sf} pedido(s) em aberto no arquivo de fornecedores <b>sem a coluna Filial</b>: eles <b>não foram descontados</b> da necessidade de compra. Informe a Filial no arquivo para o Motor considerar a mercadoria a caminho.</div>',unsafe_allow_html=True)
 
@@ -26125,7 +26126,6 @@ elif pg=="gestao_estoque":
     df_res=df_cal_gs=df_morto_gs=None
     if st.session_state.cid:
         df_res,df_cal_gs,df_morto_gs=load_resultado_compras_plano(st.session_state.cid,filial_sel_ge)
-        ui_alertas_semana(st.session_state.cid,df_res,filial_sel_ge)
         # Regra: o consolidado nunca pode ter parado que nenhuma filial mostre. Com a filial escolhida, o Capital Parado
         # vem SEMPRE da fatia dela no arquivo consolidado (fonte única); só usa o arquivo da filial se não houver consolidado novo.
         if filial_sel_ge and filial_sel_ge!="(Todas as filiais)":
