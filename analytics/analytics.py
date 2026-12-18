@@ -4124,6 +4124,29 @@ def calcular_indice_sazonal_calendario(df, produto_col, data_col, metrica_col, m
         st.session_state["_derivar_erro"]=repr(_e_der)
         return {}
 
+def prazos_cenario_sentido_forcado(df_hist,projs,fatores,nome):
+    """PMR, PME, PMP, Giro de Estoque e Ciclo de Caixa nos cenários: parte da Base (contas sem fator) e move cada prazo só no sentido de piorar (Pessimista) ou melhorar (Otimista).
+    Assim o Ciclo de Caixa fica sempre Pessimista > Base > Otimista. A largura vem do erro medido de cada indicador (Monte Carlo)."""
+    if nome not in ("Pessimista","Otimista"): return {}
+    try:
+        _ct={c:list(p["valores"]) for c,p in projs.items() if c not in SUBTOTAIS_DERIVADOS and p.get("valores")}
+        _ind={c:list(projs[c]["valores"]) for c in ("PMR","PME","PMP","giro estoque") if c in projs}
+        _dv=derivar_subtotais_projetados({**_ct,**_ind},df_hist)
+        _pior_alto={"PMR","PME"}
+        _pess=(nome=="Pessimista")
+        out={}
+        for c in ("PMR","PME","PMP","giro estoque"):
+            if c not in _dv: continue
+            _f=fatores.get(c,{}); _a=abs(float(_f.get("otim",1.15))-float(_f.get("pess",0.85)))/2
+            _sobe=((c in _pior_alto)==_pess)
+            out[c]=[v*(1+_a if _sobe else 1-_a) for v in _dv[c]]
+        if all(k in out for k in ("PMR","PME","PMP")):
+            out["ciclo de caixa"]=[r+e-p for r,e,p in zip(out["PMR"],out["PME"],out["PMP"])]
+        return out
+    except Exception as _e_pz:
+        st.session_state["_derivar_erro"]="prazos: "+repr(_e_pz)
+        return {}
+
 def calcular_indice_promocao_calendario(df, produto_col, data_col, metrica_col, meses_alvo):
     """Diferente da Sazonalidade (que usa a MÉDIA de vários anos — recompensa
     consistência, um padrão que se repete sempre), Promoção usa o MÁXIMO
@@ -14001,7 +14024,7 @@ elif pg=="cenarios":
         "provisão para contribuição social","Disponibilidades Saida",
         "contas a pagar de fornecedores saldo","Passivos Financeiros","Outros PC","Passivo NC"}
     _fatores_mc_cen={c:({**v,"pess":v["otim"],"otim":v["pess"]} if c in _CONTAS_CUSTO_CEN else v) for c,v in _fatores_mc_cen.items()}
-    st.warning("DIAGNÓSTICO — Fornecedores: "+str(_fatores_mc_cen.get("contas a pagar de fornecedores saldo"))+" | erro derivar: "+str(st.session_state.get("_derivar_erro","nenhum até agora")))
+
 
     # Session state para edições
     if "fp_edicoes" not in st.session_state: st.session_state.fp_edicoes={}
@@ -14237,6 +14260,12 @@ alternativo, não o principal.
         return base
 
     def get_proj(campo):
+        if campo in ("PMR","PME","PMP","giro estoque","ciclo de caixa") and ("Pessimista" in cenario or "Otimista" in cenario) and campo in projs:
+            _pz=prazos_cenario_sentido_forcado(df,projs,_fatores_mc_cen,"Pessimista" if "Pessimista" in cenario else "Otimista")
+            if campo in _pz:
+                _bz=list(_pz[campo])
+                if len(_bz)<n_m and len(_bz)>0: _bz=_bz+[_bz[-1]]*(n_m-len(_bz))
+                return _bz[:n_m]
         # Subtotais, totais e indicadores = FÓRMULA das contas do próprio cenário (base, pessimista ou otimista, com as edições):
         # a DRE, o Balanço e os indicadores sempre fecham com a soma das contas.
         if campo in SUBTOTAIS_DERIVADOS and campo in projs:
@@ -14921,6 +14950,8 @@ alternativo, não o principal.
                         _ct_sc={_c:[_v*(_fatores_mc_cen.get(_c,{}).get("pess",1-var_pct/100) if nome_cenario=="Pessimista" else (_fatores_mc_cen.get(_c,{}).get("otim",1+var_pct/100) if nome_cenario=="Otimista" else 1.0)) for _v in _p["valores"]] for _c,_p in projs.items() if _c not in SUBTOTAIS_DERIVADOS}
                         _dv_ind=derivar_subtotais_projetados({**_ct_sc,_campo_ind:projs[_campo_ind]["valores"]},df)
                         _base_ind=list(_dv_ind.get(_campo_ind,[v*_f_ind for v in projs[_campo_ind]["valores"]]))
+                        _pz_ind=prazos_cenario_sentido_forcado(df,projs,_fatores_mc_cen,nome_cenario)
+                        if _campo_ind in _pz_ind: _base_ind=list(_pz_ind[_campo_ind])
                         if len(_base_ind)<n_m and len(_base_ind)>0:
                             _base_ind=_base_ind+[_base_ind[-1]]*(n_m-len(_base_ind))
                         elif len(_base_ind)>n_m:
