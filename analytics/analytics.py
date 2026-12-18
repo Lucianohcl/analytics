@@ -13959,7 +13959,9 @@ elif pg=="cenarios":
     # UMA VEZ, em cache (por Filial), pra não rodar 2.000 simulações ×
     # dezenas de contas toda vez que a página atualiza.
     # ═══════════════════════════════════════════════════════════
-    _cache_key_mc_cen=f"cen_mc_fatores__{filial_sel_cen}"
+    # A chave inclui uma "assinatura" das projeções: se a Validação/Projeções forem refeitas, os fatores são recalculados (antes ficavam presos na primeira vez da sessão).
+    _assin_mc_cen=abs(hash(tuple((str(_c),len(_p.get("valores",[])),round(sum(float(_x) for _x in _p.get("valores",[]) if _x is not None),0)) for _c,_p in sorted(projs.items(),key=lambda _kv:str(_kv[0])))))%10**8
+    _cache_key_mc_cen=f"cen_mc_fatores__{filial_sel_cen}__{_assin_mc_cen}"
     if _cache_key_mc_cen not in st.session_state:
         _fatores_mc_calc={}
         for _campo_mc_calc in projs.keys():
@@ -13995,7 +13997,8 @@ elif pg=="cenarios":
     # e o cenário "otimista" saía com lucro menor que o "pessimista").
     _CONTAS_CUSTO_CEN={"impostos sobre vendas","devoluções de vendas","CMV (custo da mercadoria vendida)","despesas comerciais","despesas administrativas",
         "despesas financeiras líquidas","despesas com depreciações e amortizações","despesas não operacionais","provisão para imposto de renda",
-        "provisão para contribuição social","Disponibilidades Saida"}
+        "provisão para contribuição social","Disponibilidades Saida",
+        "contas a pagar de fornecedores saldo","Passivos Financeiros","Outros PC","Passivo NC"}
     _fatores_mc_cen={c:({**v,"pess":v["otim"],"otim":v["pess"]} if c in _CONTAS_CUSTO_CEN else v) for c,v in _fatores_mc_cen.items()}
 
     # Session state para edições
@@ -14056,7 +14059,7 @@ assim.
 **Por que isso é metodologicamente mais rigoroso que uma banda fixa (ex.: ±15%)**: uma banda fixa aplica o
 mesmo percentual de incerteza a qualquer conta, independentemente do quão previsível ou volátil ela realmente
 é. A simulação de Monte Carlo, por usar o erro **empírico e específico** de cada conta, produz uma faixa de
-confiança proporcional ao comportamento real observado — contas historicamente estáveis geram faixas
+incerteza proporcional ao comportamento real observado — contas historicamente estáveis geram faixas
 estreitas; contas historicamente voláteis geram faixas largas. Isso é conceitualmente equivalente a uma
 distribuição empírica de erro, sem impor suposições paramétricas (como normalidade) que podem não se sustentar
 em séries financeiras reais.
@@ -14149,7 +14152,7 @@ alternativo, não o principal.
                         "P90 (otimista)":[fmt(v) for v in _p90_mc],
                     }),use_container_width=True,hide_index=True)
 
-                    st.caption("A faixa entre P10 e P90 representa onde o valor real tem boa chance de cair, "
+                    st.caption("A faixa entre P10 e P90 mostra a variação de cenário dessa conta, "
                         "com base no comportamento histórico real do erro dessa conta — não uma suposição de "
                         "±15%.")
 
@@ -14912,7 +14915,10 @@ alternativo, não o principal.
                             _f_ind=_fatores_mc_cen.get(_campo_ind,{}).get("otim",1+var_pct/100)
                         else:
                             _f_ind=1.0
-                        _base_ind=[v*_f_ind for v in projs[_campo_ind]["valores"]]
+                        # Indicador = FÓRMULA das contas do próprio cenário (igual à tela), não a previsão direta do indicador vezes o fator
+                        _ct_sc={_c:[_v*(_fatores_mc_cen.get(_c,{}).get("pess",1-var_pct/100) if nome_cenario=="Pessimista" else (_fatores_mc_cen.get(_c,{}).get("otim",1+var_pct/100) if nome_cenario=="Otimista" else 1.0)) for _v in _p["valores"]] for _c,_p in projs.items() if _c not in SUBTOTAIS_DERIVADOS}
+                        _dv_ind=derivar_subtotais_projetados({**_ct_sc,_campo_ind:projs[_campo_ind]["valores"]},df)
+                        _base_ind=list(_dv_ind.get(_campo_ind,[v*_f_ind for v in projs[_campo_ind]["valores"]]))
                         if len(_base_ind)<n_m and len(_base_ind)>0:
                             _base_ind=_base_ind+[_base_ind[-1]]*(n_m-len(_base_ind))
                         elif len(_base_ind)>n_m:
