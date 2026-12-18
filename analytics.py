@@ -4120,7 +4120,8 @@ def calcular_indice_sazonal_calendario(df, produto_col, data_col, metrica_col, m
             if _lista:
                 indices[mes]=sum(_lista)/len(_lista)
         return indices
-    except Exception:
+    except Exception as _e_der:
+        st.session_state["_derivar_erro"]=repr(_e_der)
         return {}
 
 def calcular_indice_promocao_calendario(df, produto_col, data_col, metrica_col, meses_alvo):
@@ -14000,6 +14001,7 @@ elif pg=="cenarios":
         "provisão para contribuição social","Disponibilidades Saida",
         "contas a pagar de fornecedores saldo","Passivos Financeiros","Outros PC","Passivo NC"}
     _fatores_mc_cen={c:({**v,"pess":v["otim"],"otim":v["pess"]} if c in _CONTAS_CUSTO_CEN else v) for c,v in _fatores_mc_cen.items()}
+    st.warning("DIAGNÓSTICO — Fornecedores: "+str(_fatores_mc_cen.get("contas a pagar de fornecedores saldo"))+" | erro derivar: "+str(st.session_state.get("_derivar_erro","nenhum até agora")))
 
     # Session state para edições
     if "fp_edicoes" not in st.session_state: st.session_state.fp_edicoes={}
