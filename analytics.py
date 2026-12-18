@@ -8675,6 +8675,21 @@ if _envio_tipo:
                         st.session_state["_forn_ch_msg"]=(f'<div class="al-s">✅ Chegada registrada: {_nfe} linha(s) fechada(s)'+(f' e {_npar} com chegada parcial (continuam em aberto, só com o que falta)' if _npar>0 else '')+f'. Ainda em aberto: {_nab} linha(s). Obrigado!</div>')
                         st.session_state["_forn_ch_n"]=_n_ch+1
                         st.rerun()
+        # ── Já enviados: pedidos já recebidos (fechados), só para consulta ──
+        try:
+            _hf=load_pedidos_fornecedores(_cid_e)
+            if _hf is not None and not _hf.empty:
+                _hf=_hf.copy(); _hf["_dr"]=pd.to_datetime(_hf["Data Real"],errors="coerce") if "Data Real" in _hf.columns else pd.NaT
+                _hf=_hf.sort_values("_dr",ascending=False)
+                _ch_h=[c for c in ["Fornecedor","Pedido","Produto","Qtd Pedida","Qtd Recebida","Qtd Divergencia","Motivo Divergencia","Data Prevista","Data Real","Filial"] if c in _hf.columns]
+                _tot_h=len(_hf); _hf=_hf.head(50)
+                for _c in ["Data Prevista","Data Real"]:
+                    if _c in _hf.columns: _hf[_c]=pd.to_datetime(_hf[_c],errors="coerce").dt.strftime("%d/%m/%Y").fillna("")
+                with st.expander(f"✅ Já enviados — pedidos já recebidos ({_tot_h} linha(s))"):
+                    st.caption(f"Só para consulta: os {len(_hf)} mais recentes. Para corrigir um pedido, envie de novo na tabela de cima (mesmo Fornecedor, Pedido e Produto).")
+                    st.dataframe(_hf[_ch_h].reset_index(drop=True),hide_index=True,use_container_width=True)
+        except Exception:
+            pass
         st.stop()
     st.markdown("#### 📉 Perdas e baixas de estoque")
     st.markdown('<div class="al-i">Preencha uma linha por baixa (quebra, vencimento, furto ou avaria). Obrigatórios: <b>Produto, Data (dd/mm/aaaa) e Quantidade</b>. '
