@@ -15396,10 +15396,10 @@ elif pg=="simular_cenarios":
         mc(_q4,"Necessidade de capital de giro (pico)",(fmt(abs(_pico_cg)) if _pico_cg<0 else "R$ 0"),"neg" if _pico_cg<0 else "pos","dinheiro preso para sustentar a mudança")
         mc(_q5,"Mês de maior aperto",(meses_sim[int(np.argmin(_cum_cg))] if _pico_cg<0 else "—"),"","quando o capital de giro mais segura caixa")
         mc(_q6,"Capital de giro ao final",fmt(_cg_tot),"neg" if _cg_tot<0 else "pos",f"efeito acumulado nos {n_m} meses")
-        st.caption("**Como ler:** crescer prende dinheiro em contas a receber e em estoque (os fornecedores financiam uma parte). "
-            "**Necessidade de capital de giro (pico)** é o maior valor de caixa preso em algum momento do período para sustentar a mudança simulada — é o fôlego de caixa que a empresa precisa ter. "
-            "**Mês de maior aperto** é o mês em que esse caixa preso chega ao máximo. "
-            "**Capital de giro ao final** é o efeito no último mês; se for igual ao pico, o caixa preso ainda estava no ponto mais alto ao fim do período. A simulação não projeta além do horizonte mostrado.")
+        st.markdown('<div class="al-i"><b>Como ler:</b> crescer prende dinheiro em contas a receber e em estoque (os fornecedores financiam uma parte). '
+            '<br><b>Necessidade de capital de giro (pico):</b> o maior valor de caixa preso em algum momento do período para sustentar a mudança simulada — é o fôlego de caixa que a empresa precisa ter. '
+            '<br><b>Mês de maior aperto:</b> o mês em que esse caixa preso chega ao máximo. '
+            '<br><b>Capital de giro ao final:</b> o efeito no último mês; se for igual ao pico, o caixa preso ainda estava no ponto mais alto ao fim do período. A simulação não projeta além do horizonte mostrado.</div>',unsafe_allow_html=True)
         _tab3=[]
         for _lb,_ix in (("Total Entradas",0),("(-) Total Saídas",1),("= Saldo do Período (acumulado)",2),("= Saldo de caixa ao final",3)):
             _tab3.append({"Linha":_lb,"Base":fmt(_f0[_ix]),"Simulado":fmt(_f1[_ix]),"Diferença R$":fmt(_f1[_ix]-_f0[_ix]),"Diferença %":(fmt(safe(_f1[_ix]-_f0[_ix],abs(_f0[_ix]))*100,"pct") if _f0[_ix] else "—")})
