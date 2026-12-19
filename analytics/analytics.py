@@ -8409,7 +8409,7 @@ def dre_series(d):
     return {"rb":rb,"imp":imp,"dev":dev,"rl":rl,"cmv":cmv,"lb":lb,"dc":dc,"da":da,"dfn":dfn,"dep":dep,"lo":lo,
             "nop":[rno[i]-dno[i] for i in R],"irc":[ir[i]+cs[i] for i in R],"ll":ll,"ebitda":ebt,"lair":lair}
 
-def simular_dre(base,rec_pct,segue,ajuste):
+def simular_dre(base,rec_pct,segue,ajuste,somar=None):
     """Aplica a simulação sobre as contas de um cenário. Contas que 'seguem a receita' mantêm a proporção que já têm sobre a Receita bruta
     (AV% mês a mês); as demais ficam no valor do cenário. `ajuste` = variação % opcional por conta. IR/CSLL acompanham o lucro antes do IR."""
     n=len(base[SIM_RB]); rb0=[float(x) for x in base[SIM_RB]]
@@ -8419,6 +8419,7 @@ def simular_dre(base,rec_pct,segue,ajuste):
         b=[float(x) for x in base[c]]; aj=1+float(ajuste.get(c,0.0))/100.0
         if c in segue: sim[c]=[(rb[i]*(b[i]/rb0[i]) if rb0[i]!=0 else b[i])*aj for i in range(n)]
         else: sim[c]=[b[i]*aj for i in range(n)]
+        if somar and c in somar: sim[c]=[sim[c][i]+float(somar[c]) for i in range(n)]
     d0=dre_series(base); ds=dre_series({**base,**sim,SIM_IRCS[0]:base[SIM_IRCS[0]],SIM_IRCS[1]:base[SIM_IRCS[1]]})
     for c in SIM_IRCS:
         b=[float(x) for x in base[c]]; aj=1+float(ajuste.get(c,0.0))/100.0
@@ -15256,15 +15257,17 @@ elif pg=="simular_cenarios":
 
     sec("⚙️ Premissas da simulação")
     rec_pct=st.slider("Receita bruta — variação sobre a Base (%)",-30.0,30.0,10.0,0.5,key="sim_rec_pct")
-    segue_sim=set(); ajuste_sim={}
-    with st.expander("Como cada conta reage à receita (já vem com um padrão sugerido)"):
-        st.caption("'Acompanha a receita' = a conta mantém a mesma proporção que já tem sobre a Receita bruta (AV%), mês a mês. Sem marcar, a conta fica no valor da Base. "
-            "O ajuste extra (%) mexe só naquela conta (ex.: CMV −2%). IR/CSLL acompanham o lucro antes do IR (mesma alíquota efetiva da Base).")
-        for _c,_lbl in SIM_CONTAS:
-            _a,_b,_d=st.columns([3,2,2])
-            _a.markdown(_lbl)
-            if _b.checkbox("Acompanha a receita",value=(_c in SIM_SEGUE_PADRAO),key=f"sim_seg_{_c}"): segue_sim.add(_c)
-            ajuste_sim[_c]=_d.number_input("Ajuste extra (%)",-100.0,100.0,0.0,1.0,key=f"sim_aj_{_c}",label_visibility="collapsed")
+    segue_sim=set(SIM_SEGUE_PADRAO)
+    _c1,_c2=st.columns(2)
+    fix_pct=_c1.slider("Despesas fixas — administrativas, financeiras e depreciação (%)",-30.0,50.0,0.0,0.5,key="sim_fix_pct")
+    cmv_pct=_c2.slider("CMV — reajuste do custo do fornecedor, além da receita (%)",-20.0,20.0,0.0,0.5,key="sim_cmv_pct")
+    _c3,_c4=st.columns(2)
+    rno_add=_c3.number_input("Receitas não operacionais (+R$ por mês)",-10000000.0,10000000.0,0.0,1000.0,key="sim_rno_add")
+    dno_add=_c4.number_input("Despesas não operacionais (+R$ por mês)",-10000000.0,10000000.0,0.0,1000.0,key="sim_dno_add")
+    st.caption("Impostos, devoluções, CMV e despesas comerciais acompanham a receita (mesma proporção da Base, mês a mês). IR/CSLL acompanham o lucro antes do IR. "
+        "Com todos os controles em zero, o resultado é igual à Base.")
+    ajuste_sim={"despesas administrativas":fix_pct,"despesas financeiras líquidas":fix_pct,"despesas com depreciações e amortizações":fix_pct,"CMV (custo da mercadoria vendida)":cmv_pct}
+    somar_sim={"receitas não operacionais":rno_add,"despesas não operacionais":dno_add}
 
     _cont_sim=[SIM_RB]+[_c for _c,_l in SIM_CONTAS]+list(SIM_IRCS)
     def _base_cenario_sim(nome):
@@ -15279,17 +15282,18 @@ elif pg=="simular_cenarios":
     res_sim={}
     for _sc in ("Pessimista","Base","Otimista"):
         _b=_base_cenario_sim(_sc)
-        res_sim[_sc]={"orig":dre_series(_b),"sim":dre_series({**_b,**simular_dre(_b,rec_pct,segue_sim,ajuste_sim)})}
+        res_sim[_sc]={"orig":dre_series(_b),"sim":dre_series({**_b,**simular_dre(_b,rec_pct,segue_sim,ajuste_sim,somar_sim)})}
     _o,_s=res_sim["Base"]["orig"],res_sim["Base"]["sim"]
     ll0,ll1=sum(_o["ll"]),sum(_s["ll"]); rb0_,rb1_=sum(_o["rb"]),sum(_s["rb"]); dl=ll1-ll0
     sec("📊 Resultado da simulação")
-    st.markdown(f'<div class="al-i">Com a receita bruta <b>{rec_pct:+.1f}%</b>, o lucro líquido dos próximos <b>{n_m} meses</b> '
+    _txt_prem=", ".join([f"a receita bruta <b>{rec_pct:+.1f}%</b>"]+([f"as despesas fixas <b>{fix_pct:+.1f}%</b>"] if fix_pct else [])+([f"o CMV <b>{cmv_pct:+.1f}%</b>"] if cmv_pct else [])+([f"receitas não operacionais <b>{fmt(rno_add)}/mês</b>"] if rno_add else [])+([f"despesas não operacionais <b>{fmt(dno_add)}/mês</b>"] if dno_add else []))
+    st.markdown(f'<div class="al-i">Com {_txt_prem}, o lucro líquido dos próximos <b>{n_m} meses</b> '
         f'{"sobe" if dl>=0 else "cai"} <b>{fmt(abs(dl))}</b>'+(f' (<b>{dl/abs(ll0)*100:+.1f}%</b> sobre a Base)' if ll0 else '')+
         f': de <b>{fmt(ll0)}</b> para <b>{fmt(ll1)}</b>.</div>',unsafe_allow_html=True)
     _k1,_k2,_k3,_k4=st.columns(4)
     mc(_k1,"Receita bruta (acumulada)",fmt(rb1_),"",f"{fmt(rb1_-rb0_)} vs Base")
     mc(_k2,"Lucro líquido — Base",fmt(ll0),"pos" if ll0>=0 else "neg","cenário Base atual")
-    mc(_k3,"Lucro líquido — Simulado",fmt(ll1),"pos" if ll1>=0 else "neg",f"receita {rec_pct:+.1f}%")
+    mc(_k3,"Lucro líquido — Simulado",fmt(ll1),"pos" if ll1>=0 else "neg","com as premissas acima")
     mc(_k4,"Diferença no lucro",fmt(dl),"pos" if dl>=0 else "neg",(f"{dl/abs(ll0)*100:+.1f}% sobre a Base" if ll0 else ""))
 
     sec(f"📋 DRE acumulada ({n_m} meses) — Base × Simulado")
