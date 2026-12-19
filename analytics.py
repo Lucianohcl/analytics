@@ -15400,29 +15400,7 @@ elif pg=="simular_cenarios":
             '<br><b>Necessidade de capital de giro (pico):</b> o maior valor de caixa preso em algum momento do período para sustentar a mudança simulada — é o fôlego de caixa que a empresa precisa ter. '
             '<br><b>Mês de maior aperto:</b> o mês em que esse caixa preso chega ao máximo. '
             '<br><b>Capital de giro ao final:</b> o efeito no último mês; se for igual ao pico, o caixa preso ainda estava no ponto mais alto ao fim do período. A simulação não projeta além do horizonte mostrado.</div>',unsafe_allow_html=True)
-        with st.expander("🔎 Necessidade total de caixa (inclui despesas)"):
-            _dif_ac=[]; _a0=_a1=0.0
-            for _i in range(n_m):
-                _a0+=res_fc["Base"]["orig"][0][_i]-res_fc["Base"]["orig"][1][_i]; _a1+=res_fc["Base"]["sim"][0][_i]-res_fc["Base"]["sim"][1][_i]
-                _dif_ac.append(_a1-_a0)
-            _pico_t=min(_dif_ac) if _dif_ac else 0.0; _ip=int(np.argmin(_dif_ac)) if _dif_ac else 0
-            _do,_ds=res_sim["Base"]["orig"],res_sim["Base"]["sim"]
-            _k=_ip+1 if _pico_t<0 else 0
-            def _dsum(_ks,_sg): return _sg*sum(_ds[_kk][_j]-_do[_kk][_j] for _kk in _ks for _j in range(_k))
-            _cg_m=(_cum_cg[_ip] if _pico_t<0 else 0.0)
-            _rec_m=_dsum(("rb","rno"),1.0); _desp_m=_dsum(("dc","da","dfn","dno"),-1.0); _out_m=_dsum(("imp","dev","cmv","irc"),-1.0)
-            _x1,_x2,_x3=st.columns(3)
-            mc(_x1,"Maior necessidade de caixa",(fmt(abs(_pico_t)) if _pico_t<0 else "R$ 0"),"neg" if _pico_t<0 else "pos","pior ponto da diferença de caixa")
-            mc(_x2,"Mês do pior ponto",(meses_sim[_ip] if _pico_t<0 else "—"),"","")
-            mc(_x3,"Capital de giro até esse mês",(fmt(_cg_m) if _pico_t<0 else "—"),"neg" if _cg_m<0 else "","caixa preso em prazos")
-            _y1,_y2,_y3=st.columns(3)
-            mc(_y1,"Despesas a mais (acumulado)",(fmt(_desp_m) if _pico_t<0 else "—"),"neg" if _desp_m<0 else "","comerciais, administrativas, financeiras e não operacionais")
-            mc(_y2,"Receita a mais (acumulado)",(fmt(_rec_m) if _pico_t<0 else "—"),"pos" if _rec_m>0 else "","entradas a mais")
-            mc(_y3,"CMV, impostos e IR (acumulado)",(fmt(_out_m) if _pico_t<0 else "—"),"neg" if _out_m<0 else "","acompanham a receita")
-            st.markdown('<div class="al-i"><b>Como ler:</b> mostra tudo que muda o caixa em relação ao Base, até o pior mês. '
-                '<br>Maior necessidade de caixa = capital de giro + despesas a mais + receita a mais + CMV, impostos e IR. '
-                '<br>Se nada for alterado, todos os valores ficam zerados. Se você aumenta despesas, elas são pagas todo mês e a necessidade cresce na mesma proporção. '
-                '<br>Se aumenta a receita, entra mais caixa, mas CMV, impostos e capital de giro também crescem.</div>',unsafe_allow_html=True)
+
         _tab3=[]
         for _lb,_ix in (("Total Entradas",0),("(-) Total Saídas",1),("= Saldo do Período (acumulado)",2),("= Saldo de caixa ao final",3)):
             _tab3.append({"Linha":_lb,"Base":fmt(_f0[_ix]),"Simulado":fmt(_f1[_ix]),"Diferença R$":fmt(_f1[_ix]-_f0[_ix]),"Diferença %":(fmt(safe(_f1[_ix]-_f0[_ix],abs(_f0[_ix]))*100,"pct") if _f0[_ix] else "—")})
