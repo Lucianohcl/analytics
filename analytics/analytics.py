@@ -8435,6 +8435,40 @@ def fluxo_simulado(ent0,sai0,dre_o,dre_s):
     s1=[sai0[i]+sum(dre_s[k][i]-dre_o[k][i] for k in ("imp","dev","cmv","dc","da","dfn","irc","dno")) for i in range(n)]
     return e1,s1
 
+def dias_capital_giro(df):
+    """Prazos médios (PMR, PME, PMP) = média dos últimos 12 meses reais do histórico; 0 se não existirem."""
+    _o={}
+    for _c in ("PMR","PME","PMP"):
+        try:
+            _s=pd.to_numeric(df[_c],errors="coerce").replace([np.inf,-np.inf],np.nan).dropna().tail(12) if _c in df.columns else pd.Series(dtype=float)
+            _m=float(_s.mean()) if len(_s) else 0.0
+        except Exception: _m=0.0
+        _o[_c]=_m if 0<=_m<=365 else 0.0
+    return _o
+
+def _janela_saldo(delta,w):
+    """Saldo gerado por uma variação mensal: o saldo de um mês guarda os últimos `w` meses (w pode ser fracionado) da variação."""
+    out=[]
+    for i in range(len(delta)):
+        tot=0.0; rest=float(w); j=0
+        while rest>1e-9 and i-j>=0:
+            tot+=min(1.0,rest)*delta[i-j]; rest-=1.0; j+=1
+        out.append(tot)
+    return out
+
+def fluxo_simulado_cg(ent0,sai0,dre_o,dre_s,dias):
+    """Como fluxo_simulado, mas considerando o capital de giro da mudança simulada: contas a receber (PMR sobre a receita líquida) e estoque (PME sobre o CMV)
+    seguram caixa quando crescem; fornecedores (PMP sobre o CMV) devolvem parte. Só a diferença da simulação entra; o fluxo-base não muda."""
+    e1,s1=fluxo_simulado(ent0,sai0,dre_o,dre_s)
+    n=len(ent0)
+    d_rl=[dre_s["rl"][i]-dre_o["rl"][i] for i in range(n)]; d_cmv=[dre_s["cmv"][i]-dre_o["cmv"][i] for i in range(n)]
+    ar=_janela_saldo(d_rl,dias.get("PMR",0.0)/30.4167); es=_janela_saldo(d_cmv,dias.get("PME",0.0)/30.0); fo=_janela_saldo(d_cmv,dias.get("PMP",0.0)/30.4167)
+    cg=[]
+    for i in range(n):
+        d_ar=ar[i]-(ar[i-1] if i else 0.0); d_es=es[i]-(es[i-1] if i else 0.0); d_fo=fo[i]-(fo[i-1] if i else 0.0)
+        e1[i]-=d_ar; s1[i]+=d_es-d_fo; cg.append(-d_ar-d_es+d_fo)
+    return e1,s1,cg
+
 def fatores_mc_cenarios(projs,filial,var_pct=15):
     """Fator Monte Carlo (pess/otim) por conta, mesma regra da página Cenários: erro real com sinal da Validação, 2.000 sorteios, distância do P90
     espelhada; sem 3 erros usa ±var_pct. Contas de custo/despesa/passivo têm pess e otim invertidos."""
@@ -15335,17 +15369,21 @@ elif pg=="simular_cenarios":
             _f=1.0 if _nome=="Base" else fatores_sim.get(_c,{}).get("pess" if _nome=="Pessimista" else "otim",1.0)
             return [_x*_f for _x in _v]
         res_fc={}
+        _dias_cg=dias_capital_giro(df)
         for _sc in ("Pessimista","Base","Otimista"):
             _e0=[_x+_ev_m_fc for _x in _serie_fc("Disponibilidades entradas",_sc)]; _s0=_serie_fc("Disponibilidades Saida",_sc)
-            _e1,_s1=fluxo_simulado(_e0,_s0,res_sim[_sc]["orig"],res_sim[_sc]["sim"])
-            res_fc[_sc]={"orig":(_e0,_s0),"sim":(_e1,_s1)}
+            _e1,_s1,_cg1=fluxo_simulado_cg(_e0,_s0,res_sim[_sc]["orig"],res_sim[_sc]["sim"],_dias_cg)
+            res_fc[_sc]={"orig":(_e0,_s0),"sim":(_e1,_s1),"cg":_cg1}
         def _fc_tot(_par):
             _e,_s=_par; _sp=[_e[i]-_s[i] for i in range(n_m)]
             return sum(_e),sum(_s),sum(_sp),_si_fc+sum(_sp)
         _f0,_f1=_fc_tot(res_fc["Base"]["orig"]),_fc_tot(res_fc["Base"]["sim"])
         _dsa=_f1[3]-_f0[3]
+        _cg_tot=sum(res_fc["Base"]["cg"])
         st.markdown(f'<div class="al-i">Com essas premissas, o saldo de caixa ao final dos <b>{n_m} meses</b> '
-            f'{"sobe" if _dsa>=0 else "cai"} <b>{fmt(abs(_dsa))}</b>: de <b>{fmt(_f0[3])}</b> para <b>{fmt(_f1[3])}</b>.</div>',unsafe_allow_html=True)
+            f'{"sobe" if _dsa>=0 else "cai"} <b>{fmt(abs(_dsa))}</b>: de <b>{fmt(_f0[3])}</b> para <b>{fmt(_f1[3])}</b>. '
+            f'O lucro muda <b>{fmt(dl)}</b>; o caixa muda <b>{fmt(_dsa)}</b>, porque o capital de giro (contas a receber, estoque e fornecedores) '
+            f'{"segura" if _cg_tot<0 else "libera"} <b>{fmt(abs(_cg_tot))}</b> de caixa.</div>',unsafe_allow_html=True)
         _q1,_q2,_q3=st.columns(3)
         mc(_q1,"Saldo final — Base",fmt(_f0[3]),"pos" if _f0[3]>=0 else "neg","cenário Base atual")
         mc(_q2,"Saldo final — Simulado",fmt(_f1[3]),"pos" if _f1[3]>=0 else "neg","com as premissas acima")
@@ -15353,6 +15391,7 @@ elif pg=="simular_cenarios":
         _tab3=[]
         for _lb,_ix in (("Total Entradas",0),("(-) Total Saídas",1),("= Saldo do Período (acumulado)",2),("= Saldo de caixa ao final",3)):
             _tab3.append({"Linha":_lb,"Base":fmt(_f0[_ix]),"Simulado":fmt(_f1[_ix]),"Diferença R$":fmt(_f1[_ix]-_f0[_ix]),"Diferença %":(fmt(safe(_f1[_ix]-_f0[_ix],abs(_f0[_ix]))*100,"pct") if _f0[_ix] else "—")})
+        _tab3.append({"Linha":"   do qual: capital de giro","Base":"—","Simulado":fmt(_cg_tot),"Diferença R$":fmt(_cg_tot),"Diferença %":""})
         st.dataframe(pd.DataFrame(_tab3),hide_index=True,use_container_width=True)
         _tab4=[]
         for _sc in ("Pessimista","Base","Otimista"):
@@ -15368,7 +15407,8 @@ elif pg=="simular_cenarios":
                 "Diferença":[fmt(_sa1[i]-_sa0[i]) for i in range(n_m)]}),hide_index=True,use_container_width=True)
         st.caption("Fluxo em regime de caixa, a partir do fluxo projetado de cada cenário: as entradas sobem a diferença da receita (e das receitas não operacionais); "
             "as saídas sobem a diferença de impostos, devoluções, CMV, despesas (comerciais, administrativas e financeiras), IR/CSLL e despesas não operacionais. "
-            "A depreciação não é caixa e não entra. Mesma faixa de Monte Carlo dos cenários (estresse).")
+            "A depreciação não é caixa e não entra. Capital de giro: contas a receber (PMR) e estoque (PME) seguram caixa quando crescem; fornecedores (PMP) devolvem uma parte. "
+            f"Prazos usados (média dos últimos 12 meses): PMR {_dias_cg['PMR']:.0f} d, PME {_dias_cg['PME']:.0f} d, PMP {_dias_cg['PMP']:.0f} d. Mesma faixa de Monte Carlo dos cenários (estresse).")
     else:
         st.caption("Fluxo de Caixa indisponível: faltam as projeções de entradas e saídas (gere em 🔮 Projeções ML).")
     with st.expander("📅 Ver mês a mês (Receita e Lucro líquido, cenário Base)"):
