@@ -15399,7 +15399,7 @@ elif pg=="simular_cenarios":
         st.caption("**Como ler:** crescer prende dinheiro em contas a receber e em estoque (os fornecedores financiam uma parte). "
             "**Necessidade de capital de giro (pico)** é o maior valor de caixa preso em algum momento do período para sustentar a mudança simulada — é o fôlego de caixa que a empresa precisa ter. "
             "**Mês de maior aperto** é o mês em que esse caixa preso chega ao máximo. "
-            "**Capital de giro ao final** é o efeito acumulado no último mês; se for igual ao pico, o aperto ainda não parou de crescer dentro do período e pode continuar além dele.")
+            "**Capital de giro ao final** é o efeito no último mês; se for igual ao pico, o caixa preso ainda estava no ponto mais alto ao fim do período. A simulação não projeta além do horizonte mostrado.")
         _tab3=[]
         for _lb,_ix in (("Total Entradas",0),("(-) Total Saídas",1),("= Saldo do Período (acumulado)",2),("= Saldo de caixa ao final",3)):
             _tab3.append({"Linha":_lb,"Base":fmt(_f0[_ix]),"Simulado":fmt(_f1[_ix]),"Diferença R$":fmt(_f1[_ix]-_f0[_ix]),"Diferença %":(fmt(safe(_f1[_ix]-_f0[_ix],abs(_f0[_ix]))*100,"pct") if _f0[_ix] else "—")})
