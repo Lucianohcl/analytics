@@ -15400,6 +15400,19 @@ elif pg=="simular_cenarios":
             '<br><b>Necessidade de capital de giro (pico):</b> o maior valor de caixa preso em algum momento do período para sustentar a mudança simulada — é o fôlego de caixa que a empresa precisa ter. '
             '<br><b>Mês de maior aperto:</b> o mês em que esse caixa preso chega ao máximo. '
             '<br><b>Capital de giro ao final:</b> o efeito no último mês; se for igual ao pico, o caixa preso ainda estava no ponto mais alto ao fim do período. A simulação não projeta além do horizonte mostrado.</div>',unsafe_allow_html=True)
+        with st.expander("🔎 Necessidade total de caixa (inclui despesas)"):
+            _dif_ac=[]; _a0=_a1=0.0
+            for _i in range(n_m):
+                _a0+=res_fc["Base"]["orig"][0][_i]-res_fc["Base"]["orig"][1][_i]; _a1+=res_fc["Base"]["sim"][0][_i]-res_fc["Base"]["sim"][1][_i]
+                _dif_ac.append(_a1-_a0)
+            _pico_t=min(_dif_ac) if _dif_ac else 0.0; _ip=int(np.argmin(_dif_ac)) if _dif_ac else 0
+            _x1,_x2,_x3=st.columns(3)
+            mc(_x1,"Maior necessidade de caixa",(fmt(abs(_pico_t)) if _pico_t<0 else "R$ 0"),"neg" if _pico_t<0 else "pos","pior ponto da diferença de caixa")
+            mc(_x2,"Mês do pior ponto",(meses_sim[_ip] if _pico_t<0 else "—"),"","")
+            mc(_x3,"Parte do capital de giro",(fmt(_cum_cg[_ip]) if _pico_t<0 else "—"),"neg" if (_pico_t<0 and _cum_cg[_ip]<0) else "","o restante vem de lucro, despesas e impostos")
+            st.markdown('<div class="al-i"><b>Como ler:</b> aqui entra tudo que mexe no caixa em relação ao Base: capital de giro, despesas, impostos e CMV. '
+                '<br>Despesas fixas não têm prazo: são pagas todo mês, então a cada mês elas aumentam a necessidade de caixa. '
+                '<br>O valor mostrado é o pior ponto, no período, da diferença de caixa acumulada entre Simulado e Base.</div>',unsafe_allow_html=True)
         _tab3=[]
         for _lb,_ix in (("Total Entradas",0),("(-) Total Saídas",1),("= Saldo do Período (acumulado)",2),("= Saldo de caixa ao final",3)):
             _tab3.append({"Linha":_lb,"Base":fmt(_f0[_ix]),"Simulado":fmt(_f1[_ix]),"Diferença R$":fmt(_f1[_ix]-_f0[_ix]),"Diferença %":(fmt(safe(_f1[_ix]-_f0[_ix],abs(_f0[_ix]))*100,"pct") if _f0[_ix] else "—")})
