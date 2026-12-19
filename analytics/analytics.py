@@ -8357,9 +8357,26 @@ def derivar_subtotais_projetados(valores,df_hist):
     except Exception:
         return {}
 
+def aplicar_cmv_pct_receita(projs,df_hist):
+    """CMV projetado = Receita bruta projetada x (CMV / Receita bruta) dos últimos 12 meses reais. O CMV passa a acompanhar a receita
+    (o modelo LightGBM do CMV não enxergava a receita e travava numa linha reta, inflando margem e lucros)."""
+    try:
+        _cmv="CMV (custo da mercadoria vendida)"; _rec="receita bruta de vendas"
+        if _cmv not in projs or _rec not in projs or _cmv not in df_hist.columns or _rec not in df_hist.columns: return projs
+        _h=df_hist[[_cmv,_rec]].apply(pd.to_numeric,errors="coerce").dropna().tail(12)
+        if len(_h)<3 or float(_h[_rec].sum())<=0 or float(_h[_cmv].sum())<=0: return projs
+        _pct=float(_h[_cmv].sum())/float(_h[_rec].sum())
+        _vr=[float(x) if x is not None else 0.0 for x in projs[_rec].get("valores",[])]
+        if not _vr: return projs
+        projs[_cmv]=dict(projs[_cmv]); projs[_cmv]["valores"]=[v*_pct for v in _vr]; projs[_cmv]["modelo"]="% da receita (média 12 meses)"
+    except Exception:
+        pass
+    return projs
+
 def aplicar_subtotais_derivados(projs,df_hist):
     """Aplica derivar_subtotais_projetados em um dicionário de projeções (cópia rasa de cada item alterado)."""
     try:
+        projs=aplicar_cmv_pct_receita(projs,df_hist)
         _der=derivar_subtotais_projetados({c:p.get("valores",[]) for c,p in projs.items()},df_hist)
         for c,v in _der.items():
             projs[c]=dict(projs[c]); projs[c]["valores"]=v; projs[c]["modelo"]="Soma das contas"
@@ -13957,6 +13974,7 @@ elif pg=="cenarios":
         st.stop()
 
     projs=st.session_state.projecoes
+    projs=aplicar_cmv_pct_receita(dict(projs),df)
     # Usa o MAIOR horizonte entre todas as contas, não a primeira do
     # dicionário — se uma conta específica tivesse ficado menor (ex.: não
     # revalidada ainda com o horizonte atual), a tabela inteira era cortada
