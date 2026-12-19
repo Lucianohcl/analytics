@@ -15406,13 +15406,16 @@ elif pg=="simular_cenarios":
                 _a0+=res_fc["Base"]["orig"][0][_i]-res_fc["Base"]["orig"][1][_i]; _a1+=res_fc["Base"]["sim"][0][_i]-res_fc["Base"]["sim"][1][_i]
                 _dif_ac.append(_a1-_a0)
             _pico_t=min(_dif_ac) if _dif_ac else 0.0; _ip=int(np.argmin(_dif_ac)) if _dif_ac else 0
-            _x1,_x2,_x3=st.columns(3)
+            _x1,_x2,_x3,_x4=st.columns(4)
+            _cg_m=(_cum_cg[_ip] if _pico_t<0 else 0.0); _res_m=(_pico_t-_cg_m) if _pico_t<0 else 0.0
             mc(_x1,"Maior necessidade de caixa",(fmt(abs(_pico_t)) if _pico_t<0 else "R$ 0"),"neg" if _pico_t<0 else "pos","pior ponto da diferença de caixa")
             mc(_x2,"Mês do pior ponto",(meses_sim[_ip] if _pico_t<0 else "—"),"","")
-            mc(_x3,"Parte do capital de giro",(fmt(_cum_cg[_ip]) if _pico_t<0 else "—"),"neg" if (_pico_t<0 and _cum_cg[_ip]<0) else "","o restante vem de lucro, despesas e impostos")
-            st.markdown('<div class="al-i"><b>Como ler:</b> aqui entra tudo que mexe no caixa em relação ao Base: capital de giro, despesas, impostos e CMV. '
-                '<br>Despesas fixas não têm prazo: são pagas todo mês, então a cada mês elas aumentam a necessidade de caixa. '
-                '<br>O valor mostrado é o pior ponto, no período, da diferença de caixa acumulada entre Simulado e Base.</div>',unsafe_allow_html=True)
+            mc(_x3,"Capital de giro nesse mês",(fmt(_cg_m) if _pico_t<0 else "—"),"neg" if _cg_m<0 else "","caixa preso em prazos")
+            mc(_x4,"Lucro e demais efeitos nesse mês",(fmt(_res_m) if _pico_t<0 else "—"),"pos" if _res_m>=0 else "neg","lucro, despesas e impostos, acumulados")
+            st.markdown('<div class="al-i"><b>Como ler:</b> aqui entra tudo que mexe no caixa em relação ao Base. '
+                '<br>Maior necessidade de caixa = capital de giro + lucro e demais efeitos (despesas, impostos, CMV) acumulados até o pior mês. '
+                '<br>Se você aumenta a receita, o lucro a mais compensa parte do caixa preso; se aumenta despesas fixas, elas são pagas todo mês e aumentam a necessidade. '
+                '<br>O pior mês do caixa pode ser diferente do mês de pico do capital de giro, porque o lucro vai se acumulando.</div>',unsafe_allow_html=True)
         _tab3=[]
         for _lb,_ix in (("Total Entradas",0),("(-) Total Saídas",1),("= Saldo do Período (acumulado)",2),("= Saldo de caixa ao final",3)):
             _tab3.append({"Linha":_lb,"Base":fmt(_f0[_ix]),"Simulado":fmt(_f1[_ix]),"Diferença R$":fmt(_f1[_ix]-_f0[_ix]),"Diferença %":(fmt(safe(_f1[_ix]-_f0[_ix],abs(_f0[_ix]))*100,"pct") if _f0[_ix] else "—")})
