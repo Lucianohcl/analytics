@@ -15388,6 +15388,11 @@ elif pg=="simular_cenarios":
         mc(_q1,"Saldo final — Base",fmt(_f0[3]),"pos" if _f0[3]>=0 else "neg","cenário Base atual")
         mc(_q2,"Saldo final — Simulado",fmt(_f1[3]),"pos" if _f1[3]>=0 else "neg","com as premissas acima")
         mc(_q3,"Diferença no caixa",fmt(_dsa),"pos" if _dsa>=0 else "neg","")
+        _cum_cg=list(np.cumsum(res_fc["Base"]["cg"])); _pico_cg=min(_cum_cg) if _cum_cg else 0.0
+        _q4,_q5,_q6=st.columns(3)
+        mc(_q4,"Necessidade de capital de giro (pico)",(fmt(abs(_pico_cg)) if _pico_cg<0 else "R$ 0"),"neg" if _pico_cg<0 else "pos","dinheiro preso para sustentar a mudança")
+        mc(_q5,"Mês de maior aperto",(meses_sim[int(np.argmin(_cum_cg))] if _pico_cg<0 else "—"),"","quando o capital de giro mais segura caixa")
+        mc(_q6,"Capital de giro ao final",fmt(_cg_tot),"neg" if _cg_tot<0 else "pos",f"efeito acumulado nos {n_m} meses")
         _tab3=[]
         for _lb,_ix in (("Total Entradas",0),("(-) Total Saídas",1),("= Saldo do Período (acumulado)",2),("= Saldo de caixa ao final",3)):
             _tab3.append({"Linha":_lb,"Base":fmt(_f0[_ix]),"Simulado":fmt(_f1[_ix]),"Diferença R$":fmt(_f1[_ix]-_f0[_ix]),"Diferença %":(fmt(safe(_f1[_ix]-_f0[_ix],abs(_f0[_ix]))*100,"pct") if _f0[_ix] else "—")})
@@ -15411,6 +15416,103 @@ elif pg=="simular_cenarios":
             f"Prazos usados (média dos últimos 12 meses): PMR {_dias_cg['PMR']:.0f} d, PME {_dias_cg['PME']:.0f} d, PMP {_dias_cg['PMP']:.0f} d. Mesma faixa de Monte Carlo dos cenários (estresse).")
     else:
         st.caption("Fluxo de Caixa indisponível: faltam as projeções de entradas e saídas (gere em 🔮 Projeções ML).")
+    _tem_fc_x=("Disponibilidades entradas" in projs_sim and "Disponibilidades Saida" in projs_sim)
+    def gerar_excel_simulacao():
+        from openpyxl import Workbook
+        from openpyxl.styles import Font, PatternFill, Alignment
+        from openpyxl.utils import get_column_letter
+        wb=Workbook(); wb.remove(wb.active)
+        _hf=PatternFill("solid",start_color="2563EB",end_color="2563EB"); _hfont=Font(bold=True,color="FFFFFF"); _bd=Font(bold=True)
+        _nf='#,##0;[Red]-#,##0'; _pf='0.0%'
+        def _cab(ws,row,vals):
+            for j,v in enumerate(vals,1):
+                c=ws.cell(row=row,column=j,value=v); c.fill=_hf; c.font=_hfont; c.alignment=Alignment(horizontal="center")
+        def _larg(ws,a=44,b=16,n=14):
+            ws.column_dimensions["A"].width=a
+            for j in range(2,n+2): ws.column_dimensions[get_column_letter(j)].width=b
+        _dias_x=dias_capital_giro(df)
+        # ── Resumo
+        ws=wb.create_sheet("Resumo")
+        ws["A1"]="Simulação de cenários — "+str(filial_sel_sim or "(Todas as filiais)"); ws["A1"].font=Font(bold=True,size=13)
+        _r=3
+        def _lin(rot,val=None,nfmt=None,neg=False):
+            nonlocal _r
+            ws.cell(row=_r,column=1,value=rot).font=_bd if val is None else Font()
+            if val is not None:
+                c=ws.cell(row=_r,column=2,value=val)
+                if nfmt: c.number_format=nfmt
+            _r+=1
+        _lin("Premissas")
+        _lin("Receita bruta — variação (%)",rec_pct/100.0,_pf); _lin("Despesas fixas — administrativas, financeiras e depreciação (%)",fix_pct/100.0,_pf)
+        _lin("CMV — reajuste do custo, além da receita (%)",cmv_pct/100.0,_pf); _lin("Receitas não operacionais (+R$ por mês)",rno_add,_nf)
+        _lin("Despesas não operacionais (+R$ por mês)",dno_add,_nf); _lin("Horizonte (meses)",n_m)
+        _r+=1; _lin("Resultado (acumulado no horizonte, cenário Base)")
+        _lin("Lucro líquido — Base",ll0,_nf); _lin("Lucro líquido — Simulado",ll1,_nf); _lin("Diferença no lucro",dl,_nf)
+        if _tem_fc_x:
+            _r+=1; _lin("Fluxo de Caixa (cenário Base)")
+            _lin("Saldo de caixa ao final — Base",_f0[3],_nf); _lin("Saldo de caixa ao final — Simulado",_f1[3],_nf); _lin("Diferença no caixa",_f1[3]-_f0[3],_nf)
+            _lin("Capital de giro (efeito acumulado)",_cg_tot,_nf); _lin("Necessidade de capital de giro (pico)",abs(_pico_cg) if _pico_cg<0 else 0.0,_nf)
+            _lin("Prazos usados — PMR (dias)",_dias_x["PMR"],'0'); _lin("Prazos usados — PME (dias)",_dias_x["PME"],'0'); _lin("Prazos usados — PMP (dias)",_dias_x["PMP"],'0')
+        _r+=1; ws.cell(row=_r,column=1,value="Estimativa gerada pelo sistema a partir das projeções; cenários de estresse (Monte Carlo) e prazos médios dos últimos 12 meses.").font=Font(italic=True,color="6B7280")
+        ws.column_dimensions["A"].width=62; ws.column_dimensions["B"].width=20
+        # ── DRE acumulada
+        ws=wb.create_sheet("DRE acumulada"); _cab(ws,1,["Linha","Base","Simulado","Diferença R$","Diferença %"])
+        for _i,(_lb,_k) in enumerate(_linhas_sim,2):
+            _a0,_a1=sum(_o[_k]),sum(_s[_k])
+            ws.cell(row=_i,column=1,value=_lb); ws.cell(row=_i,column=2,value=_a0); ws.cell(row=_i,column=3,value=_a1); ws.cell(row=_i,column=4,value=_a1-_a0)
+            ws.cell(row=_i,column=5,value=(safe(_a1-_a0,abs(_a0)) if _a0 else None))
+            for _j in (2,3,4): ws.cell(row=_i,column=_j).number_format=_nf
+            ws.cell(row=_i,column=5).number_format=_pf
+            if _lb.startswith("="): 
+                for _j in range(1,6): ws.cell(row=_i,column=_j).font=_bd
+        _i=len(_linhas_sim)+2
+        for _lb,_k in (("Margem bruta %","lb"),("Margem líquida %","ll")):
+            ws.cell(row=_i,column=1,value=_lb); ws.cell(row=_i,column=2,value=safe(sum(_o[_k]),rb0_)); ws.cell(row=_i,column=3,value=safe(sum(_s[_k]),rb1_))
+            ws.cell(row=_i,column=2).number_format=_pf; ws.cell(row=_i,column=3).number_format=_pf; _i+=1
+        _larg(ws,34,16,4)
+        # ── DRE mês a mês
+        ws=wb.create_sheet("DRE mês a mês"); _lr=1
+        for _tit,_dd in (("BASE",_o),("SIMULADO",_s)):
+            _cab(ws,_lr,[_tit]+list(meses_sim)); _lr+=1
+            for _lb,_k in _linhas_sim:
+                ws.cell(row=_lr,column=1,value=_lb)
+                for _m,_v in enumerate(_dd[_k],2):
+                    ws.cell(row=_lr,column=_m,value=_v).number_format=_nf
+                if _lb.startswith("="): ws.cell(row=_lr,column=1).font=_bd
+                _lr+=1
+            _lr+=1
+        _larg(ws,34,14,n_m)
+        # ── Fluxo
+        if _tem_fc_x:
+            ws=wb.create_sheet("Fluxo de Caixa"); _lr=1
+            for _tit,_ch in (("BASE","orig"),("SIMULADO","sim")):
+                _e,_s2=res_fc["Base"][_ch]; _cab(ws,_lr,[_tit]+list(meses_sim)); _lr+=1
+                _sp=[_e[i]-_s2[i] for i in range(n_m)]; _sa=list(np.cumsum(_sp)+_si_fc)
+                _rows=[("Total Entradas",_e),("(-) Total Saídas",_s2),("= Saldo do Período",_sp),("= Saldo Acumulado",_sa)]
+                if _ch=="sim": _rows.append(("   do qual: efeito do capital de giro (no mês)",res_fc["Base"]["cg"]))
+                for _lb,_ser in _rows:
+                    ws.cell(row=_lr,column=1,value=_lb)
+                    for _m,_v in enumerate(_ser,2): ws.cell(row=_lr,column=_m,value=float(_v)).number_format=_nf
+                    if _lb.startswith("="): ws.cell(row=_lr,column=1).font=_bd
+                    _lr+=1
+                _lr+=1
+            _larg(ws,40,14,n_m)
+        # ── Faixa de cenários
+        ws=wb.create_sheet("Faixa de cenários")
+        _cab(ws,1,["Cenário","Lucro líquido — Base atual","Lucro líquido — Simulado","Diferença"]+(["Saldo final — Base atual","Saldo final — Simulado","Diferença"] if _tem_fc_x else []))
+        for _i,_sc in enumerate(("Pessimista","Base","Otimista"),2):
+            _x0,_x1=sum(res_sim[_sc]["orig"]["ll"]),sum(res_sim[_sc]["sim"]["ll"])
+            _vals=[_sc,_x0,_x1,_x1-_x0]
+            if _tem_fc_x:
+                _g0,_g1=_fc_tot(res_fc[_sc]["orig"])[3],_fc_tot(res_fc[_sc]["sim"])[3]; _vals+=[_g0,_g1,_g1-_g0]
+            for _j,_v in enumerate(_vals,1):
+                _c=ws.cell(row=_i,column=_j,value=_v)
+                if _j>1: _c.number_format=_nf
+        ws.cell(row=6,column=1,value="Pessimista e Otimista: cenários de estresse (todas as contas no extremo ao mesmo tempo), pelo erro medido na Validação (Monte Carlo).").font=Font(italic=True,color="6B7280")
+        _larg(ws,16,24,7)
+        buf=BytesIO(); wb.save(buf); buf.seek(0); return buf.getvalue()
+    st.download_button("📥 Exportar simulação (Excel)",gerar_excel_simulacao(),file_name=f"Simulacao_{str(filial_sel_sim or 'Todas_as_filiais').replace(' ','_')}.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",use_container_width=True,key="dl_sim_xlsx")
     with st.expander("📅 Ver mês a mês (Receita e Lucro líquido, cenário Base)"):
         st.dataframe(pd.DataFrame({"Mês":meses_sim,"Receita — Base":[fmt(v) for v in _o["rb"]],"Receita — Simulado":[fmt(v) for v in _s["rb"]],
             "Lucro líquido — Base":[fmt(v) for v in _o["ll"]],"Lucro líquido — Simulado":[fmt(v) for v in _s["ll"]],
