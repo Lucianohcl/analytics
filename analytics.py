@@ -15392,14 +15392,7 @@ elif pg=="simular_cenarios":
         mc(_q2,"Saldo final — Simulado",fmt(_f1[3]),"pos" if _f1[3]>=0 else "neg","com as premissas acima")
         mc(_q3,"Diferença no caixa",fmt(_dsa),"pos" if _dsa>=0 else "neg","")
         _cum_cg=list(np.cumsum(res_fc["Base"]["cg"])); _pico_cg=min(_cum_cg) if _cum_cg else 0.0
-        _q4,_q5,_q6=st.columns(3)
-        mc(_q4,"Necessidade de capital de giro (pico)",(fmt(abs(_pico_cg)) if _pico_cg<0 else "R$ 0"),"neg" if _pico_cg<0 else "pos","dinheiro preso para sustentar a mudança")
-        mc(_q5,"Mês de maior aperto",(meses_sim[int(np.argmin(_cum_cg))] if _pico_cg<0 else "—"),"","quando o capital de giro mais segura caixa")
-        mc(_q6,"Capital de giro ao final",fmt(_cg_tot),"neg" if _cg_tot<0 else "pos",f"efeito acumulado nos {n_m} meses")
-        st.markdown('<div class="al-i"><b>Como ler:</b> crescer prende dinheiro em contas a receber e em estoque (os fornecedores financiam uma parte). '
-            '<br><b>Necessidade de capital de giro (pico):</b> o maior valor de caixa preso em algum momento do período para sustentar a mudança simulada — é o fôlego de caixa que a empresa precisa ter. '
-            '<br><b>Mês de maior aperto:</b> o mês em que esse caixa preso chega ao máximo. '
-            '<br><b>Capital de giro ao final:</b> o efeito no último mês; se for igual ao pico, o caixa preso ainda estava no ponto mais alto ao fim do período. A simulação não projeta além do horizonte mostrado.</div>',unsafe_allow_html=True)
+
 
         _tab3=[]
         for _lb,_ix in (("Total Entradas",0),("(-) Total Saídas",1),("= Saldo do Período (acumulado)",2),("= Saldo de caixa ao final",3)):
