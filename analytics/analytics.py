@@ -8407,7 +8407,7 @@ def dre_series(d):
     lair=[lo[i]+rno[i]-dno[i] for i in R]; ll=[lair[i]-ir[i]-cs[i] for i in R]
     ebt=[ll[i]+ir[i]+cs[i]+dfn[i]+dep[i] for i in R]
     return {"rb":rb,"imp":imp,"dev":dev,"rl":rl,"cmv":cmv,"lb":lb,"dc":dc,"da":da,"dfn":dfn,"dep":dep,"lo":lo,
-            "nop":[rno[i]-dno[i] for i in R],"irc":[ir[i]+cs[i] for i in R],"ll":ll,"ebitda":ebt,"lair":lair}
+            "nop":[rno[i]-dno[i] for i in R],"irc":[ir[i]+cs[i] for i in R],"ll":ll,"ebitda":ebt,"lair":lair,"rno":rno,"dno":dno}
 
 def simular_dre(base,rec_pct,segue,ajuste,somar=None):
     """Aplica a simulação sobre as contas de um cenário. Contas que 'seguem a receita' mantêm a proporção que já têm sobre a Receita bruta
@@ -8425,6 +8425,15 @@ def simular_dre(base,rec_pct,segue,ajuste,somar=None):
         b=[float(x) for x in base[c]]; aj=1+float(ajuste.get(c,0.0))/100.0
         sim[c]=[(b[i]*(max(ds["lair"][i],0.0)/d0["lair"][i]) if d0["lair"][i]>0 else b[i])*aj for i in range(n)]
     return sim
+
+def fluxo_simulado(ent0,sai0,dre_o,dre_s):
+    """Fluxo de Caixa simulado = fluxo do cenário + a diferença que a simulação provoca na DRE, em regime de caixa:
+    entradas sobem a diferença da receita bruta e das receitas não operacionais; saídas sobem a diferença de impostos, devoluções, CMV,
+    despesas comerciais, administrativas, financeiras, IR/CSLL e despesas não operacionais. Depreciação não é caixa, então não entra."""
+    n=len(ent0)
+    e1=[ent0[i]+(dre_s["rb"][i]-dre_o["rb"][i])+(dre_s["rno"][i]-dre_o["rno"][i]) for i in range(n)]
+    s1=[sai0[i]+sum(dre_s[k][i]-dre_o[k][i] for k in ("imp","dev","cmv","dc","da","dfn","irc","dno")) for i in range(n)]
+    return e1,s1
 
 def fatores_mc_cenarios(projs,filial,var_pct=15):
     """Fator Monte Carlo (pess/otim) por conta, mesma regra da página Cenários: erro real com sinal da Validação, 2.000 sorteios, distância do P90
@@ -15316,11 +15325,57 @@ elif pg=="simular_cenarios":
     st.dataframe(pd.DataFrame(_tab2),hide_index=True,use_container_width=True)
     st.caption("A simulação é aplicada também ao Pessimista e ao Otimista, que usam o fator de cada conta medido na Validação (Monte Carlo). "
         "São cenários de estresse (todas as contas no extremo ao mesmo tempo), como na página Cenários.")
+    if "Disponibilidades entradas" in projs_sim and "Disponibilidades Saida" in projs_sim:
+        sec(f"💵 Fluxo de Caixa ({n_m} meses) — Base × Simulado")
+        _ev_fc=float(st.session_state.get("entradas_vista",0)); _ev_m_fc=_ev_fc*22 if st.session_state.get("freq_fluxo","Mensal")=="Diário" else _ev_fc
+        _si_fc=float(st.session_state.get("saldo_ini",0))
+        def _serie_fc(_c,_nome):
+            _v=[float(_x) if _x is not None else 0.0 for _x in projs_sim[_c]["valores"]]
+            _v=(_v+[_v[-1]]*(n_m-len(_v)))[:n_m] if _v else [0.0]*n_m
+            _f=1.0 if _nome=="Base" else fatores_sim.get(_c,{}).get("pess" if _nome=="Pessimista" else "otim",1.0)
+            return [_x*_f for _x in _v]
+        res_fc={}
+        for _sc in ("Pessimista","Base","Otimista"):
+            _e0=[_x+_ev_m_fc for _x in _serie_fc("Disponibilidades entradas",_sc)]; _s0=_serie_fc("Disponibilidades Saida",_sc)
+            _e1,_s1=fluxo_simulado(_e0,_s0,res_sim[_sc]["orig"],res_sim[_sc]["sim"])
+            res_fc[_sc]={"orig":(_e0,_s0),"sim":(_e1,_s1)}
+        def _fc_tot(_par):
+            _e,_s=_par; _sp=[_e[i]-_s[i] for i in range(n_m)]
+            return sum(_e),sum(_s),sum(_sp),_si_fc+sum(_sp)
+        _f0,_f1=_fc_tot(res_fc["Base"]["orig"]),_fc_tot(res_fc["Base"]["sim"])
+        _dsa=_f1[3]-_f0[3]
+        st.markdown(f'<div class="al-i">Com essas premissas, o saldo de caixa ao final dos <b>{n_m} meses</b> '
+            f'{"sobe" if _dsa>=0 else "cai"} <b>{fmt(abs(_dsa))}</b>: de <b>{fmt(_f0[3])}</b> para <b>{fmt(_f1[3])}</b>.</div>',unsafe_allow_html=True)
+        _q1,_q2,_q3=st.columns(3)
+        mc(_q1,"Saldo final — Base",fmt(_f0[3]),"pos" if _f0[3]>=0 else "neg","cenário Base atual")
+        mc(_q2,"Saldo final — Simulado",fmt(_f1[3]),"pos" if _f1[3]>=0 else "neg","com as premissas acima")
+        mc(_q3,"Diferença no caixa",fmt(_dsa),"pos" if _dsa>=0 else "neg","")
+        _tab3=[]
+        for _lb,_ix in (("Total Entradas",0),("(-) Total Saídas",1),("= Saldo do Período (acumulado)",2),("= Saldo de caixa ao final",3)):
+            _tab3.append({"Linha":_lb,"Base":fmt(_f0[_ix]),"Simulado":fmt(_f1[_ix]),"Diferença R$":fmt(_f1[_ix]-_f0[_ix]),"Diferença %":(fmt(safe(_f1[_ix]-_f0[_ix],abs(_f0[_ix]))*100,"pct") if _f0[_ix] else "—")})
+        st.dataframe(pd.DataFrame(_tab3),hide_index=True,use_container_width=True)
+        _tab4=[]
+        for _sc in ("Pessimista","Base","Otimista"):
+            _g0,_g1=_fc_tot(res_fc[_sc]["orig"])[3],_fc_tot(res_fc[_sc]["sim"])[3]
+            _tab4.append({"Cenário":_sc,"Saldo final — Base atual":fmt(_g0),"Saldo final — Simulado":fmt(_g1),"Diferença R$":fmt(_g1-_g0)})
+        st.dataframe(pd.DataFrame(_tab4),hide_index=True,use_container_width=True)
+        with st.expander("📅 Ver mês a mês (Saldo acumulado de caixa, cenário Base)"):
+            _sa0,_sa1,_c0,_c1=[],[],_si_fc,_si_fc
+            for _i in range(n_m):
+                _c0+=res_fc["Base"]["orig"][0][_i]-res_fc["Base"]["orig"][1][_i]; _c1+=res_fc["Base"]["sim"][0][_i]-res_fc["Base"]["sim"][1][_i]
+                _sa0.append(_c0); _sa1.append(_c1)
+            st.dataframe(pd.DataFrame({"Mês":meses_sim,"Saldo acumulado — Base":[fmt(v) for v in _sa0],"Saldo acumulado — Simulado":[fmt(v) for v in _sa1],
+                "Diferença":[fmt(_sa1[i]-_sa0[i]) for i in range(n_m)]}),hide_index=True,use_container_width=True)
+        st.caption("Fluxo em regime de caixa, a partir do fluxo projetado de cada cenário: as entradas sobem a diferença da receita (e das receitas não operacionais); "
+            "as saídas sobem a diferença de impostos, devoluções, CMV, despesas (comerciais, administrativas e financeiras), IR/CSLL e despesas não operacionais. "
+            "A depreciação não é caixa e não entra. Mesma faixa de Monte Carlo dos cenários (estresse).")
+    else:
+        st.caption("Fluxo de Caixa indisponível: faltam as projeções de entradas e saídas (gere em 🔮 Projeções ML).")
     with st.expander("📅 Ver mês a mês (Receita e Lucro líquido, cenário Base)"):
         st.dataframe(pd.DataFrame({"Mês":meses_sim,"Receita — Base":[fmt(v) for v in _o["rb"]],"Receita — Simulado":[fmt(v) for v in _s["rb"]],
             "Lucro líquido — Base":[fmt(v) for v in _o["ll"]],"Lucro líquido — Simulado":[fmt(v) for v in _s["ll"]],
             "Diferença no lucro":[fmt(_s["ll"][i]-_o["ll"][i]) for i in range(n_m)]}),hide_index=True,use_container_width=True)
-    st.caption("Nesta primeira etapa a simulação cobre a DRE. O Fluxo de Caixa entra na próxima.")
+
 
 elif pg=="importar_vendas":
     hdr("📈 Vendas","Base de vendas para Curva de Pareto e ML por Produto (ex: exportação do ERP)")
