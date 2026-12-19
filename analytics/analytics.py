@@ -8384,6 +8384,76 @@ def aplicar_subtotais_derivados(projs,df_hist):
         pass
     return projs
 
+SIM_RB="receita bruta de vendas"
+SIM_CONTAS=[("impostos sobre vendas","(-) Impostos sobre vendas"),("devoluções de vendas","(-) Devoluções"),
+    ("CMV (custo da mercadoria vendida)","(-) CMV"),("despesas comerciais","(-) Despesas comerciais"),
+    ("despesas administrativas","(-) Despesas administrativas"),("despesas financeiras líquidas","(-) Despesas financeiras"),
+    ("despesas com depreciações e amortizações","(-) Depreciação e amortização"),("receitas não operacionais","(+) Receitas não operacionais"),
+    ("despesas não operacionais","(-) Despesas não operacionais")]
+SIM_SEGUE_PADRAO={"impostos sobre vendas","devoluções de vendas","CMV (custo da mercadoria vendida)","despesas comerciais"}
+SIM_IRCS=("provisão para imposto de renda","provisão para contribuição social")
+SIM_CUSTO={"impostos sobre vendas","devoluções de vendas","CMV (custo da mercadoria vendida)","despesas comerciais","despesas administrativas",
+    "despesas financeiras líquidas","despesas com depreciações e amortizações","despesas não operacionais","provisão para imposto de renda","provisão para contribuição social"}
+
+def dre_series(d):
+    """DRE a partir de um dicionário {conta: lista de meses} (mesmas fórmulas da página Cenários)."""
+    n=len(d[SIM_RB]); g=lambda c:[float(x) for x in d[c]]
+    rb,imp,dev,cmv=g(SIM_RB),g("impostos sobre vendas"),g("devoluções de vendas"),g("CMV (custo da mercadoria vendida)")
+    dc,da,dfn,dep=g("despesas comerciais"),g("despesas administrativas"),g("despesas financeiras líquidas"),g("despesas com depreciações e amortizações")
+    rno,dno,ir,cs=g("receitas não operacionais"),g("despesas não operacionais"),g(SIM_IRCS[0]),g(SIM_IRCS[1])
+    R=range(n)
+    rl=[rb[i]-imp[i]-dev[i] for i in R]; lb=[rl[i]-cmv[i] for i in R]
+    lo=[lb[i]-dc[i]-da[i]-dfn[i]-dep[i] for i in R]
+    lair=[lo[i]+rno[i]-dno[i] for i in R]; ll=[lair[i]-ir[i]-cs[i] for i in R]
+    ebt=[ll[i]+ir[i]+cs[i]+dfn[i]+dep[i] for i in R]
+    return {"rb":rb,"imp":imp,"dev":dev,"rl":rl,"cmv":cmv,"lb":lb,"dc":dc,"da":da,"dfn":dfn,"dep":dep,"lo":lo,
+            "nop":[rno[i]-dno[i] for i in R],"irc":[ir[i]+cs[i] for i in R],"ll":ll,"ebitda":ebt,"lair":lair}
+
+def simular_dre(base,rec_pct,segue,ajuste):
+    """Aplica a simulação sobre as contas de um cenário. Contas que 'seguem a receita' mantêm a proporção que já têm sobre a Receita bruta
+    (AV% mês a mês); as demais ficam no valor do cenário. `ajuste` = variação % opcional por conta. IR/CSLL acompanham o lucro antes do IR."""
+    n=len(base[SIM_RB]); rb0=[float(x) for x in base[SIM_RB]]
+    rb=[v*(1+rec_pct/100.0) for v in rb0]
+    sim={SIM_RB:rb}
+    for c,_l in SIM_CONTAS:
+        b=[float(x) for x in base[c]]; aj=1+float(ajuste.get(c,0.0))/100.0
+        if c in segue: sim[c]=[(rb[i]*(b[i]/rb0[i]) if rb0[i]!=0 else b[i])*aj for i in range(n)]
+        else: sim[c]=[b[i]*aj for i in range(n)]
+    d0=dre_series(base); ds=dre_series({**base,**sim,SIM_IRCS[0]:base[SIM_IRCS[0]],SIM_IRCS[1]:base[SIM_IRCS[1]]})
+    for c in SIM_IRCS:
+        b=[float(x) for x in base[c]]; aj=1+float(ajuste.get(c,0.0))/100.0
+        sim[c]=[(b[i]*(max(ds["lair"][i],0.0)/d0["lair"][i]) if d0["lair"][i]>0 else b[i])*aj for i in range(n)]
+    return sim
+
+def fatores_mc_cenarios(projs,filial,var_pct=15):
+    """Fator Monte Carlo (pess/otim) por conta, mesma regra da página Cenários: erro real com sinal da Validação, 2.000 sorteios, distância do P90
+    espelhada; sem 3 erros usa ±var_pct. Contas de custo/despesa/passivo têm pess e otim invertidos."""
+    _assin=abs(hash(tuple((str(_c),len(_p.get("valores",[])),round(sum(float(_x) for _x in _p.get("valores",[]) if _x is not None),0)) for _c,_p in sorted(projs.items(),key=lambda _kv:str(_kv[0])))))%10**8
+    _ck=f"sim_mc_fatores__{filial}__{_assin}"
+    if _ck not in st.session_state:
+        _res={}
+        for _c in projs.keys():
+            _lbl=projs[_c].get("lbl",_c); _erros=[]
+            for _demo in DEMONSTRACOES_CAMPOS.keys():
+                _disco=load_resultado_valfin(st.session_state.cid,f"{filial}__{_demo}") if st.session_state.cid else None
+                if _disco and _disco.get("validacao"):
+                    _dfv=pd.DataFrame(_disco["validacao"]); _ce="ErroSinal %" if "ErroSinal %" in _dfv.columns else "Erro %"
+                    if "Conta" in _dfv.columns and _ce in _dfv.columns:
+                        _l=_dfv[_dfv["Conta"].astype(str).str.strip().str.lower()==str(_lbl).strip().lower()]
+                        _erros.extend([e for e in _l[_ce].tolist() if pd.notna(e)])
+            _vp=projs[_c]["valores"][-1] if projs[_c]["valores"] else 0
+            if len(_erros)>=3 and _vp!=0:
+                _rng=np.random.default_rng(42)
+                _sim=_vp*(1+_rng.choice(np.array(_erros)/100.0,size=2000,replace=True))
+                _amp=abs(float(np.percentile(_sim,90))-_vp)
+                _res[_c]={"pess":(_vp-_amp)/_vp,"otim":(_vp+_amp)/_vp,"n_erros":len(_erros)}
+            else:
+                _res[_c]={"pess":1-var_pct/100,"otim":1+var_pct/100,"n_erros":len(_erros)}
+        st.session_state[_ck]=_res
+    _f=st.session_state[_ck]
+    _custo=set(SIM_CUSTO)|{"Disponibilidades Saida"}
+    return {c:({**v,"pess":v["otim"],"otim":v["pess"]} if c in _custo else v) for c,v in _f.items()}
+
 def get_df_filial(filial=None):
     """Como get_df(), mas ciente de Filial. Sem Filial no banco (cliente antigo) ou filial=None,
     comportamento idêntico ao get_df() de sempre."""
@@ -8986,6 +9056,7 @@ with st.sidebar:
     if st.button("⚠️ Alertas",         key="sb_alertas",     use_container_width=True): ir("alertas")
     if st.button("🔭 Projeções ML - Financeiro", key="sb_ml", use_container_width=True): ir("ml")
     if st.button("🗺️ Cenários FP&A",   key="sb_cenarios",    use_container_width=True): ir("cenarios")
+    if st.button("🧪 Simular Cenários", key="sb_simular_cen", use_container_width=True): ir("simular_cenarios")
     if st.button("📤 Exportação",      key="sb_exportar",    use_container_width=True): ir("exportar")
 
     st.divider()
@@ -15155,6 +15226,97 @@ alternativo, não o principal.
             ("Disponibilidades entradas","💵 Entradas"),
             ("Disponibilidades Saida","💸 Saídas"),
         ])
+
+elif pg=="simular_cenarios":
+    hdr("🧪 Simular Cenários","E se a receita fosse diferente? Veja quanto o lucro muda, em cima da Base dos Cenários (DRE)")
+    _df_raw_sim=get_df_raw_bruto()
+    _col_fil_sim=col_filial(_df_raw_sim) if _df_raw_sim is not None else None
+    filial_sel_sim=None
+    if _col_fil_sim:
+        _op_sim=["(Todas as filiais)"]+sorted(v for v in _df_raw_sim[_col_fil_sim].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
+        _ref_sim=st.session_state.get("cen_filial_sel_backup") or st.session_state.get("mlp2_filial_sel_backup") or st.session_state.get("mlf_filial_sel_backup")
+        if "sim_filial_sel" not in st.session_state or st.session_state["sim_filial_sel"] not in _op_sim:
+            st.session_state["sim_filial_sel"]=_ref_sim if _ref_sim in _op_sim else _op_sim[0]
+        filial_sel_sim=st.selectbox("🏬 Filial",_op_sim,key="sim_filial_sel")
+    df=get_df_filial(filial_sel_sim)
+    if df is None: no_data(); st.stop()
+    _projs_sim=load_projecoes_ml(st.session_state.cid,filial_sel_sim) if st.session_state.cid else None
+    if not _projs_sim and st.session_state.get("projecoes_filial_atual")==filial_sel_sim: _projs_sim=st.session_state.projecoes
+    if not _projs_sim or SIM_RB not in _projs_sim:
+        st.markdown(f'<div class="al-w">⚠️ Gere as projeções primeiro em <b>🔮 Projeções ML</b>, para a filial <b>{filial_sel_sim or "(Todas as filiais)"}</b>.</div>',unsafe_allow_html=True)
+        st.stop()
+    projs_sim=aplicar_cmv_pct_receita(dict(_projs_sim),df)
+    n_m=max((len(p["valores"]) for p in projs_sim.values()),default=6)
+    ul_real=df.iloc[-1]
+    _MN=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"]
+    _ini_sim=next((_p.get("inicio") for _p in projs_sim.values() if _p.get("inicio")),None)
+    try: meses_sim=[f"{_MN[(pd.Period(_ini_sim,freq='M')+i).month-1]}/{(pd.Period(_ini_sim,freq='M')+i).year}" for i in range(n_m)]
+    except Exception: meses_sim=[f"M+{i+1}" for i in range(n_m)]
+    fatores_sim=fatores_mc_cenarios(projs_sim,filial_sel_sim,st.session_state.get("var_pct_ml",15))
+
+    sec("⚙️ Premissas da simulação")
+    rec_pct=st.slider("Receita bruta — variação sobre a Base (%)",-30.0,30.0,10.0,0.5,key="sim_rec_pct")
+    segue_sim=set(); ajuste_sim={}
+    with st.expander("Como cada conta reage à receita (já vem com um padrão sugerido)"):
+        st.caption("'Acompanha a receita' = a conta mantém a mesma proporção que já tem sobre a Receita bruta (AV%), mês a mês. Sem marcar, a conta fica no valor da Base. "
+            "O ajuste extra (%) mexe só naquela conta (ex.: CMV −2%). IR/CSLL acompanham o lucro antes do IR (mesma alíquota efetiva da Base).")
+        for _c,_lbl in SIM_CONTAS:
+            _a,_b,_d=st.columns([3,2,2])
+            _a.markdown(_lbl)
+            if _b.checkbox("Acompanha a receita",value=(_c in SIM_SEGUE_PADRAO),key=f"sim_seg_{_c}"): segue_sim.add(_c)
+            ajuste_sim[_c]=_d.number_input("Ajuste extra (%)",-100.0,100.0,0.0,1.0,key=f"sim_aj_{_c}",label_visibility="collapsed")
+
+    _cont_sim=[SIM_RB]+[_c for _c,_l in SIM_CONTAS]+list(SIM_IRCS)
+    def _base_cenario_sim(nome):
+        _o={}
+        for _c in _cont_sim:
+            if _c in projs_sim: _v=[float(_x) if _x is not None else 0.0 for _x in projs_sim[_c]["valores"]]
+            else: _v=[float(ul_real.get(_c,0) or 0)]*n_m
+            _v=(_v+[_v[-1]]*(n_m-len(_v)))[:n_m] if _v else [0.0]*n_m
+            _f=1.0 if nome=="Base" else fatores_sim.get(_c,{}).get("pess" if nome=="Pessimista" else "otim",1.0)
+            _o[_c]=[_x*_f for _x in _v]
+        return _o
+    res_sim={}
+    for _sc in ("Pessimista","Base","Otimista"):
+        _b=_base_cenario_sim(_sc)
+        res_sim[_sc]={"orig":dre_series(_b),"sim":dre_series({**_b,**simular_dre(_b,rec_pct,segue_sim,ajuste_sim)})}
+    _o,_s=res_sim["Base"]["orig"],res_sim["Base"]["sim"]
+    ll0,ll1=sum(_o["ll"]),sum(_s["ll"]); rb0_,rb1_=sum(_o["rb"]),sum(_s["rb"]); dl=ll1-ll0
+    sec("📊 Resultado da simulação")
+    st.markdown(f'<div class="al-i">Com a receita bruta <b>{rec_pct:+.1f}%</b>, o lucro líquido dos próximos <b>{n_m} meses</b> '
+        f'{"sobe" if dl>=0 else "cai"} <b>{fmt(abs(dl))}</b>'+(f' (<b>{dl/abs(ll0)*100:+.1f}%</b> sobre a Base)' if ll0 else '')+
+        f': de <b>{fmt(ll0)}</b> para <b>{fmt(ll1)}</b>.</div>',unsafe_allow_html=True)
+    _k1,_k2,_k3,_k4=st.columns(4)
+    mc(_k1,"Receita bruta (acumulada)",fmt(rb1_),"",f"{fmt(rb1_-rb0_)} vs Base")
+    mc(_k2,"Lucro líquido — Base",fmt(ll0),"pos" if ll0>=0 else "neg","cenário Base atual")
+    mc(_k3,"Lucro líquido — Simulado",fmt(ll1),"pos" if ll1>=0 else "neg",f"receita {rec_pct:+.1f}%")
+    mc(_k4,"Diferença no lucro",fmt(dl),"pos" if dl>=0 else "neg",(f"{dl/abs(ll0)*100:+.1f}% sobre a Base" if ll0 else ""))
+
+    sec(f"📋 DRE acumulada ({n_m} meses) — Base × Simulado")
+    _linhas_sim=[("(+) Receita bruta","rb"),("(-) Impostos","imp"),("(-) Devoluções","dev"),("= Receita líquida","rl"),("(-) CMV","cmv"),("= Lucro bruto","lb"),
+        ("(-) Despesas comerciais","dc"),("(-) Despesas administrativas","da"),("(-) Despesas financeiras","dfn"),("(-) Depreciação","dep"),
+        ("= Lucro operacional","lo"),("(+/-) Não operacionais","nop"),("(-) IR/CSLL","irc"),("= Lucro líquido","ll"),("EBITDA","ebitda")]
+    _tab=[]
+    for _lb,_k in _linhas_sim:
+        _a0,_a1=sum(_o[_k]),sum(_s[_k]); _tab.append({"Linha":_lb,"Base":fmt(_a0),"Simulado":fmt(_a1),"Diferença R$":fmt(_a1-_a0),"Diferença %":(fmt(safe(_a1-_a0,abs(_a0))*100,"pct") if _a0 else "—")})
+    for _lb,_k in (("Margem bruta %","lb"),("Margem líquida %","ll")):
+        _m0,_m1=safe(sum(_o[_k]),rb0_)*100,safe(sum(_s[_k]),rb1_)*100
+        _tab.append({"Linha":_lb,"Base":fmt(_m0,"pct"),"Simulado":fmt(_m1,"pct"),"Diferença R$":"","Diferença %":f"{_m1-_m0:+.1f} p.p."})
+    st.dataframe(pd.DataFrame(_tab),hide_index=True,use_container_width=True)
+
+    sec("🎲 Faixa de cenários (Monte Carlo) — Lucro líquido acumulado")
+    _tab2=[]
+    for _sc in ("Pessimista","Base","Otimista"):
+        _x0,_x1=sum(res_sim[_sc]["orig"]["ll"]),sum(res_sim[_sc]["sim"]["ll"])
+        _tab2.append({"Cenário":_sc,"Lucro líquido — Base atual":fmt(_x0),"Lucro líquido — Simulado":fmt(_x1),"Diferença R$":fmt(_x1-_x0),"Diferença %":(fmt(safe(_x1-_x0,abs(_x0))*100,"pct") if _x0 else "—")})
+    st.dataframe(pd.DataFrame(_tab2),hide_index=True,use_container_width=True)
+    st.caption("A simulação é aplicada também ao Pessimista e ao Otimista, que usam o fator de cada conta medido na Validação (Monte Carlo). "
+        "São cenários de estresse (todas as contas no extremo ao mesmo tempo), como na página Cenários.")
+    with st.expander("📅 Ver mês a mês (Receita e Lucro líquido, cenário Base)"):
+        st.dataframe(pd.DataFrame({"Mês":meses_sim,"Receita — Base":[fmt(v) for v in _o["rb"]],"Receita — Simulado":[fmt(v) for v in _s["rb"]],
+            "Lucro líquido — Base":[fmt(v) for v in _o["ll"]],"Lucro líquido — Simulado":[fmt(v) for v in _s["ll"]],
+            "Diferença no lucro":[fmt(_s["ll"][i]-_o["ll"][i]) for i in range(n_m)]}),hide_index=True,use_container_width=True)
+    st.caption("Nesta primeira etapa a simulação cobre a DRE. O Fluxo de Caixa entra na próxima.")
 
 elif pg=="importar_vendas":
     hdr("📈 Vendas","Base de vendas para Curva de Pareto e ML por Produto (ex: exportação do ERP)")
