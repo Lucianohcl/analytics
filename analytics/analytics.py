@@ -4657,7 +4657,7 @@ _GH_CFG_PADROES=("_minmax_unidades__","_leadtime_compras__","_congelamento_regra
 _GH_CFG_MAX=4000000   # arquivo maior que isso (bytes) não é espelhado
 
 @st.cache_resource
-def _gh_cfg_estado(): return {"ini":set(),"vistos":{},"grandes":set()}   # ini: clientes já restaurados nesta vida do app; vistos: arquivo -> (data, tamanho) já guardado
+def _gh_cfg_estado(): return {"ini":set(),"tent":set(),"falhos":set(),"vistos":{},"grandes":set()}   # ini: clientes já restaurados nesta vida do app; vistos: arquivo -> (data, tamanho) já guardado
 
 def _gh_cfg_listar():
     """{nome: sha} dos arquivos na pasta de dados do GitHub; None se não deu para ler."""
@@ -4689,21 +4689,21 @@ def _gh_espelho_config(cid):
         if cid not in est["ini"]:
             gh=_gh_cfg_listar()
             if gh is None: return   # sem conexão com o GitHub: tenta de novo na próxima vez, sem gravar nada por cima
+            primeira=cid not in est["tent"]; est["tent"].add(cid)   # a restauração que sobrepõe o arquivo local acontece só uma vez; depois só busca o que estiver faltando
             falhou=False
             for nome in gh:
-                if not _eh(nome): continue
+                if (not _eh(nome)) or ((not primeira) and nome not in est["falhos"]): continue   # depois da 1ª vez, só tenta de novo o que não conseguiu ler
                 b,_s=_gh_ler(nome)
-                if b is None: falhou=True; continue
+                if b is None: falhou=True; est["falhos"].add(nome); continue
                 p=os.path.join(PASTA,nome)
                 try:
-                    if (not os.path.exists(p)) or open(p,"rb").read()!=b:
+                    if (not os.path.exists(p)) or (primeira and open(p,"rb").read()!=b):
                         os.makedirs(PASTA,exist_ok=True)
                         with open(p,"wb") as _f: _f.write(b)
-                    est["vistos"][nome]=_ass(p)
+                    est["vistos"][nome]=_ass(p); est["falhos"].discard(nome)
                 except Exception:
-                    falhou=True
-            if falhou: return
-            est["ini"].add(cid)
+                    falhou=True; est["falhos"].add(nome)
+            if not falhou: est["ini"].add(cid)
         arqs=[n for n in os.listdir(PASTA) if _eh(n)]
         env=0
         for n in arqs:
