@@ -22643,7 +22643,7 @@ elif pg=="compras":
             st.caption("Folgas por fornecedor: "+", ".join(f"{k} (+{v}d)" for k,v in st.session_state["compras_folga_atraso_fornecedor"].items()))
 
         # ── Produtos obsoletos (como as empresas fazem): o sistema sugere quem não vende há muito tempo, o comprador confirma, o Motor para de sugerir compra e o estoque deles fica separado ──
-        sec(f"🗑️ Produtos sem vendas há {int(st.session_state.get('compras_obs_meses',12))} meses ou mais (fora do Motor)")
+        sec(f"🗑️ Produtos sem vendas há {int(st.session_state.get('compras_obs_meses',3))} meses ou mais (fora do Motor)")
         st.markdown('<div class="al-i">Produto sem giro: o sistema lista quem tem estoque e <b>não vende há muito tempo</b>, e <b>você confirma</b> quem está parado ou saiu de linha. '
             'Os marcados <b>saem do Motor de Compras</b> (nenhuma compra é sugerida) e o estoque deles aparece separado, como valor parado para liquidar, devolver ou baixar. '
             'É reversível: você pode reativar quando quiser. Depois de marcar, rode o Motor desta filial.</div>',unsafe_allow_html=True)
@@ -22657,7 +22657,7 @@ elif pg=="compras":
             _msg_obs=st.session_state.pop("compras_obs_msg",None)
             if _msg_obs: st.markdown(f'<div class="al-s">{_msg_obs}</div>',unsafe_allow_html=True)
             _obs_marc=load_obsoletos(st.session_state.cid,_fil_obs)
-            _meses_obs=st.number_input("Considerar sem vendas quem não vende há (meses)",min_value=3,max_value=60,value=12,step=1,key="compras_obs_meses")
+            _meses_obs=st.number_input("Considerar sem vendas quem não vende há (meses)",min_value=3,max_value=60,value=3,step=1,key="compras_obs_meses")
             try:
                 _e_obs=df_est_atual.copy(); _e_obs["Produto"]=_e_obs["Produto"].astype(str)
                 _e_obs["_q"]=pd.to_numeric(_e_obs["EstoqueAtual"],errors="coerce").fillna(0)
@@ -23344,7 +23344,7 @@ elif pg=="compras":
         if df_res_compras is not None and not df_res_compras.empty:
             sec("⚡ Radar de Estoque — Ação Imediata")
             try:   # aviso: produto com compra sugerida que pode estar parado ou descontinuado (usa o mesmo prazo em meses da seção Produtos obsoletos)
-                _m_av=int(st.session_state.get("compras_obs_meses",12))
+                _m_av=int(st.session_state.get("compras_obs_meses",3))
                 _cmp_av=df_res_compras[pd.to_numeric(df_res_compras["QtdSugerida"],errors="coerce").fillna(0)>0]["Produto"].astype(str).unique().tolist() if "QtdSugerida" in df_res_compras.columns else []
                 _d_av=df_v_compras[[col_prod_v,col_data_v]].copy(); _d_av["_d"]=pd.to_datetime(_d_av[col_data_v],errors="coerce",dayfirst=True)
                 _ult_av=_d_av.groupby(_d_av[col_prod_v].astype(str))["_d"].max(); _mes_av=(_d_av["_d"].max()-_ult_av).dt.days/30.4
