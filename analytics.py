@@ -4653,7 +4653,7 @@ def _gh_gravar(nome,dados):
 # Resultados que o Motor recalcula (resultado, calendário, previsões, snapshots) NÃO entram: só o que o comprador decidiu e o histórico que não dá para refazer.
 # Sem o token DB_TOKEN (ex.: no seu computador), nada disso roda e tudo segue só em arquivo local.
 # ═══════════════════════════════════════════════════
-_GH_CFG_PADROES=("_minmax_unidades__","_leadtime_compras__","_congelamento_regras__","_plano_travado__","_mudancas_pendentes__","_orcamento_cfg__","_plano_orcamento_hist__","_motor_opcoes__","_config_compras.","_config_ml.","_config_mlp.","_wape_alto_liberados__","_lote_compras.","_ajuste_consenso__","_mlp_categoria_pref__","_mapeamento_colunas.","_rateio_contas.","_historico_motor__","_calibracoes_ml.","_modelos_vencedores.","_emails_autorizados.","_parecer_ia_historico","_produtos_obsoletos__")
+_GH_CFG_PADROES=("_minmax_unidades__","_leadtime_compras__","_congelamento_regras__","_plano_travado__","_mudancas_pendentes__","_orcamento_cfg__","_plano_orcamento_hist__","_motor_opcoes__","_config_compras.","_config_ml.","_config_mlp.","_wape_alto_liberados__","_lote_compras.","_ajuste_consenso__","_mlp_categoria_pref__","_mapeamento_colunas.","_rateio_contas.","_historico_motor__","_calibracoes_ml.","_modelos_vencedores.","_emails_autorizados.","_parecer_ia_historico","_produtos_obsoletos__","_auditoria.")
 _GH_CFG_MAX=4000000   # arquivo maior que isso (bytes) não é espelhado
 
 @st.cache_resource
@@ -4683,7 +4683,7 @@ def _gh_cfg_apagar(nome,sha):
 def _gh_espelho_config(cid):
     if not cid or not _gh_headers(): return
     est=_gh_cfg_estado(); pre=gid(cid)+"_"
-    def _eh(n): return n.startswith(pre) and n.lower().endswith((".csv",".json")) and any(n[len(pre)-1:].startswith(p) for p in _GH_CFG_PADROES)
+    def _eh(n): return n.startswith(pre) and n.lower().endswith((".csv",".json",".jsonl")) and any(n[len(pre)-1:].startswith(p) for p in _GH_CFG_PADROES)
     def _ass(p): return (os.path.getmtime(p),os.path.getsize(p))
     try:
         if cid not in est["ini"]:
@@ -6406,6 +6406,16 @@ def path_minmax_un(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_minm
 def save_minmax_un(cid,df,filial=None):
     # Mín/Máx MANUAL por produto, em unidades (vale mais que o calculado pela previsão). Salva a tabela inteira; vazia apaga o arquivo.
     p=path_minmax_un(cid,filial)
+    try:   # trilha de auditoria: o que o comprador colocou, alterou ou tirou do Mín/Máx manual (fica registrado com data e hora)
+        _ant_mm=mapa_minmax_un(cid,filial)
+        _nov_mm={str(_r["Produto"]):(float(_r["MinUn"]),float(_r["MaxUn"])) for _,_r in df.iterrows()} if (df is not None and not df.empty) else {}
+        _add_mm=[k for k in _nov_mm if k not in _ant_mm]; _del_mm=[k for k in _ant_mm if k not in _nov_mm]; _alt_mm=[k for k in _nov_mm if k in _ant_mm and _nov_mm[k]!=_ant_mm[k]]
+        if _add_mm or _del_mm or _alt_mm:
+            _fmt_mm=lambda t:("-" if t is None else f"{t[0]:g}/{t[1]:g}")
+            _det_mm="; ".join(f"{k}: {_fmt_mm(_ant_mm.get(k))} -> {_fmt_mm(_nov_mm.get(k))}" for k in (_add_mm+_alt_mm+_del_mm)[:15])
+            addlog(f"Mín/Máx manual ({_sufixo_filial_compras(filial)}): {len(_add_mm)} incluído(s), {len(_alt_mm)} alterado(s), {len(_del_mm)} removido(s). Antes -> depois (Mín/Máx): {_det_mm}"+(" ..." if len(_add_mm+_alt_mm+_del_mm)>15 else ""),"w")
+    except Exception:
+        pass
     if df is None or df.empty:
         if os.path.exists(p):
             try: os.remove(p)
@@ -6762,6 +6772,17 @@ def save_leadtime_compras(cid,filial=None):
         "folga_fornecedor":st.session_state.get("compras_folga_atraso_fornecedor",{}),
         "ultimo_nivel":st.session_state.get("compras_nivel_lead"),
     }
+    try:   # trilha de auditoria: registra quais partes do lead time/folga mudaram
+        _p_lt=path_leadtime_compras(cid,filial)
+        with open(_p_lt,encoding="utf-8") as _f_lt: _ant_lt=json.load(_f_lt) if os.path.exists(_p_lt) else {}
+    except Exception:
+        _ant_lt={}
+    try:
+        _js_lt=lambda x:json.dumps(x,ensure_ascii=False,default=str,sort_keys=True)
+        _dif_lt=[k for k in dados if _js_lt(dados.get(k))!=_js_lt(_ant_lt.get(k))]
+        if _dif_lt: addlog(f"Lead time/folga ({_sufixo_filial_compras(filial)}) alterado: {', '.join(_dif_lt)}","w")
+    except Exception:
+        pass
     with open(path_leadtime_compras(cid,filial),"w",encoding="utf-8") as f:
         json.dump(dados,f,ensure_ascii=False,default=str)
 
@@ -9244,6 +9265,14 @@ def load_obsoletos(cid,filial=None):
 def save_obsoletos(cid,obsoletos,filial=None):
     if not cid: return
     p=path_obsoletos(cid,filial)
+    try:   # trilha de auditoria: quem foi marcado ou reativado como obsoleto
+        _ant_ob=load_obsoletos(cid,filial)
+        _mais_ob=sorted(set(obsoletos)-_ant_ob); _menos_ob=sorted(_ant_ob-set(obsoletos))
+        if _mais_ob or _menos_ob:
+            _lst_ob=lambda l:", ".join(l[:15])+(" ..." if len(l)>15 else "")
+            addlog(f"Obsoletos ({_sufixo_filial_compras(filial)}): {len(_mais_ob)} marcado(s), {len(_menos_ob)} reativado(s). "+(f"Marcados: {_lst_ob(_mais_ob)}. " if _mais_ob else "")+(f"Reativados: {_lst_ob(_menos_ob)}." if _menos_ob else ""),"w")
+    except Exception:
+        pass
     if not obsoletos:
         if os.path.exists(p):
             try: os.remove(p)
