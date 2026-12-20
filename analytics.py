@@ -23343,6 +23343,56 @@ elif pg=="compras":
 
         if df_res_compras is not None and not df_res_compras.empty:
             sec("⚡ Radar de Estoque — Ação Imediata")
+            try:   # aviso: produto com compra sugerida que pode estar parado ou descontinuado (usa o mesmo prazo em meses da seção Produtos obsoletos)
+                _m_av=int(st.session_state.get("compras_obs_meses",12))
+                _cmp_av=df_res_compras[pd.to_numeric(df_res_compras["QtdSugerida"],errors="coerce").fillna(0)>0]["Produto"].astype(str).unique().tolist() if "QtdSugerida" in df_res_compras.columns else []
+                _d_av=df_v_compras[[col_prod_v,col_data_v]].copy(); _d_av["_d"]=pd.to_datetime(_d_av[col_data_v],errors="coerce",dayfirst=True)
+                _ult_av=_d_av.groupby(_d_av[col_prod_v].astype(str))["_d"].max(); _mes_av=(_d_av["_d"].max()-_ult_av).dt.days/30.4
+                _parados_av=set(_mes_av[_mes_av>=_m_av].index)
+                _cmp_par_av=[p for p in _cmp_av if p in _parados_av]
+                _decl_av={str(_x.get("Produto")) for _x in (_declinio_compras or [])}
+                _cmp_decl_av=[p for p in _cmp_av if p in _decl_av]
+                _marc_av=load_obsoletos(st.session_state.cid,st.session_state.get("compras_filial_sel"))
+                _e_av=df_est_atual.copy(); _e_av["Produto"]=_e_av["Produto"].astype(str)
+                _e_av["_q"]=pd.to_numeric(_e_av["EstoqueAtual"],errors="coerce").fillna(0)
+                _e_av["_v"]=_e_av["_q"]*(pd.to_numeric(_e_av["CustoUnitario"],errors="coerce").fillna(0) if "CustoUnitario" in _e_av.columns else 0)
+                _g_av=_e_av.groupby("Produto").agg(_q=("_q","sum"),_v=("_v","sum"))
+                _tab_av=[]
+                for _mm_av in (3,6,9,12,18,24):
+                    _c_av=_g_av[(_g_av["_q"]>0)&(_g_av.index.isin(set(_mes_av[_mes_av>=_mm_av].index))|~_g_av.index.isin(_ult_av.index))&~_g_av.index.isin(_marc_av)]
+                    _tab_av.append((_mm_av,len(_c_av),float(_c_av["_v"].sum())))
+                if _cmp_par_av:
+                    st.markdown(f'<div class="al-w">⚠️ <b>{len(_cmp_par_av)} produto(s) com compra sugerida estão sem venda há {_m_av} meses ou mais.</b> Revise antes de comprar: {", ".join(_cmp_par_av[:5])}{" ..." if len(_cmp_par_av)>5 else ""}.</div>',unsafe_allow_html=True)
+                if _cmp_decl_av:
+                    st.markdown(f'<div class="al-w">⚠️ <b>{len(_cmp_decl_av)} produto(s) com compra sugerida aparecem em "Possível descontinuação ou substituição"</b> (venda em queda forte): {", ".join(_cmp_decl_av[:5])}{" ..." if len(_cmp_decl_av)>5 else ""}. A lista completa está acima.</div>',unsafe_allow_html=True)
+                if _tab_av[0][1]>0:
+                    _lin_av=" · ".join(f"<b>{_a} meses</b>: {_n} produto(s), {fmt(_v)}" for _a,_n,_v in _tab_av)
+                    st.markdown(f'<div class="al-i">📦 <b>Produtos com estoque e sem venda, ainda não marcados como obsoletos</b> (escopo atual): {_lin_av}.<br>Quem decide o prazo é o comprador: use o campo <b>"Sugerir como obsoleto quem não vende há (meses)"</b> na seção <b>Produtos obsoletos</b> (Compras), hoje em {_m_av} meses. O primeiro aviso (compra sugerida sem venda) usa esse mesmo prazo.</div>',unsafe_allow_html=True)
+            except Exception:
+                pass
+            try:   # aviso: produto com compra sugerida que pode estar parado ou descontinuado (usa o mesmo prazo em meses da seção Produtos obsoletos)
+                _m_av=int(st.session_state.get("compras_obs_meses",12))
+                _cmp_av=df_res_compras[pd.to_numeric(df_res_compras["QtdSugerida"],errors="coerce").fillna(0)>0]["Produto"].astype(str).unique().tolist() if "QtdSugerida" in df_res_compras.columns else []
+                _d_av=df_v_compras[[col_prod_v,col_data_v]].copy(); _d_av["_d"]=pd.to_datetime(_d_av[col_data_v],errors="coerce",dayfirst=True)
+                _ult_av=_d_av.groupby(_d_av[col_prod_v].astype(str))["_d"].max(); _mes_av=(_d_av["_d"].max()-_ult_av).dt.days/30.4
+                _parados_av=set(_mes_av[_mes_av>=_m_av].index)
+                _cmp_par_av=[p for p in _cmp_av if p in _parados_av]
+                _decl_av={str(_x.get("Produto")) for _x in (_declinio_compras or [])}
+                _cmp_decl_av=[p for p in _cmp_av if p in _decl_av]
+                _marc_av=load_obsoletos(st.session_state.cid,st.session_state.get("compras_filial_sel"))
+                _e_av=df_est_atual.copy(); _e_av["Produto"]=_e_av["Produto"].astype(str)
+                _e_av["_q"]=pd.to_numeric(_e_av["EstoqueAtual"],errors="coerce").fillna(0)
+                _e_av["_v"]=_e_av["_q"]*(pd.to_numeric(_e_av["CustoUnitario"],errors="coerce").fillna(0) if "CustoUnitario" in _e_av.columns else 0)
+                _g_av=_e_av.groupby("Produto").agg(_q=("_q","sum"),_v=("_v","sum"))
+                _cand_av=_g_av[(_g_av["_q"]>0)&(_g_av.index.isin(_parados_av)|~_g_av.index.isin(_ult_av.index))&~_g_av.index.isin(_marc_av)]
+                if _cmp_par_av:
+                    st.markdown(f'<div class="al-w">⚠️ <b>{len(_cmp_par_av)} produto(s) com compra sugerida estão sem venda há {_m_av} meses ou mais.</b> Revise antes de comprar: {", ".join(_cmp_par_av[:5])}{" ..." if len(_cmp_par_av)>5 else ""}.</div>',unsafe_allow_html=True)
+                if _cmp_decl_av:
+                    st.markdown(f'<div class="al-w">⚠️ <b>{len(_cmp_decl_av)} produto(s) com compra sugerida aparecem em "Possível descontinuação ou substituição"</b> (venda em queda forte): {", ".join(_cmp_decl_av[:5])}{" ..." if len(_cmp_decl_av)>5 else ""}. A lista completa está acima.</div>',unsafe_allow_html=True)
+                if len(_cand_av)>0:
+                    st.markdown(f'<div class="al-i">📦 Na seção <b>Produtos obsoletos</b> (Compras) há <b>{len(_cand_av)} produto(s)</b> com estoque e sem venda há {_m_av} meses ou mais, ainda não marcados ({fmt(float(_cand_av["_v"].sum()))} parados, no escopo atual). Confira lá e mude o prazo em meses para ver outros períodos.</div>',unsafe_allow_html=True)
+            except Exception:
+                pass
             n_ruptura=int((df_res_compras["Status"]=="🚨 RUPTURA IMINENTE").sum())
             n_comprar=int((df_res_compras["Status"]=="🔴 Comprar agora").sum())
             n_ok=int((df_res_compras["Status"]=="🟢 OK").sum())
