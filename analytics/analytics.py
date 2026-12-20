@@ -22688,6 +22688,7 @@ elif pg=="compras":
                                 _novo_obs|=set(_lista_obs)
                                 _txt_obs=f"🗑️ {len(_lista_obs)} produto(s) marcado(s) como obsoleto(s). Rode o Motor desta filial: eles saem das sugestões de compra."
                             save_obsoletos(st.session_state.cid,_novo_obs,_fil_obs)
+                            _gh_espelho_config(st.session_state.cid)
                             st.session_state["compras_obs_msg"]=_txt_obs
                             st.rerun()
             except Exception as _e_obs_err:
