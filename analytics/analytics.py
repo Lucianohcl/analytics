@@ -22592,13 +22592,17 @@ elif pg=="compras":
                             disabled=["Produto","Estoque (un)","Valor em estoque (R$)","Última venda","Meses sem venda","Obsoleto"],
                             column_config={"Selecionar":st.column_config.CheckboxColumn("Selecionar",default=False)})
                         _sel_obs=_ed_obs_res[_ed_obs_res["Selecionar"]]["Produto"].tolist()
-                        _co1,_co2,_co3=st.columns(3)
+                        _co1,_co2,_co3,_co4=st.columns(4)
                         _bo_sel=_co1.button(f"🗑️ Marcar selecionados como obsoletos ({len(_sel_obs)})",key="compras_obs_marcar_sel",disabled=not _sel_obs,use_container_width=True)
                         _bo_todos=_co2.button(f"🗑️ Marcar todos os candidatos ({int((_eh_cand&~_eh_marc).sum())})",key="compras_obs_marcar_todos",disabled=int((_eh_cand&~_eh_marc).sum())==0,use_container_width=True)
                         _bo_tirar=_co3.button(f"↩️ Reativar selecionados ({len(_sel_obs)})",key="compras_obs_reativar",disabled=not _sel_obs,use_container_width=True)
-                        if _bo_sel or _bo_todos or _bo_tirar:
+                        _bo_zerar=_co4.button(f"↩️ Reativar todos ({len(_obs_marc)})",key="compras_obs_reativar_todos",disabled=len(_obs_marc)==0,use_container_width=True)
+                        if _bo_sel or _bo_todos or _bo_tirar or _bo_zerar:
                             _novo_obs=set(_obs_marc)
-                            if _bo_tirar:
+                            if _bo_zerar:
+                                _novo_obs=set()
+                                _txt_obs="↩️ Todos os produtos foram reativados. Rode o Motor desta filial para eles voltarem."
+                            elif _bo_tirar:
                                 _novo_obs-=set(_sel_obs)
                                 _txt_obs=f"↩️ {len(_sel_obs)} produto(s) reativado(s). Rode o Motor desta filial para eles voltarem."
                             else:
