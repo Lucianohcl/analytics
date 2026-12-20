@@ -915,6 +915,16 @@ def col_filial(df):
     return next((c for c in df.columns if c.strip().lower() in
         ["filial","loja","unidade","ponto de venda","pdv","codigo loja","código loja","cnpj"]),None)    
 
+def col_filial_ativa(df):
+    # Coluna de Filial SÓ quando há 2 ou mais lojas diferentes. Com 1 loja (ou nenhuma) a empresa é tratada como loja única: sem seletor de filial e sem "consolidado".
+    _c=col_filial(df)
+    if not _c: return None
+    try:
+        _v=df[_c].dropna().astype(str).str.strip()
+        return _c if _v[(_v!="")&(_v.str.lower()!="nan")&(_v!="(Todas as filiais)")].nunique()>1 else None
+    except Exception:
+        return _c
+
 def ler(b,nome):
     n=nome.lower()
     try:
@@ -8507,9 +8517,9 @@ def get_df_filial(filial=None):
     comportamento idêntico ao get_df() de sempre."""
     df_raw=get_df_raw_bruto()
     if df_raw is None: return None
-    if "Filial" not in df_raw.columns or not filial:
+    if "Filial" not in df_raw.columns:
         return calcular(_ordenar_cronologico(df_raw))
-    if filial=="(Todas as filiais)":
+    if (not filial) or filial=="(Todas as filiais)":   # sem filial escolhida (empresa de 1 loja) = empresa toda
         campos_soma=[c for c in df_raw.columns if c not in ("Ano","mês","Filial","Data")]
         df_agg=df_raw.groupby(["Ano","mês"],as_index=False)[campos_soma].sum()
         return calcular(_ordenar_cronologico(df_agg))
@@ -10946,7 +10956,7 @@ elif pg=="dash_fin_antigo":
     _df_raw_fd=get_df_raw_bruto()
     if _df_raw_fd is None:
         no_data(); st.stop()
-    _col_fil_fd=col_filial(_df_raw_fd)
+    _col_fil_fd=col_filial_ativa(_df_raw_fd)
     filial_sel_fd=None; _filiais_fd=[]
     if _col_fil_fd:
         _filiais_fd=sorted(v for v in _df_raw_fd[_col_fil_fd].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
@@ -11536,7 +11546,7 @@ elif pg=="dash_fin":
     _df_raw_fd=get_df_raw_bruto()
     if _df_raw_fd is None:
         no_data(); st.stop()
-    _col_fil_fd=col_filial(_df_raw_fd)
+    _col_fil_fd=col_filial_ativa(_df_raw_fd)
     filial_sel_fd=None; _filiais_fd=[]
     if _col_fil_fd:
         _filiais_fd=sorted(v for v in _df_raw_fd[_col_fil_fd].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
@@ -12067,7 +12077,7 @@ elif pg=="dre":
     with tab_resultado:
 
         _df_raw_dre=get_df_raw_bruto()
-        _col_fil_dre=col_filial(_df_raw_dre) if _df_raw_dre is not None else None
+        _col_fil_dre=col_filial_ativa(_df_raw_dre) if _df_raw_dre is not None else None
         filial_sel_dre=None
         if _col_fil_dre:
             _filiais_disp_dre=sorted(v for v in _df_raw_dre[_col_fil_dre].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
@@ -12462,7 +12472,7 @@ elif pg=="fluxo":
     with tab_resultado:
 
         _df_raw_fx=get_df_raw_bruto()
-        _col_fil_fx=col_filial(_df_raw_fx) if _df_raw_fx is not None else None
+        _col_fil_fx=col_filial_ativa(_df_raw_fx) if _df_raw_fx is not None else None
         filial_sel_fx=None
         if _col_fil_fx:
             _filiais_disp_fx=sorted(v for v in _df_raw_fx[_col_fil_fx].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
@@ -12806,7 +12816,7 @@ elif pg=="balanco":
     hdr("🏦 Balanço Patrimonial","Posição financeira com AV% e AH%")
 
     _df_raw_bal=get_df_raw_bruto()
-    _col_fil_bal=col_filial(_df_raw_bal) if _df_raw_bal is not None else None
+    _col_fil_bal=col_filial_ativa(_df_raw_bal) if _df_raw_bal is not None else None
     filial_sel_bal=None
     if _col_fil_bal:
         _filiais_disp_bal=sorted(v for v in _df_raw_bal[_col_fil_bal].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
@@ -13121,7 +13131,7 @@ elif pg=="balanco":
 elif pg=="indicadores":
     hdr("📈 Indicadores","KPIs com gauge, histórico, máx. e mín.")
     _df_raw_ind=get_df_raw_bruto()
-    _col_fil_ind=col_filial(_df_raw_ind) if _df_raw_ind is not None else None
+    _col_fil_ind=col_filial_ativa(_df_raw_ind) if _df_raw_ind is not None else None
     filial_sel_ind=None
     if _col_fil_ind:
         _filiais_disp_ind=sorted(v for v in _df_raw_ind[_col_fil_ind].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
@@ -13448,7 +13458,7 @@ elif pg=="indicadores":
 elif pg=="alertas":
     hdr("🚨 Alertas e Diagnóstico","Análise automática da saúde financeira por período")
     _df_raw_al=get_df_raw_bruto()
-    _col_fil_al=col_filial(_df_raw_al) if _df_raw_al is not None else None
+    _col_fil_al=col_filial_ativa(_df_raw_al) if _df_raw_al is not None else None
     filial_sel_al=None
     if _col_fil_al:
         _filiais_disp_al=sorted(v for v in _df_raw_al[_col_fil_al].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
@@ -13638,7 +13648,7 @@ elif pg=="ml":
     if not STATS_OK:
         st.markdown('<div class="al-d">❌ pip install statsmodels scikit-learn</div>',unsafe_allow_html=True)
     _df_raw_mlp2=get_df_raw_bruto()
-    _col_fil_mlp2=col_filial(_df_raw_mlp2) if _df_raw_mlp2 is not None else None
+    _col_fil_mlp2=col_filial_ativa(_df_raw_mlp2) if _df_raw_mlp2 is not None else None
     filial_sel_mlp2=None
     if _col_fil_mlp2:
         _filiais_disp_mlp2=sorted(v for v in _df_raw_mlp2[_col_fil_mlp2].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
@@ -14052,7 +14062,7 @@ desse modelo, isso é feito na própria tela de Validação, não aqui.""")
 elif pg=="cenarios":
     hdr("📊 Cenários FP&A","DRE, Balanço, Indicadores e Fluxo de Caixa projetados com ML")
     _df_raw_cen=get_df_raw_bruto()
-    _col_fil_cen=col_filial(_df_raw_cen) if _df_raw_cen is not None else None
+    _col_fil_cen=col_filial_ativa(_df_raw_cen) if _df_raw_cen is not None else None
     filial_sel_cen=None
     if _col_fil_cen:
         _filiais_disp_cen=sorted(v for v in _df_raw_cen[_col_fil_cen].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
@@ -15278,7 +15288,7 @@ alternativo, não o principal.
 elif pg=="simular_cenarios":
     hdr("🧪 Simular Cenários","E se a receita fosse diferente? Veja quanto o lucro muda, em cima da Base dos Cenários (DRE)")
     _df_raw_sim=get_df_raw_bruto()
-    _col_fil_sim=col_filial(_df_raw_sim) if _df_raw_sim is not None else None
+    _col_fil_sim=col_filial_ativa(_df_raw_sim) if _df_raw_sim is not None else None
     filial_sel_sim=None
     if _col_fil_sim:
         _op_sim=["(Todas as filiais)"]+sorted(v for v in _df_raw_sim[_col_fil_sim].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
@@ -15572,7 +15582,7 @@ elif pg=="pareto":
     if df_v is None or df_v.empty:
         st.markdown('<div class="al-w">⚠️ Importe a base de vendas primeiro em <b>📥 Importar Vendas</b>.</div>',unsafe_allow_html=True); st.stop()
 
-    _col_fil_ml=col_filial(df_v)
+    _col_fil_ml=col_filial_ativa(df_v)
     if _col_fil_ml:
         _filiais_disp_ml=sorted(df_v[_col_fil_ml].dropna().astype(str).unique().tolist())
         _opcoes_filial_ml=["(Todas as filiais)"]+_filiais_disp_ml
@@ -16085,7 +16095,7 @@ elif pg=="ml_financeiro_val":
         if st.session_state.cid:
             save_calibracoes_ml(st.session_state.cid)
 
-    _col_fil_mlf=col_filial(_df_raw_mlf)
+    _col_fil_mlf=col_filial_ativa(_df_raw_mlf)
     filial_sel_mlf=None
     if _col_fil_mlf:
         _filiais_disp_mlf=sorted(v for v in _df_raw_mlf[_col_fil_mlf].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
@@ -17805,7 +17815,7 @@ elif pg=="ml_produtos":
     if df_v is None or df_v.empty:
         st.markdown('<div class="al-w">⚠️ Importe a base de vendas primeiro em <b>📈 Vendas</b>.</div>',unsafe_allow_html=True); st.stop()
 
-    _col_fil_mlp=col_filial(df_v)
+    _col_fil_mlp=col_filial_ativa(df_v)
     _filiais_disp_mlp=sorted(df_v[_col_fil_mlp].dropna().astype(str).unique().tolist()) if _col_fil_mlp else []
     _opcoes_filial_mlp=["(Todas as filiais)"]+_filiais_disp_mlp if _col_fil_mlp else ["(Todas as filiais)"]
 
@@ -20230,7 +20240,7 @@ elif pg=="config_ml":
         st.markdown('<div class="al-w">⚠️ Importe a base de vendas primeiro em <b>📥 Importar Vendas</b>.</div>',unsafe_allow_html=True); st.stop()
 
     # Seletor de Filial — fica visível acima das abas, disponível tanto em "Resultado" quanto em "Configurar"
-    _col_fil_top_cfgml=col_filial(_df_v_top_cfgml)
+    _col_fil_top_cfgml=col_filial_ativa(_df_v_top_cfgml)
     if _col_fil_top_cfgml:
         _filiais_disp_top_cfgml=sorted(_df_v_top_cfgml[_col_fil_top_cfgml].dropna().astype(str).unique().tolist())
         _opcoes_filial_top_cfgml=["(Todas as filiais)"]+_filiais_disp_top_cfgml
@@ -21724,8 +21734,8 @@ elif pg=="compras":
     # Seletor de Filial — fica visível acima das abas, disponível tanto em "Resultado" quanto em "Configurar"
     _df_est_top_cp=get_estoque_compras()
     _df_v_top_cp=get_vendas_df()
-    _col_fil_est_top_cp=col_filial(_df_est_top_cp) if _df_est_top_cp is not None else None
-    _col_fil_v_top_cp=col_filial(_df_v_top_cp) if _df_v_top_cp is not None else None
+    _col_fil_est_top_cp=col_filial_ativa(_df_est_top_cp) if _df_est_top_cp is not None else None
+    _col_fil_v_top_cp=col_filial_ativa(_df_v_top_cp) if _df_v_top_cp is not None else None
     if _col_fil_est_top_cp or _col_fil_v_top_cp:
         _filiais_disp_top_cp=sorted(set(
             (_df_est_top_cp[_col_fil_est_top_cp].dropna().astype(str).unique().tolist() if _col_fil_est_top_cp else []) +
@@ -21806,8 +21816,8 @@ elif pg=="compras":
 
         # Seletor de Filial agora fica acima das abas (fora do Configurar) — aqui só aplica o filtro
         # usando o que já foi escolhido lá em cima
-        _col_fil_est_atual=col_filial(df_est_atual)
-        _col_fil_v_compras=col_filial(df_v_compras)
+        _col_fil_est_atual=col_filial_ativa(df_est_atual)
+        _col_fil_v_compras=col_filial_ativa(df_v_compras)
         filial_sel_compras=st.session_state.get("compras_filial_sel","(Todas as filiais)")
         if filial_sel_compras!="(Todas as filiais)":
             if _col_fil_est_atual:
@@ -24975,7 +24985,7 @@ elif pg=="fluxo_compras":
 
     df_v_ff=get_vendas_df()
 
-    _col_fil_ff=col_filial(df_v_ff) if df_v_ff is not None else None
+    _col_fil_ff=col_filial_ativa(df_v_ff) if df_v_ff is not None else None
     if _col_fil_ff:
         _filiais_disp_ff=sorted(df_v_ff[_col_fil_ff].dropna().astype(str).unique().tolist())
         _opcoes_filial_ff=["(Todas as filiais)"]+_filiais_disp_ff
@@ -25633,7 +25643,7 @@ elif pg=="parecer_ia":
     hdr("🧭 Parecer Estratégico","Análise executiva com IA, cruzando as 3 filiais — Painel de Indicadores, Fluxo de Caixa, Configuração de ML e Fornecedores")
 
     _df_raw_par=get_df_raw_bruto()
-    _col_fil_par=col_filial(_df_raw_par) if _df_raw_par is not None else None
+    _col_fil_par=col_filial_ativa(_df_raw_par) if _df_raw_par is not None else None
     FILIAIS_PARECER=sorted(v for v in _df_raw_par[_col_fil_par].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)") if _col_fil_par else []
 
     dados_par={}
@@ -26462,7 +26472,7 @@ Seja específico, use os números e filiais já citados nos dois relatórios. N�
 elif pg=="exportar":
     hdr("💾 Exportar","CSV, Excel multi-abas e JSON para Power BI")
     _df_raw_exp=get_df_raw_bruto()
-    _col_fil_exp=col_filial(_df_raw_exp) if _df_raw_exp is not None else None
+    _col_fil_exp=col_filial_ativa(_df_raw_exp) if _df_raw_exp is not None else None
     filial_sel_exp=None
     if _col_fil_exp:
         _filiais_disp_exp=sorted(v for v in _df_raw_exp[_col_fil_exp].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
@@ -26582,7 +26592,7 @@ elif pg=="gestao_estoque":
     # Seletor de Filial — decide qual resultado salvo (por filial) carregar do disco.
     # O Motor de Compras já salva um arquivo separado por filial; aqui só falta escolher qual ler.
     _df_v_ge=get_vendas_df()
-    _col_fil_ge=col_filial(_df_v_ge) if _df_v_ge is not None else None
+    _col_fil_ge=col_filial_ativa(_df_v_ge) if _df_v_ge is not None else None
     filial_sel_ge=None
     if _col_fil_ge:
         _filiais_disp_ge=sorted(v for v in _df_v_ge[_col_fil_ge].dropna().astype(str).unique().tolist() if v!="(Todas as filiais)")
