@@ -1,0 +1,1101 @@
+﻿Data;Hora;Filial;Produto;Classe;Fornecedor;EstoqueAtual;DemandaPrevMes;MinDias;MaxDias;LeadTimeDias;Status;QtdSugerida;ValorSugerido;ModeloUsado;PrimeiraCompraData;PrimeiraCompraQtd;MinUn;MaxUn;OrigemMinMax;CustoUnitario;FolgaAtrasoDias;PedidoAbertoUn
+2026-12-07;15:23;Loja Centro;PC000931;A;Fornecedor Alfa;61,0;68,8;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-10;24,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000588;A;Fornecedor Alfa;35,0;67,5;24,0;34,0;10,0;🔴 Comprar agora;41,0;7740,87;LightGBM (pooled);2026-12-08;44,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000210;A;Fornecedor Beta;12,0;37,4;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;30,0;13619,68;ExponentialSmoothing;2026-12-08;32,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000819;A;Fornecedor Alfa;38,0;39,2;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-13;14,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000016;A;Fornecedor Beta;55,0;28,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-09;10,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000690;A;Fornecedor Beta;103,0;31,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-09;15,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000295;A;Fornecedor Alfa;78,0;27,8;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-31;11,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000007;A;Fornecedor Delta;13,0;33,6;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;25,0;7877,17;LightGBM (pooled);2026-12-08;26,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000425;A;Fornecedor Delta;64,0;21,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-05;8,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000730;A;Fornecedor Gamma;21,0;30,2;24,0;34,0;10,0;🔴 Comprar agora;13,0;3686,99;LightGBM (pooled);2026-12-08;14,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000357;A;Fornecedor Delta;12,0;27,3;24,0;34,0;10,0;🔴 Comprar agora;19,0;7698,56;LightGBM (pooled);2026-12-08;20,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000845;A;Fornecedor Gamma;66,0;26,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-25;10,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000896;A;Fornecedor Beta;4,0;30,3;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;30,0;10084,21;LightGBM (pooled);2026-12-08;31,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000547;A;Fornecedor Beta;64,0;32,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-12;12,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000773;A;Fornecedor Beta;138,0;23,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-29;13,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000883;A;Fornecedor Beta;21,0;32,7;24,0;34,0;10,0;🔴 Comprar agora;16,0;4659,91;LightGBM (pooled);2026-12-08;17,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000802;A;Fornecedor Gamma;38,0;27,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-25;10,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000903;A;Fornecedor Delta;19,0;26,4;24,0;34,0;10,0;🔴 Comprar agora;11,0;3776,34;LightGBM (pooled);2026-12-08;12,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000460;A;Fornecedor Beta;37,0;29,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-21;11,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000520;A;Fornecedor Beta;128,0;19,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-04-02;12,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000080;A;Fornecedor Alfa;47,0;18,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-29;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000015;A;Fornecedor Alfa;22,0;22,1;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-13;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000785;A;Fornecedor Alfa;35,0;23,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-28;8,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000335;A;Fornecedor Delta;100,0;17,3;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-04-29;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000900;A;Fornecedor Gamma;58,0;18,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;9,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000450;A;Fornecedor Alfa;48,0;27,3;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-05;9,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000032;A;Fornecedor Gamma;27,0;26,3;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-14;9,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000591;A;Fornecedor Beta;34,0;23,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-28;8,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000884;A;Fornecedor Alfa;30,0;15,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-07;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000641;A;Fornecedor Delta;71,0;25,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-31;10,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000378;A;Fornecedor Delta;39,0;24,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-01;9,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000146;A;Fornecedor Delta;12,0;14,0;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-09;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000370;A;Fornecedor Delta;18,0;58,6;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;48,0;5472,36;Prophet;2026-12-08;50,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000336;A;Fornecedor Alfa;90,0;30,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;25,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000540;A;Fornecedor Delta;15,0;20,9;24,0;34,0;10,0;🔴 Comprar agora;9,0;2093,75;LightGBM (pooled);2026-12-08;9,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000727;A;Fornecedor Alfa;25,0;21,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-19;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000856;A;Fornecedor Delta;11,0;50,4;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;46,0;5506,86;LightGBM (pooled);2026-12-08;48,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000875;A;Fornecedor Delta;14,0;18,3;24,0;34,0;10,0;🔴 Comprar agora;7,0;2255,3;LightGBM (pooled);2026-12-08;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000091;A;Fornecedor Beta;26,0;13,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-13;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000587;A;Fornecedor Alfa;25,0;17,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-26;6,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000006;A;Fornecedor Beta;69,0;16,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-24;9,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000334;A;Fornecedor Alfa;52,0;43,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2026-12-20;15,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000860;A;Fornecedor Beta;23,0;15,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-28;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000371;A;Fornecedor Beta;27,0;11,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-23;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000719;A;Fornecedor Delta;42,0;10,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-26;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000030;A;Fornecedor Beta;36,0;12,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;11,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000408;A;Fornecedor Delta;24,0;13,8;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-05;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000729;A;Fornecedor Alfa;40,0;10,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-24;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000761;A;Fornecedor Gamma;65,0;26,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-24;10,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000843;A;Fornecedor Beta;29,0;21,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-23;8,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000600;A;Fornecedor Gamma;12,0;11,4;24,0;34,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-15;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000665;A;Fornecedor Gamma;38,0;10,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;6,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000027;A;Fornecedor Alfa;4,0;13,1;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;11,0;4215,26;LightGBM (pooled);2026-12-08;11,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000477;A;Fornecedor Gamma;22,0;12,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-04;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000939;A;Fornecedor Delta;43,0;20,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-15;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000410;A;Fornecedor Beta;62,0;11,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-20;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000260;A;Fornecedor Gamma;35,0;14,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-24;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000755;A;Fornecedor Beta;48,0;8,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-23;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000059;A;Fornecedor Gamma;26,0;20,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2026-12-21;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000590;A;Fornecedor Alfa;61,0;10,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-18;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000937;A;Fornecedor Alfa;31,0;29,4;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-15;10,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000833;A;Fornecedor Delta;23,0;14,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-31;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000457;A;Fornecedor Gamma;16,0;13,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-19;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000078;A;Fornecedor Gamma;15,0;15,0;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-13;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000312;A;Fornecedor Gamma;82,0;10,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-05-21;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000666;A;Fornecedor Delta;63,0;10,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-25;6,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000022;A;Fornecedor Gamma;64,0;24,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-29;9,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000841;A;Fornecedor Beta;10,0;20,4;24,0;34,0;10,0;🔴 Comprar agora;13,0;2260,37;LightGBM (pooled);2026-12-08;14,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000124;A;Fornecedor Beta;39,0;9,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-25;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000855;A;Fornecedor Beta;42,0;9,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-01;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000354;A;Fornecedor Delta;40,0;11,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-15;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000899;A;Fornecedor Beta;29,0;18,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-29;6,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000099;A;Fornecedor Beta;77,0;9,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-20;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000635;A;Fornecedor Alfa;26,0;9,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-31;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000920;A;Fornecedor Alfa;94,0;16,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-18;11,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000300;A;Fornecedor Delta;7,0;11,6;24,0;34,0;10,0;🔴 Comprar agora;6,0;1983,37;LightGBM (pooled);2026-12-08;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000058;B;Fornecedor Alfa;32,0;20,3;38,0;48,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-17;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000886;B;Fornecedor Alfa;50,0;15,1;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;13,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000959;B;Fornecedor Alfa;6,0;11,0;38,0;48,0;10,0;🔴 Comprar agora;12,0;3340,77;LightGBM (pooled);2026-12-08;12,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000731;B;Fornecedor Beta;20,0;19,6;17,0;42,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-21;17,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000557;B;Fornecedor Gamma;10,0;13,2;38,0;48,0;10,0;🔴 Comprar agora;11,0;3074,1;ARIMA;2026-12-08;11,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000704;B;Fornecedor Alfa;11,0;14,1;38,0;48,0;10,0;🔴 Comprar agora;12,0;2685,56;LightGBM (pooled);2026-12-08;12,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000668;B;Fornecedor Beta;58,0;7,5;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-30;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000176;B;Fornecedor Gamma;2,0;12,8;38,0;48,0;10,0;🚨 RUPTURA IMINENTE;18,0;4555,24;LightGBM (pooled);2026-12-08;19,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000207;B;Fornecedor Delta;82,0;10,1;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-02;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000180;B;Fornecedor Gamma;46,0;11,3;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-08;6,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000223;B;Fornecedor Alfa;22,0;16,6;38,0;48,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-09;6,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000286;B;Fornecedor Delta;45,0;9,4;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-03-12;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000235;B;Fornecedor Beta;33,0;10,2;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-05;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000879;B;Fornecedor Alfa;8,0;22,4;38,0;48,0;10,0;🚨 RUPTURA IMINENTE;28,0;3876,44;LightGBM (pooled);2026-12-08;29,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000974;B;Fornecedor Delta;11,0;18,3;38,0;48,0;10,0;🔴 Comprar agora;18,0;4317,94;LightGBM (pooled);2026-12-08;19,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000263;B;Fornecedor Gamma;44,0;15,2;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-24;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000440;B;Fornecedor Delta;6,0;9,4;38,0;48,0;10,0;🔴 Comprar agora;9,0;2787,46;LightGBM (pooled);2026-12-08;9,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000487;B;Fornecedor Delta;18,0;18,5;38,0;48,0;10,0;🔴 Comprar agora;12,0;2128,48;ARIMA;2026-12-08;12,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000041;B;Fornecedor Delta;22,0;12,2;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-24;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000069;B;Fornecedor Delta;28,0;18,2;38,0;48,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-16;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000118;B;Fornecedor Gamma;8,0;7,3;38,0;48,0;10,0;🔴 Comprar agora;4,0;1469,86;LightGBM (pooled);2026-12-08;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000129;B;Fornecedor Delta;59,0;17,2;17,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-21;23,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000702;B;Fornecedor Gamma;71,0;12,6;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-10;8,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000673;B;Fornecedor Gamma;42,0;6,9;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-14;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000705;C;Fornecedor Alfa;26,0;11,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-01;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000401;C;Fornecedor Beta;19,0;37,4;42,0;53,0;10,0;🔴 Comprar agora;47,0;3846,94;LightGBM (pooled);2026-12-08;48,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000946;C;Fornecedor Beta;44,0;9,9;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-12;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000751;C;Fornecedor Gamma;23,0;37,5;42,0;53,0;10,0;🔴 Comprar agora;43,0;10579,38;Naive;2026-12-08;44,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000437;C;Fornecedor Gamma;49,0;18,0;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-11;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000851;C;Fornecedor Alfa;30,0;16,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-21;6,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000057;C;Fornecedor Beta;69,0;7,9;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-06-04;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000695;C;Fornecedor Beta;59,0;15,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;8,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000669;C;Fornecedor Beta;28,0;34,0;42,0;53,0;10,0;🔴 Comprar agora;32,0;1904,29;ExponentialSmoothing;2026-12-08;33,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000945;C;Fornecedor Alfa;44,0;5,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-05-07;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000434;C;Fornecedor Alfa;15,0;7,1;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-29;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000355;C;Fornecedor Gamma;23,0;11,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-26;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000953;C;Fornecedor Alfa;45,0;7,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-09;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000771;C;Fornecedor Delta;35,0;13,2;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-14;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000461;C;Fornecedor Beta;60,0;12,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-24;6,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000604;C;Fornecedor Delta;35,0;13,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;2027-01-14;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000847;C;Fornecedor Gamma;10,0;29,5;42,0;53,0;10,0;🚨 RUPTURA IMINENTE;42,0;2601,21;LightGBM (pooled);2026-12-08;43,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000473;C;Fornecedor Alfa;69,0;24,0;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-01-21;9,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000683;C;Fornecedor Alfa;64,0;5,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000810;C;Fornecedor Delta;53,0;35,6;42,0;53,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-10;13,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000996;C;Fornecedor Alfa;27,0;7,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-04;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000182;C;Fornecedor Alfa;20,0;12,5;42,0;53,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-13;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000889;C;Fornecedor Gamma;8,0;6,8;42,0;53,0;10,0;🔴 Comprar agora;4,0;1322,32;ExponentialSmoothing;2026-12-08;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000515;C;Fornecedor Gamma;84,0;21,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-09;10,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000255;C;Fornecedor Delta;22,0;6,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-05;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000430;C;Fornecedor Alfa;31,0;4,2;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-04-01;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000978;C;Fornecedor Gamma;41,0;10,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000935;C;Fornecedor Delta;65,0;5,2;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000431;C;Fornecedor Gamma;4,0;7,7;42,0;53,0;10,0;🔴 Comprar agora;10,0;2011,05;LightGBM (pooled);2026-12-08;10,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000245;C;Fornecedor Delta;19,0;5,1;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-06;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000206;C;Fornecedor Delta;47,0;4,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000984;C;Fornecedor Beta;28,0;7,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000876;C;Fornecedor Beta;20,0;8,1;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-08;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000643;D;Fornecedor Alfa;78,0;6,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000947;D;Fornecedor Gamma;72,0;7,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-06-01;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000564;D;Fornecedor Alfa;22,0;11,7;53,0;67,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-11;6,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000172;D;Fornecedor Gamma;97,0;3,1;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000333;D;Fornecedor Gamma;71,0;15,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;11,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000611;D;Fornecedor Alfa;17,0;19,5;53,0;67,0;10,0;🔴 Comprar agora;27,0;10540,09;Naive;2026-12-08;27,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000813;D;Fornecedor Beta;30,0;14,9;53,0;67,0;10,0;🟢 OK;0,0;0,0;ARIMA;2026-12-15;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000149;D;Fornecedor Beta;20,0;4,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000603;D;Fornecedor Alfa;82,0;13,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-08;10,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000562;D;Fornecedor Beta;51,0;14,1;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-28;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000699;D;Fornecedor Beta;30,0;4,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-23;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000072;D;Fornecedor Alfa;26,0;11,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-22;6,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000165;D;Fornecedor Beta;48,0;18,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2026-12-31;9,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000723;D;Fornecedor Beta;27,0;10,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-30;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000168;D;Fornecedor Delta;58,0;6,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000153;D;Fornecedor Gamma;28,0;5,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-04;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000005;D;Fornecedor Delta;7,0;4,1;43,6;72,7;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-15;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000112;D;Fornecedor Beta;53,0;11,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-07;8,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000975;D;Fornecedor Delta;21,0;9,7;53,0;67,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-19;5,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000765;D;Fornecedor Gamma;39,0;14,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-03;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000319;D;Fornecedor Beta;102,0;26,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;46,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000563;D;Fornecedor Alfa;46,0;2,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000459;D;Fornecedor Gamma;31,0;10,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-07;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000375;D;Fornecedor Gamma;53,0;11,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;13,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000381;D;Fornecedor Beta;17,0;15,3;53,0;67,0;10,0;🔴 Comprar agora;17,0;1374,48;LightGBM (pooled);2026-12-08;18,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000209;D;Fornecedor Delta;36,0;9,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;16,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000558;D;Fornecedor Beta;13,0;5,9;53,0;67,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-20;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000133;D;Fornecedor Delta;27,0;26,4;53,0;67,0;10,0;🔴 Comprar agora;32,0;1404,18;ExponentialSmoothing;2026-12-08;33,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000598;D;Fornecedor Alfa;107,0;21,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-15;15,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000110;D;Fornecedor Alfa;28,0;14,2;53,0;67,0;10,0;🟢 OK;0,0;0,0;ARIMA;2026-12-14;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000423;D;Fornecedor Alfa;13,0;34,5;53,0;67,0;10,0;🚨 RUPTURA IMINENTE;64,0;1690,6;ExponentialSmoothing;2026-12-08;65,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000961;D;Fornecedor Delta;10,0;15,2;53,0;67,0;10,0;🔴 Comprar agora;24,0;1445,97;LightGBM (pooled);2026-12-08;24,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000791;D;Fornecedor Alfa;66,0;13,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-26;8,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000313;D;Fornecedor Delta;82,0;3,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000372;D;Fornecedor Delta;15,0;9,8;53,0;67,0;10,0;🔴 Comprar agora;7,0;603,72;LightGBM (pooled);2026-12-08;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000471;D;Fornecedor Beta;29,0;3,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000599;D;Fornecedor Beta;22,0;16,0;53,0;67,0;10,0;🔴 Comprar agora;14,0;628,77;LightGBM (pooled);2026-12-08;14,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000343;D;Fornecedor Delta;37,0;2,1;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000601;D;Fornecedor Alfa;47,0;10,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000645;D;Fornecedor Delta;16,0;14,4;53,0;67,0;10,0;🔴 Comprar agora;16,0;769,79;LightGBM (pooled);2026-12-08;17,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000822;D;Fornecedor Alfa;29,0;12,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-26;6,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000958;E;Fornecedor Alfa;62,0;18,0;30,0;189,0;10,0;🟢 OK;0,0;0,0;Naive;2027-02-19;96,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000292;E;Fornecedor Delta;29,0;13,7;79,0;102,0;10,0;🔴 Comprar agora;18,0;1173,57;ExponentialSmoothing;2026-12-08;18,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000435;E;Fornecedor Delta;101,0;8,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000593;E;Fornecedor Beta;54,0;8,9;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-03-15;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000589;E;Fornecedor Beta;7,0;3,2;79,0;102,0;10,0;🔴 Comprar agora;4,0;748,12;ExponentialSmoothing;2026-12-08;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000191;E;Fornecedor Delta;8,0;16,6;79,0;102,0;10,0;🔴 Comprar agora;49,0;1832,36;ARIMA;2026-12-08;49,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000340;E;Fornecedor Gamma;45,0;30,4;79,0;102,0;10,0;🔴 Comprar agora;58,0;1254,78;LightGBM (pooled);2026-12-08;59,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000671;E;Fornecedor Beta;24,0;11,5;79,0;102,0;10,0;🔴 Comprar agora;15,0;2661,22;Naive;2026-12-08;15,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000776;E;Fornecedor Beta;17,0;3,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000043;E;Fornecedor Gamma;33,0;4,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-08;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000298;E;Fornecedor Beta;63,0;12,1;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;13,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000238;E;Fornecedor Gamma;9,0;24,5;79,0;102,0;10,0;🚨 RUPTURA IMINENTE;74,0;16134,99;Naive;2026-12-08;75,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000101;E;Fornecedor Beta;65,0;18,6;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-02;14,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000656;E;Fornecedor Alfa;8,0;1,3;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-03-19;1,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000240;E;Fornecedor Alfa;45,0;5,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-08;11,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000901;E;Fornecedor Delta;94,0;2,1;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000494;E;Fornecedor Delta;36,0;10,9;79,0;102,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-28;9,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000506;E;Fornecedor Gamma;13,0;2,3;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000867;E;Fornecedor Alfa;36,0;19,4;79,0;102,0;10,0;🔴 Comprar agora;30,0;815,68;LightGBM (pooled);2026-12-08;31,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000607;E;Fornecedor Gamma;16,0;11,6;79,0;102,0;10,0;🔴 Comprar agora;23,0;883,9;ExponentialSmoothing;2026-12-08;24,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000011;E;Fornecedor Beta;10,0;3,5;79,0;102,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-15;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000834;E;Fornecedor Beta;53,0;1,1;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000516;E;Fornecedor Delta;19,0;41,2;79,0;102,0;10,0;🔴 Comprar agora;121,0;1371,28;ExponentialSmoothing;2026-12-08;122,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000284;E;Fornecedor Beta;27,0;31,7;79,0;102,0;10,0;🔴 Comprar agora;81,0;994,54;LightGBM (pooled);2026-12-08;82,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000998;E;Fornecedor Gamma;31,0;10,3;79,0;102,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-19;8,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000073;E;Fornecedor Alfa;16,0;15,3;79,0;102,0;10,0;🔴 Comprar agora;36,0;962,25;LightGBM (pooled);2026-12-08;37,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000651;E;Fornecedor Gamma;36,0;12,7;79,0;102,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-13;10,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000203;E;Fornecedor Delta;104,0;15,2;31,0;200,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-04-06;139,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000868;E;Fornecedor Gamma;35,0;4,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-05-27;3,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000722;E;Fornecedor Alfa;68,0;4,4;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Prophet;;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000301;E;Fornecedor Delta;58,0;12,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-06;17,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000605;E;Fornecedor Beta;42,0;7,9;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;19,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000795;E;Fornecedor Alfa;27,0;11,4;79,0;102,0;10,0;🔴 Comprar agora;12,0;309,58;ExponentialSmoothing;2026-12-08;12,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000617;E;Fornecedor Delta;32,0;5,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-03-30;4,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000455;E;Fornecedor Gamma;55,0;11,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-01;10,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000622;E;Fornecedor Gamma;49,0;6,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-09;8,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000014;E;Fornecedor Alfa;41,0;8,6;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-26;8,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000067;E;Fornecedor Alfa;71,0;6,0;45,0;200,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000677;E;Fornecedor Gamma;36,0;4,5;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-08;7,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000614;E;Fornecedor Alfa;15,0;1,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000050;E;Fornecedor Delta;46,0;9,5;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-02-09;8,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000577;E;Fornecedor Alfa;55,0;29,0;79,0;102,0;10,0;🔴 Comprar agora;44,0;804,42;Naive;2026-12-08;45,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000202;E;Fornecedor Beta;36,0;6,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-06;10,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000902;E;Fornecedor Alfa;28,0;11,8;50,0;114,0;10,0;🟢 OK;0,0;0,0;Prophet;2026-12-28;25,0;;;;;;
+2026-12-07;15:23;Loja Centro;PC000498;E;Fornecedor Delta;26,0;2,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;;;;
+2026-12-07;15:23;Loja Centro;PC000629;E;Fornecedor Gamma;88,0;2,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000931;A;Fornecedor Alfa;59,0;68,8;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-10;24,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000588;A;Fornecedor Alfa;33,0;67,5;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;43,0;8114,29;LightGBM (pooled);2026-12-09;46,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000210;A;Fornecedor Beta;11,0;37,4;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;31,0;14068,41;ExponentialSmoothing;2026-12-09;33,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000819;A;Fornecedor Alfa;68,0;39,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-06;14,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000016;A;Fornecedor Beta;54,0;28,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-09;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000690;A;Fornecedor Beta;102,0;31,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-09;15,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000295;A;Fornecedor Alfa;77,0;27,8;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-31;11,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000007;A;Fornecedor Delta;12,0;33,6;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;26,0;8191,16;LightGBM (pooled);2026-12-09;27,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000425;A;Fornecedor Delta;63,0;21,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-05;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000730;A;Fornecedor Gamma;44,0;30,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-28;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000357;A;Fornecedor Delta;11,0;27,3;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;20,0;8104,67;LightGBM (pooled);2026-12-09;21,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000845;A;Fornecedor Gamma;65,0;26,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-25;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000896;A;Fornecedor Beta;3,0;30,3;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;31,0;10416,23;LightGBM (pooled);2026-12-09;32,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000547;A;Fornecedor Beta;63,0;32,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-12;12,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000773;A;Fornecedor Beta;162,0;23,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-04;9,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000883;A;Fornecedor Beta;20,0;32,7;24,0;34,0;10,0;🔴 Comprar agora;17,0;4949,15;LightGBM (pooled);2026-12-09;18,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000802;A;Fornecedor Gamma;37,0;27,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-25;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000903;A;Fornecedor Delta;18,0;26,4;24,0;34,0;10,0;🔴 Comprar agora;12,0;4120,7;LightGBM (pooled);2026-12-09;13,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000460;A;Fornecedor Beta;60,0;29,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-13;11,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000520;A;Fornecedor Beta;143,0;19,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-05;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000080;A;Fornecedor Alfa;46,0;18,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-28;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000015;A;Fornecedor Alfa;21,0;22,1;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-13;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000785;A;Fornecedor Alfa;41,0;23,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-06;9,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000335;A;Fornecedor Delta;99,0;17,3;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-04-28;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000900;A;Fornecedor Gamma;57,0;18,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000450;A;Fornecedor Alfa;60,0;27,3;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-19;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000032;A;Fornecedor Gamma;26,0;26,3;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-14;9,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000591;A;Fornecedor Beta;51,0;23,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-19;9,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000884;A;Fornecedor Alfa;42,0;15,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-26;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000641;A;Fornecedor Delta;70,0;25,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-31;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000378;A;Fornecedor Delta;38,0;24,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-31;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000146;A;Fornecedor Delta;12,0;14,0;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-10;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000370;A;Fornecedor Delta;16,0;58,6;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;50,0;5698,34;Prophet;2026-12-09;52,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000336;A;Fornecedor Alfa;89,0;30,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;26,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000540;A;Fornecedor Delta;14,0;20,9;24,0;34,0;10,0;🔴 Comprar agora;10,0;2333,87;LightGBM (pooled);2026-12-09;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000727;A;Fornecedor Alfa;24,0;21,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-19;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000856;A;Fornecedor Delta;49,0;50,4;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-14;18,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000875;A;Fornecedor Delta;28,0;18,3;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-30;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000091;A;Fornecedor Beta;33,0;13,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-30;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000587;A;Fornecedor Alfa;24,0;17,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-25;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000006;A;Fornecedor Beta;68,0;16,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-24;9,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000334;A;Fornecedor Alfa;85,0;43,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-01-13;15,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000860;A;Fornecedor Beta;22,0;15,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-27;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000371;A;Fornecedor Beta;27,0;11,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-24;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000719;A;Fornecedor Delta;42,0;10,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-27;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000030;A;Fornecedor Beta;46,0;12,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-17;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000408;A;Fornecedor Delta;24,0;13,8;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-06;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000729;A;Fornecedor Alfa;40,0;10,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-25;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000761;A;Fornecedor Gamma;85,0;26,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;17,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000843;A;Fornecedor Beta;28,0;21,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-23;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000600;A;Fornecedor Gamma;21,0;11,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-10;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000665;A;Fornecedor Gamma;46,0;10,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-23;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000027;A;Fornecedor Alfa;14,0;13,1;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-17;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000477;A;Fornecedor Gamma;22,0;12,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-05;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000939;A;Fornecedor Delta;42,0;20,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-15;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000410;A;Fornecedor Beta;62,0;11,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-21;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000260;A;Fornecedor Gamma;35,0;14,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-25;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000755;A;Fornecedor Beta;48,0;8,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-24;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000059;A;Fornecedor Gamma;25,0;20,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2026-12-21;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000590;A;Fornecedor Alfa;61,0;10,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-19;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000937;A;Fornecedor Alfa;54,0;29,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-09;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000833;A;Fornecedor Delta;35,0;14,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-24;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000457;A;Fornecedor Gamma;16,0;13,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-20;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000078;A;Fornecedor Gamma;15,0;15,0;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-14;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000312;A;Fornecedor Gamma;82,0;10,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-05-22;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000666;A;Fornecedor Delta;63,0;10,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-26;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000022;A;Fornecedor Gamma;68,0;24,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-04;9,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000841;A;Fornecedor Beta;25,0;20,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-21;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000124;A;Fornecedor Beta;39,0;9,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-26;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000855;A;Fornecedor Beta;42,0;9,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-02;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000354;A;Fornecedor Delta;49,0;11,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-06;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000899;A;Fornecedor Beta;28,0;18,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-29;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000099;A;Fornecedor Beta;77,0;9,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-21;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000635;A;Fornecedor Alfa;26,0;9,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-01;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000920;A;Fornecedor Alfa;100,0;16,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-25;11,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000300;A;Fornecedor Delta;1,0;11,6;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;12,0;3904,93;LightGBM (pooled);2026-12-09;13,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000058;B;Fornecedor Alfa;31,0;20,3;38,0;48,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-16;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000886;B;Fornecedor Alfa;61,0;15,1;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-15;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000959;B;Fornecedor Alfa;8,0;11,0;38,0;48,0;10,0;🔴 Comprar agora;10,0;2762,39;LightGBM (pooled);2026-12-09;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000731;B;Fornecedor Beta;19,0;19,6;17,0;42,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-21;17,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000557;B;Fornecedor Gamma;10,0;13,2;38,0;48,0;10,0;🔴 Comprar agora;11,0;3074,1;ARIMA;2026-12-09;11,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000704;B;Fornecedor Alfa;17,0;14,1;38,0;48,0;10,0;🔴 Comprar agora;6,0;1295,3;LightGBM (pooled);2026-12-09;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000668;B;Fornecedor Beta;58,0;7,5;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-31;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000176;B;Fornecedor Gamma;2,0;12,8;38,0;48,0;10,0;🚨 RUPTURA IMINENTE;18,0;4555,24;LightGBM (pooled);2026-12-09;19,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000207;B;Fornecedor Delta;82,0;10,1;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-03;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000180;B;Fornecedor Gamma;55,0;11,3;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-25;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000223;B;Fornecedor Alfa;21,0;16,6;38,0;48,0;10,0;🔴 Comprar agora;6,0;1106,09;LightGBM (pooled);2026-12-09;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000286;B;Fornecedor Delta;45,0;9,4;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-03-13;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000235;B;Fornecedor Beta;33,0;10,2;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000879;B;Fornecedor Alfa;7,0;22,4;38,0;48,0;10,0;🚨 RUPTURA IMINENTE;29,0;4015,96;LightGBM (pooled);2026-12-09;30,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000974;B;Fornecedor Delta;10,0;18,3;38,0;48,0;10,0;🔴 Comprar agora;19,0;4554,93;LightGBM (pooled);2026-12-09;20,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000263;B;Fornecedor Gamma;43,0;15,2;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-23;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000440;B;Fornecedor Delta;6,0;9,4;38,0;48,0;10,0;🔴 Comprar agora;9,0;2787,46;LightGBM (pooled);2026-12-09;9,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000487;B;Fornecedor Delta;17,0;18,5;38,0;48,0;10,0;🔴 Comprar agora;13,0;2311,59;ARIMA;2026-12-09;13,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000041;B;Fornecedor Delta;22,0;12,2;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-25;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000069;B;Fornecedor Delta;27,0;18,2;38,0;48,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-15;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000118;B;Fornecedor Gamma;8,0;7,3;38,0;48,0;10,0;🔴 Comprar agora;4,0;1469,86;LightGBM (pooled);2026-12-09;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000129;B;Fornecedor Delta;72,0;17,2;17,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-09;28,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000702;B;Fornecedor Gamma;71,0;12,6;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-11;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000673;B;Fornecedor Gamma;42,0;6,9;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-15;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000705;C;Fornecedor Alfa;26,0;11,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-02;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000401;C;Fornecedor Beta;18,0;37,4;42,0;53,0;10,0;🔴 Comprar agora;48,0;3928,77;LightGBM (pooled);2026-12-09;49,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000946;C;Fornecedor Beta;46,0;9,9;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-17;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000751;C;Fornecedor Gamma;22,0;37,5;42,0;53,0;10,0;🔴 Comprar agora;44,0;10823,99;Naive;2026-12-09;45,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000437;C;Fornecedor Gamma;48,0;18,0;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-11;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000851;C;Fornecedor Alfa;29,0;16,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-20;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000057;C;Fornecedor Beta;69,0;7,9;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-06-05;3,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000695;C;Fornecedor Beta;58,0;15,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000669;C;Fornecedor Beta;54,0;34,0;42,0;53,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-14;13,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000945;C;Fornecedor Alfa;44,0;5,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-05-08;3,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000434;C;Fornecedor Alfa;21,0;7,1;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-20;3,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000355;C;Fornecedor Gamma;23,0;11,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-27;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000953;C;Fornecedor Alfa;45,0;7,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-10;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000771;C;Fornecedor Delta;35,0;13,2;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-15;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000461;C;Fornecedor Beta;60,0;12,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-25;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000604;C;Fornecedor Delta;35,0;13,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;2027-01-15;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000847;C;Fornecedor Gamma;9,0;29,5;42,0;53,0;10,0;🚨 RUPTURA IMINENTE;43,0;2662,91;LightGBM (pooled);2026-12-09;44,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000473;C;Fornecedor Alfa;68,0;24,0;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-01-21;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000683;C;Fornecedor Alfa;64,0;5,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000810;C;Fornecedor Delta;80,0;35,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-03;14,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000996;C;Fornecedor Alfa;22,0;7,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-18;3,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000182;C;Fornecedor Alfa;37,0;12,5;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-25;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000889;C;Fornecedor Gamma;13,0;6,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2026-12-24;3,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000515;C;Fornecedor Gamma;83,0;21,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-09;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000255;C;Fornecedor Delta;25,0;6,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000430;C;Fornecedor Alfa;31,0;4,2;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-04-02;3,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000978;C;Fornecedor Gamma;41,0;10,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-09;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000935;C;Fornecedor Delta;65,0;5,2;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000431;C;Fornecedor Gamma;0,0;7,7;42,0;53,0;10,0;🚨 RUPTURA IMINENTE;14,0;2847,05;LightGBM (pooled);2026-12-09;14,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000245;C;Fornecedor Delta;19,0;5,1;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-07;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000206;C;Fornecedor Delta;47,0;4,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000984;C;Fornecedor Beta;32,0;7,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-15;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000876;C;Fornecedor Beta;26,0;8,1;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-30;3,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000643;D;Fornecedor Alfa;78,0;6,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000947;D;Fornecedor Gamma;72,0;7,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-06-02;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000564;D;Fornecedor Alfa;22,0;11,7;53,0;67,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-12;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000172;D;Fornecedor Gamma;97,0;3,1;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000333;D;Fornecedor Gamma;70,0;15,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;11,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000611;D;Fornecedor Alfa;16,0;19,5;53,0;67,0;10,0;🔴 Comprar agora;28,0;10937,08;Naive;2026-12-09;28,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000813;D;Fornecedor Beta;30,0;14,9;53,0;67,0;10,0;🟢 OK;0,0;0,0;ARIMA;2026-12-16;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000149;D;Fornecedor Beta;25,0;4,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-28;3,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000603;D;Fornecedor Alfa;82,0;13,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-09;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000562;D;Fornecedor Beta;62,0;14,1;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-07;11,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000699;D;Fornecedor Beta;30,0;4,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-24;3,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000072;D;Fornecedor Alfa;26,0;11,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-23;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000165;D;Fornecedor Beta;56,0;18,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-14;9,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000723;D;Fornecedor Beta;27,0;10,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-31;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000168;D;Fornecedor Delta;58,0;6,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000153;D;Fornecedor Gamma;21,0;5,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000005;D;Fornecedor Delta;12,0;4,1;43,6;72,7;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-20;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000112;D;Fornecedor Beta;53,0;11,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-08;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000975;D;Fornecedor Delta;21,0;9,7;53,0;67,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-20;5,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000765;D;Fornecedor Gamma;39,0;14,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-04;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000319;D;Fornecedor Beta;101,0;26,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;47,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000563;D;Fornecedor Alfa;40,0;2,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000459;D;Fornecedor Gamma;31,0;10,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-08;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000375;D;Fornecedor Gamma;53,0;11,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;13,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000381;D;Fornecedor Beta;28,0;15,3;53,0;67,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-10;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000209;D;Fornecedor Delta;36,0;9,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;16,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000558;D;Fornecedor Beta;6,0;5,9;53,0;67,0;10,0;🔴 Comprar agora;7,0;1381,37;LightGBM (pooled);2026-12-09;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000133;D;Fornecedor Delta;26,0;26,4;53,0;67,0;10,0;🔴 Comprar agora;33,0;1448,0;ExponentialSmoothing;2026-12-09;34,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000598;D;Fornecedor Alfa;106,0;21,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-15;15,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000110;D;Fornecedor Alfa;35,0;14,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2026-12-29;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000423;D;Fornecedor Alfa;40,0;34,5;53,0;67,0;10,0;🔴 Comprar agora;37,0;978,34;ExponentialSmoothing;2026-12-09;38,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000961;D;Fornecedor Delta;5,0;15,2;53,0;67,0;10,0;🚨 RUPTURA IMINENTE;29,0;1747,47;LightGBM (pooled);2026-12-09;29,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000791;D;Fornecedor Alfa;60,0;13,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-16;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000313;D;Fornecedor Delta;87,0;3,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000372;D;Fornecedor Delta;15,0;9,8;53,0;67,0;10,0;🔴 Comprar agora;7,0;603,72;LightGBM (pooled);2026-12-09;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000471;D;Fornecedor Beta;34,0;3,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000599;D;Fornecedor Beta;39,0;16,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-29;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000343;D;Fornecedor Delta;40,0;2,1;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000601;D;Fornecedor Alfa;47,0;10,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-09;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000645;D;Fornecedor Delta;16,0;14,4;53,0;67,0;10,0;🔴 Comprar agora;16,0;769,79;LightGBM (pooled);2026-12-09;17,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000822;D;Fornecedor Alfa;29,0;12,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-27;6,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000958;E;Fornecedor Alfa;61,0;18,0;30,0;189,0;10,0;🟢 OK;0,0;0,0;Naive;2027-02-18;96,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000292;E;Fornecedor Delta;29,0;13,7;79,0;102,0;10,0;🔴 Comprar agora;18,0;1173,57;ExponentialSmoothing;2026-12-09;18,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000435;E;Fornecedor Delta;108,0;8,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000593;E;Fornecedor Beta;54,0;8,9;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-03-16;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000589;E;Fornecedor Beta;12,0;3,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-19;2,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000191;E;Fornecedor Delta;7,0;16,6;79,0;102,0;10,0;🚨 RUPTURA IMINENTE;50,0;1870,13;ARIMA;2026-12-09;50,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000340;E;Fornecedor Gamma;50,0;30,4;79,0;102,0;10,0;🔴 Comprar agora;53,0;1147,03;LightGBM (pooled);2026-12-09;54,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000671;E;Fornecedor Beta;18,0;11,5;79,0;102,0;10,0;🔴 Comprar agora;21,0;3718,66;Naive;2026-12-09;21,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000776;E;Fornecedor Beta;22,0;3,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-09;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000043;E;Fornecedor Gamma;33,0;4,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-09;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000298;E;Fornecedor Beta;59,0;12,1;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;17,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000238;E;Fornecedor Gamma;8,0;24,5;79,0;102,0;10,0;🚨 RUPTURA IMINENTE;75,0;16352,15;Naive;2026-12-09;76,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000101;E;Fornecedor Beta;64,0;18,6;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-02;15,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000656;E;Fornecedor Alfa;13,0;1,3;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000240;E;Fornecedor Alfa;45,0;5,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-09;11,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000901;E;Fornecedor Delta;94,0;2,1;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000494;E;Fornecedor Delta;36,0;10,9;79,0;102,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-29;9,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000506;E;Fornecedor Gamma;13,0;2,3;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;3,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000867;E;Fornecedor Alfa;35,0;19,4;79,0;102,0;10,0;🔴 Comprar agora;31,0;842,76;LightGBM (pooled);2026-12-09;32,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000607;E;Fornecedor Gamma;21,0;11,6;79,0;102,0;10,0;🔴 Comprar agora;18,0;694,5;ExponentialSmoothing;2026-12-09;19,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000011;E;Fornecedor Beta;10,0;3,5;79,0;102,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-16;3,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000834;E;Fornecedor Beta;53,0;1,1;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000516;E;Fornecedor Delta;56,0;41,2;79,0;102,0;10,0;🔴 Comprar agora;84,0;951,7;ExponentialSmoothing;2026-12-09;85,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000284;E;Fornecedor Beta;26,0;31,7;79,0;102,0;10,0;🔴 Comprar agora;82,0;1006,86;LightGBM (pooled);2026-12-09;83,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000998;E;Fornecedor Gamma;39,0;10,3;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-19;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000073;E;Fornecedor Alfa;15,0;15,3;79,0;102,0;10,0;🔴 Comprar agora;37,0;988,86;LightGBM (pooled);2026-12-09;38,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000651;E;Fornecedor Gamma;46,0;12,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-07;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000203;E;Fornecedor Delta;103,0;15,2;31,0;200,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-04-06;139,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000868;E;Fornecedor Gamma;35,0;4,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-05-28;3,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000722;E;Fornecedor Alfa;68,0;4,4;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Prophet;;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000301;E;Fornecedor Delta;68,0;12,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-16;12,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000605;E;Fornecedor Beta;42,0;7,9;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;19,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000795;E;Fornecedor Alfa;33,0;11,4;79,0;102,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-16;9,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000617;E;Fornecedor Delta;32,0;5,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-03-31;4,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000455;E;Fornecedor Gamma;55,0;11,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-02;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000622;E;Fornecedor Gamma;49,0;6,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-10;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000014;E;Fornecedor Alfa;48,0;8,6;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-07;18,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000067;E;Fornecedor Alfa;81,0;6,0;45,0;200,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000677;E;Fornecedor Gamma;36,0;4,5;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-09;7,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000614;E;Fornecedor Alfa;15,0;1,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000050;E;Fornecedor Delta;54,0;9,5;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-03-06;8,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000577;E;Fornecedor Alfa;54,0;29,0;79,0;102,0;10,0;🔴 Comprar agora;45,0;822,87;Naive;2026-12-09;46,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000202;E;Fornecedor Beta;36,0;6,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-07;10,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000902;E;Fornecedor Alfa;33,0;11,8;50,0;114,0;10,0;🟢 OK;0,0;0,0;Prophet;2027-01-08;27,0;;;;;;
+2026-12-08;17:43;Loja Centro;PC000498;E;Fornecedor Delta;26,0;2,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;;;;
+2026-12-08;17:43;Loja Centro;PC000629;E;Fornecedor Gamma;88,0;2,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;;;;;;;;
+2026-12-09;17:22;Loja Centro;PC000931;A;Fornecedor Alfa;59,0;68,8;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-11;24,0;;;Sugerido;264,35;5,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000588;A;Fornecedor Alfa;33,0;67,5;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;43,0;8114,29;LightGBM (pooled);2026-12-10;46,0;;;Sugerido;186,71;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000210;A;Fornecedor Beta;11,0;37,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2026-12-10;33,0;;;Sugerido;448,73;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000819;A;Fornecedor Alfa;68,0;39,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-07;14,0;;;Sugerido;284,1;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000016;A;Fornecedor Beta;51,0;28,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;416,96;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000690;A;Fornecedor Beta;102,0;31,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;346,05;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000295;A;Fornecedor Alfa;76,0;27,8;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-31;11,0;;;Sugerido;361,86;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000007;A;Fornecedor Delta;12,0;33,6;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;26,0;8191,16;LightGBM (pooled);2026-12-10;27,0;;;Sugerido;313,99;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000425;A;Fornecedor Delta;61,0;21,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-04;9,0;;;Sugerido;444,09;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000730;A;Fornecedor Gamma;44,0;30,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-29;10,0;;;Sugerido;279,93;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000357;A;Fornecedor Delta;11,0;27,3;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;20,0;8104,67;LightGBM (pooled);2026-12-10;21,0;;;Sugerido;406,11;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000845;A;Fornecedor Gamma;63,0;26,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-24;10,0;;;Sugerido;424,84;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000896;A;Fornecedor Beta;3,0;30,3;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-10;32,0;;;Sugerido;332,02;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000547;A;Fornecedor Beta;63,0;32,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;364,25;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000773;A;Fornecedor Beta;162,0;23,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;402,3;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000883;A;Fornecedor Beta;20,0;32,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-10;18,0;;;Sugerido;289,24;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000802;A;Fornecedor Gamma;34,0;27,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-23;10,0;;;Sugerido;333,98;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000903;A;Fornecedor Delta;18,0;26,4;24,0;34,0;10,0;🔴 Comprar agora;12,0;4120,7;LightGBM (pooled);2026-12-10;13,0;;;Sugerido;344,36;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000460;A;Fornecedor Beta;60,0;29,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;299,23;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000520;A;Fornecedor Beta;128,0;19,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;417,75;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000080;A;Fornecedor Alfa;44,0;18,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-26;6,0;;;Sugerido;427,88;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000015;A;Fornecedor Alfa;21,0;22,1;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-14;8,0;;;Sugerido;319,86;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000785;A;Fornecedor Alfa;41,0;23,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-07;9,0;;;Sugerido;299,43;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000335;A;Fornecedor Delta;96,0;17,3;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-04-24;6,0;;;Sugerido;438,86;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000900;A;Fornecedor Gamma;55,0;18,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;10,0;;;Sugerido;354,44;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000450;A;Fornecedor Alfa;57,0;27,3;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-16;9,0;;;Sugerido;310,0;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000032;A;Fornecedor Gamma;24,0;26,3;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-13;9,0;;;Sugerido;271,55;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000591;A;Fornecedor Beta;51,0;23,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;314,06;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000884;A;Fornecedor Alfa;24,0;15,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2026-12-31;6,0;;;Sugerido;344,42;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000641;A;Fornecedor Delta;70,0;25,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-01;10,0;;;Sugerido;246,66;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000378;A;Fornecedor Delta;36,0;24,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-30;9,0;;;Sugerido;235,55;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000146;A;Fornecedor Delta;12,0;14,0;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-11;5,0;;;Sugerido;396,35;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000370;A;Fornecedor Delta;16,0;58,6;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;50,0;5698,34;Prophet;2026-12-10;52,0;;;Sugerido;112,99;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000336;A;Fornecedor Alfa;86,0;30,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;12,0;;;Sugerido;295,44;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000540;A;Fornecedor Delta;14,0;20,9;24,0;34,0;10,0;🔴 Comprar agora;10,0;2333,87;LightGBM (pooled);2026-12-10;10,0;;;Sugerido;240,12;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000727;A;Fornecedor Alfa;24,0;21,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-20;7,0;;;Sugerido;233,16;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000856;A;Fornecedor Delta;49,0;50,4;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-15;18,0;;;Sugerido;119,49;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000875;A;Fornecedor Delta;14,0;18,3;24,0;34,0;10,0;🔴 Comprar agora;7,0;2255,3;LightGBM (pooled);2026-12-10;7,0;;;Sugerido;331,9;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000091;A;Fornecedor Beta;33,0;13,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;424,69;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000587;A;Fornecedor Alfa;24,0;17,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-26;6,0;;;Sugerido;315,25;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000006;A;Fornecedor Beta;68,0;16,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;299,18;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000334;A;Fornecedor Alfa;82,0;43,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-01-12;15,0;;;Sugerido;448,38;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000860;A;Fornecedor Beta;22,0;15,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;329,99;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000371;A;Fornecedor Beta;27,0;11,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;437,36;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000719;A;Fornecedor Delta;39,0;10,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-22;5,0;;;Sugerido;442,79;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000030;A;Fornecedor Beta;46,0;12,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;374,38;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000408;A;Fornecedor Delta;24,0;13,8;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-07;5,0;;;Sugerido;364,11;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000729;A;Fornecedor Alfa;40,0;10,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-26;5,0;;;Sugerido;367,77;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000761;A;Fornecedor Gamma;83,0;26,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;19,0;;;Sugerido;208,83;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000843;A;Fornecedor Beta;28,0;21,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;202,22;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000600;A;Fornecedor Gamma;21,0;11,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-11;4,0;;;Sugerido;403,23;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000665;A;Fornecedor Gamma;34,0;10,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;9,0;;;Sugerido;446,53;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000027;A;Fornecedor Alfa;14,0;13,1;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-18;5,0;;;Sugerido;389,02;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000477;A;Fornecedor Gamma;22,0;12,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-06;4,0;;;Sugerido;365,07;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000939;A;Fornecedor Delta;41,0;20,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-14;7,0;;;Sugerido;228,23;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000410;A;Fornecedor Beta;62,0;11,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;391,78;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000260;A;Fornecedor Gamma;32,0;14,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-20;5,0;;;Sugerido;265,23;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000755;A;Fornecedor Beta;48,0;8,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;439,34;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000059;A;Fornecedor Gamma;25,0;20,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2026-12-22;7,0;;;Sugerido;220,11;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000590;A;Fornecedor Alfa;58,0;10,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-15;7,0;;;Sugerido;325,18;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000937;A;Fornecedor Alfa;54,0;29,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-10;10,0;;;Sugerido;127,26;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000833;A;Fornecedor Delta;35,0;14,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-25;5,0;;;Sugerido;265,43;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000457;A;Fornecedor Gamma;16,0;13,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-21;5,0;;;Sugerido;312,77;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000078;A;Fornecedor Gamma;15,0;15,0;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-15;5,0;;;Sugerido;308,4;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000312;A;Fornecedor Gamma;80,0;10,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-05-18;4,0;;;Sugerido;403,51;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000666;A;Fornecedor Delta;63,0;10,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-27;6,0;;;Sugerido;384,33;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000022;A;Fornecedor Gamma;68,0;24,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-05;9,0;;;Sugerido;139,43;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000841;A;Fornecedor Beta;25,0;20,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;172,5;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000124;A;Fornecedor Beta;36,0;9,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;365,81;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000855;A;Fornecedor Beta;41,0;9,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;414,17;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000354;A;Fornecedor Delta;30,0;11,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-02;4,0;;;Sugerido;328,56;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000899;A;Fornecedor Beta;28,0;18,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;165,08;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000099;A;Fornecedor Beta;77,0;9,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;352,58;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000635;A;Fornecedor Alfa;25,0;9,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-30;4,0;;;Sugerido;417,81;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000920;A;Fornecedor Alfa;100,0;16,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-26;11,0;;;Sugerido;190,38;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000300;A;Fornecedor Delta;1,0;11,6;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;12,0;3904,93;LightGBM (pooled);2026-12-10;13,0;;;Sugerido;320,26;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000058;B;Fornecedor Alfa;17,0;20,3;38,0;48,0;10,0;🔴 Comprar agora;16,0;2887,02;LightGBM (pooled);2026-12-10;16,0;;;Sugerido;185,65;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000886;B;Fornecedor Alfa;61,0;15,1;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-16;7,0;;;Sugerido;212,01;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000959;B;Fornecedor Alfa;8,0;11,0;38,0;48,0;10,0;🔴 Comprar agora;10,0;2762,39;LightGBM (pooled);2026-12-10;10,0;;;Sugerido;289,19;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000731;B;Fornecedor Beta;19,0;19,6;17,0;42,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;143,36;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000557;B;Fornecedor Gamma;10,0;13,2;38,0;48,0;10,0;🔴 Comprar agora;11,0;3074,1;ARIMA;2026-12-10;11,0;;;Sugerido;278,05;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000704;B;Fornecedor Alfa;17,0;14,1;38,0;48,0;10,0;🔴 Comprar agora;6,0;1295,3;LightGBM (pooled);2026-12-10;6,0;;;Sugerido;231,71;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000668;B;Fornecedor Beta;58,0;7,5;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;419,32;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000176;B;Fornecedor Gamma;2,0;12,8;38,0;48,0;10,0;🚨 RUPTURA IMINENTE;18,0;4555,24;LightGBM (pooled);2026-12-10;19,0;;;Sugerido;246,67;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000207;B;Fornecedor Delta;82,0;10,1;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-04;4,0;;;Sugerido;310,02;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000180;B;Fornecedor Gamma;55,0;11,3;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-26;6,0;;;Sugerido;247,24;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000223;B;Fornecedor Alfa;21,0;16,6;38,0;48,0;10,0;🔴 Comprar agora;6,0;1106,09;LightGBM (pooled);2026-12-10;6,0;;;Sugerido;199,09;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000286;B;Fornecedor Delta;45,0;9,4;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-03-14;4,0;;;Sugerido;236,83;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000235;B;Fornecedor Beta;33,0;10,2;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;296,04;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000879;B;Fornecedor Alfa;7,0;22,4;38,0;48,0;10,0;🚨 RUPTURA IMINENTE;29,0;4015,96;LightGBM (pooled);2026-12-10;30,0;;;Sugerido;139,52;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000974;B;Fornecedor Delta;10,0;18,3;38,0;48,0;10,0;🔴 Comprar agora;19,0;4554,93;LightGBM (pooled);2026-12-10;20,0;;;Sugerido;236,99;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000263;B;Fornecedor Gamma;43,0;15,2;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-24;5,0;;;Sugerido;145,18;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000440;B;Fornecedor Delta;6,0;9,4;38,0;48,0;10,0;🔴 Comprar agora;9,0;2787,46;LightGBM (pooled);2026-12-10;9,0;;;Sugerido;305,66;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000487;B;Fornecedor Delta;17,0;18,5;38,0;48,0;10,0;🔴 Comprar agora;13,0;2311,59;ARIMA;2026-12-10;13,0;;;Sugerido;183,11;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000041;B;Fornecedor Delta;22,0;12,2;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-26;4,0;;;Sugerido;246,46;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000069;B;Fornecedor Delta;26,0;18,2;38,0;48,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-14;6,0;;;Sugerido;164,74;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000118;B;Fornecedor Gamma;8,0;7,3;38,0;48,0;10,0;🔴 Comprar agora;4,0;1469,86;LightGBM (pooled);2026-12-10;4,0;;;Sugerido;395,84;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000129;B;Fornecedor Delta;72,0;17,2;17,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-10;28,0;;;Sugerido;172,73;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000702;B;Fornecedor Gamma;69,0;12,6;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-10;8,0;;;Sugerido;199,16;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000673;B;Fornecedor Gamma;26,0;6,9;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;4,0;;;Sugerido;391,68;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000705;C;Fornecedor Alfa;26,0;11,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-03;5,0;;;Sugerido;202,26;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000401;C;Fornecedor Beta;18,0;37,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-10;49,0;;;Sugerido;81,83;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000946;C;Fornecedor Beta;43,0;9,9;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;236,63;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000751;C;Fornecedor Gamma;22,0;37,5;42,0;53,0;10,0;🔴 Comprar agora;44,0;10823,99;Naive;2026-12-10;45,0;;;Sugerido;244,61;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000437;C;Fornecedor Gamma;48,0;18,0;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-12;8,0;;;Sugerido;144,11;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000851;C;Fornecedor Alfa;29,0;16,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-21;6,0;;;Sugerido;134,37;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000057;C;Fornecedor Beta;50,0;7,9;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;347,1;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000695;C;Fornecedor Beta;58,0;15,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;170,45;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000669;C;Fornecedor Beta;54,0;34,0;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;59,43;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000945;C;Fornecedor Alfa;44,0;5,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-05-09;3,0;;;Sugerido;356,57;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000434;C;Fornecedor Alfa;21,0;7,1;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-21;3,0;;;Sugerido;302,75;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000355;C;Fornecedor Gamma;23,0;11,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-28;4,0;;;Sugerido;223,11;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000953;C;Fornecedor Alfa;45,0;7,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-11;5,0;;;Sugerido;272,42;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000771;C;Fornecedor Delta;32,0;13,2;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-09;5,0;;;Sugerido;211,08;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000461;C;Fornecedor Beta;60,0;12,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;182,09;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000604;C;Fornecedor Delta;34,0;13,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;2027-01-14;5,0;;;Sugerido;164,91;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000847;C;Fornecedor Gamma;9,0;29,5;42,0;53,0;10,0;🚨 RUPTURA IMINENTE;43,0;2662,91;LightGBM (pooled);2026-12-10;44,0;;;Sugerido;61,7;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000473;C;Fornecedor Alfa;66,0;24,0;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-01-19;9,0;;;Sugerido;396,3;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000683;C;Fornecedor Alfa;64,0;5,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;291,31;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000810;C;Fornecedor Delta;77,0;35,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-01;13,0;;;Sugerido;51,49;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000996;C;Fornecedor Alfa;22,0;7,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-19;3,0;;;Sugerido;298,37;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000182;C;Fornecedor Alfa;37,0;12,5;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-26;5,0;;;Sugerido;159,11;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000889;C;Fornecedor Gamma;13,0;6,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2026-12-25;3,0;;;Sugerido;329,1;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000515;C;Fornecedor Gamma;83,0;21,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;10,0;;;Sugerido;94,53;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000255;C;Fornecedor Delta;25,0;6,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-24;4,0;;;Sugerido;311,02;3,0;6,0
+2026-12-09;17:22;Loja Centro;PC000430;C;Fornecedor Alfa;28,0;4,2;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-22;3,0;;;Sugerido;391,62;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000978;C;Fornecedor Gamma;39,0;10,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;6,0;;;Sugerido;197,91;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000935;C;Fornecedor Delta;62,0;5,2;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;307,0;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000431;C;Fornecedor Gamma;0,0;7,7;42,0;53,0;10,0;🚨 RUPTURA IMINENTE;14,0;2847,05;LightGBM (pooled);2026-12-10;14,0;;;Sugerido;209,0;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000245;C;Fornecedor Delta;19,0;5,1;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-08;5,0;;;Sugerido;344,37;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000206;C;Fornecedor Delta;46,0;4,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;348,52;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000984;C;Fornecedor Beta;31,0;7,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;221,47;3,0;5008,0
+2026-12-09;17:22;Loja Centro;PC000876;C;Fornecedor Beta;25,0;8,1;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;247,67;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000643;D;Fornecedor Alfa;78,0;6,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;238,26;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000947;D;Fornecedor Gamma;72,0;7,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-06-03;4,0;;;Sugerido;202,57;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000564;D;Fornecedor Alfa;22,0;11,7;53,0;67,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-13;6,0;;;Sugerido;129,46;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000172;D;Fornecedor Gamma;95,0;3,1;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;441,68;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000333;D;Fornecedor Gamma;70,0;15,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;11,0;;;Sugerido;108,98;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000611;D;Fornecedor Alfa;16,0;19,5;53,0;67,0;10,0;🔴 Comprar agora;28,0;10937,08;Naive;2026-12-10;28,0;;;Sugerido;396,99;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000813;D;Fornecedor Beta;15,0;14,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2026-12-10;19,0;;;Sugerido;125,15;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000149;D;Fornecedor Beta;25,0;4,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;383,96;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000603;D;Fornecedor Alfa;82,0;13,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-10;10,0;;;Sugerido;108,18;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000562;D;Fornecedor Beta;62,0;14,1;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;112,7;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000699;D;Fornecedor Beta;30,0;4,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;433,7;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000072;D;Fornecedor Alfa;26,0;11,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-24;6,0;;;Sugerido;111,25;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000165;D;Fornecedor Beta;56,0;18,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;79,06;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000723;D;Fornecedor Beta;27,0;10,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;142,05;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000168;D;Fornecedor Delta;56,0;6,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;Sugerido;232,3;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000153;D;Fornecedor Gamma;21,0;5,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;4,0;;;Sugerido;316,28;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000005;D;Fornecedor Delta;12,0;4,1;43,6;72,7;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-21;4,0;6,0;10,0;Manual (unidades);364,5;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000112;D;Fornecedor Beta;53,0;11,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;107,2;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000975;D;Fornecedor Delta;21,0;9,7;53,0;67,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-21;5,0;;;Sugerido;140,04;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000765;D;Fornecedor Gamma;39,0;14,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-05;7,0;;;Sugerido;74,32;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000319;D;Fornecedor Beta;101,0;26,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;44,08;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000563;D;Fornecedor Alfa;40,0;2,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;352,99;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000459;D;Fornecedor Gamma;31,0;10,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-09;7,0;;;Sugerido;103,33;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000375;D;Fornecedor Gamma;33,0;11,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-09;7,0;;;Sugerido;117,28;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000381;D;Fornecedor Beta;28,0;15,3;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-11;7,0;;;Sugerido;80,28;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000209;D;Fornecedor Delta;36,0;9,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;16,0;;;Sugerido;128,94;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000558;D;Fornecedor Beta;6,0;5,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-10;7,0;;;Sugerido;189,67;3,0;5030,0
+2026-12-09;17:22;Loja Centro;PC000133;D;Fornecedor Delta;23,0;26,4;53,0;67,0;10,0;🔴 Comprar agora;36,0;1579,46;ExponentialSmoothing;2026-12-10;37,0;;;Sugerido;43,82;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000598;D;Fornecedor Alfa;106,0;21,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-16;15,0;;;Sugerido;43,1;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000110;D;Fornecedor Alfa;35,0;14,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2026-12-30;7,0;;;Sugerido;76,02;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000423;D;Fornecedor Alfa;40,0;34,5;53,0;67,0;10,0;🔴 Comprar agora;37,0;978,34;ExponentialSmoothing;2026-12-10;38,0;;;Sugerido;26,38;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000961;D;Fornecedor Delta;5,0;15,2;53,0;67,0;10,0;🚨 RUPTURA IMINENTE;29,0;1747,47;LightGBM (pooled);2026-12-10;29,0;;;Sugerido;60,3;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000791;D;Fornecedor Alfa;59,0;13,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-15;8,0;;;Sugerido;74,37;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000313;D;Fornecedor Delta;85,0;3,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;250,04;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000372;D;Fornecedor Delta;15,0;9,8;53,0;67,0;10,0;🔴 Comprar agora;7,0;603,72;LightGBM (pooled);2026-12-10;7,0;;;Sugerido;87,99;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000471;D;Fornecedor Beta;22,0;3,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;Sugerido;258,62;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000599;D;Fornecedor Beta;39,0;16,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;45,86;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000343;D;Fornecedor Delta;39,0;2,1;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;;;;;Sugerido;391,78;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000601;D;Fornecedor Alfa;46,0;10,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;7,0;;;Sugerido;92,81;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000645;D;Fornecedor Delta;16,0;14,4;53,0;67,0;10,0;🔴 Comprar agora;16,0;769,79;LightGBM (pooled);2026-12-10;17,0;;;Sugerido;47,39;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000822;D;Fornecedor Alfa;29,0;12,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-28;6,0;;;Sugerido;61,65;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000958;E;Fornecedor Alfa;60,0;18,0;30,0;189,0;10,0;🟢 OK;0,0;0,0;Naive;2027-02-18;96,0;;;Sugerido;194,19;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000292;E;Fornecedor Delta;29,0;13,7;79,0;102,0;10,0;🔴 Comprar agora;18,0;1173,57;ExponentialSmoothing;2026-12-10;18,0;;;Sugerido;66,66;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000435;E;Fornecedor Delta;105,0;8,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;69,73;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000593;E;Fornecedor Beta;52,0;8,9;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;Sugerido;64,75;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000589;E;Fornecedor Beta;12,0;3,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;197,26;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000191;E;Fornecedor Delta;7,0;16,6;79,0;102,0;10,0;🚨 RUPTURA IMINENTE;50,0;1870,13;ARIMA;2026-12-10;50,0;;;Sugerido;37,77;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000340;E;Fornecedor Gamma;50,0;30,4;79,0;102,0;10,0;🔴 Comprar agora;53,0;1147,03;LightGBM (pooled);2026-12-10;54,0;;;Sugerido;21,55;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000671;E;Fornecedor Beta;18,0;11,5;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2026-12-10;21,0;;;Sugerido;176,24;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000776;E;Fornecedor Beta;22,0;3,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;147,41;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000043;E;Fornecedor Gamma;31,0;4,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-10;9,0;;;Sugerido;148,89;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000298;E;Fornecedor Beta;59,0;12,1;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;54,22;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000238;E;Fornecedor Gamma;8,0;24,5;79,0;102,0;10,0;🚨 RUPTURA IMINENTE;75,0;16352,15;Naive;2026-12-10;76,0;;;Sugerido;217,16;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000101;E;Fornecedor Beta;45,0;18,6;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-10;19,0;;;Sugerido;33,57;3,0;5040,0
+2026-12-09;17:22;Loja Centro;PC000656;E;Fornecedor Alfa;13,0;1,3;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;Sugerido;422,14;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000240;E;Fornecedor Alfa;45,0;5,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-10;11,0;;;Sugerido;90,0;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000901;E;Fornecedor Delta;94,0;2,1;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;252,97;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000494;E;Fornecedor Delta;36,0;10,9;79,0;102,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-30;9,0;;;Sugerido;40,35;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000506;E;Fornecedor Gamma;13,0;2,3;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-08;3,0;;;Sugerido;184,28;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000867;E;Fornecedor Alfa;35,0;19,4;79,0;102,0;10,0;🔴 Comprar agora;31,0;842,76;LightGBM (pooled);2026-12-10;32,0;;;Sugerido;27,08;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000607;E;Fornecedor Gamma;21,0;11,6;79,0;102,0;10,0;🔴 Comprar agora;18,0;694,5;ExponentialSmoothing;2026-12-10;19,0;;;Sugerido;37,88;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000011;E;Fornecedor Beta;10,0;3,5;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;105,77;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000834;E;Fornecedor Beta;51,0;1,1;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;338,65;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000516;E;Fornecedor Delta;55,0;41,2;79,0;102,0;10,0;🔴 Comprar agora;85,0;963,04;ExponentialSmoothing;2026-12-10;86,0;;;Sugerido;11,34;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000284;E;Fornecedor Beta;26,0;31,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-10;83,0;;;Sugerido;12,32;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000998;E;Fornecedor Gamma;39,0;10,3;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-20;7,0;;;Sugerido;38,48;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000073;E;Fornecedor Alfa;15,0;15,3;79,0;102,0;10,0;🔴 Comprar agora;37,0;988,86;LightGBM (pooled);2026-12-10;38,0;;;Sugerido;26,61;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000651;E;Fornecedor Gamma;46,0;12,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-08;10,0;;;Sugerido;23,98;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000203;E;Fornecedor Delta;103,0;15,2;31,0;200,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-04-07;139,0;;;Sugerido;17,78;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000868;E;Fornecedor Gamma;35,0;4,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-05-29;3,0;;;Sugerido;80,85;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000722;E;Fornecedor Alfa;65,0;4,4;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Prophet;;;;;Sugerido;61,65;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000301;E;Fornecedor Delta;65,0;12,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-11;12,0;;;Sugerido;21,96;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000605;E;Fornecedor Beta;28,0;7,9;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;38,69;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000795;E;Fornecedor Alfa;32,0;11,4;79,0;102,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-15;9,0;;;Sugerido;26,42;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000617;E;Fornecedor Delta;16,0;5,0;79,0;102,0;10,0;🟢 OK;0,0;0,0;Naive;2026-12-26;4,0;;;Sugerido;447,41;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000455;E;Fornecedor Gamma;54,0;11,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-31;10,0;;;Sugerido;21,43;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000622;E;Fornecedor Gamma;49,0;6,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-11;8,0;;;Sugerido;34,58;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000014;E;Fornecedor Alfa;46,0;8,6;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-08;20,0;;;Sugerido;25,43;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000067;E;Fornecedor Alfa;78,0;6,0;45,0;200,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;Sugerido;113,54;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000677;E;Fornecedor Gamma;15,0;4,5;79,0;102,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2027-01-01;4,0;;;Sugerido;43,77;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000614;E;Fornecedor Alfa;15,0;1,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;Sugerido;151,36;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000050;E;Fornecedor Delta;54,0;9,5;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-03-07;8,0;;;Sugerido;17,4;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000577;E;Fornecedor Alfa;54,0;29,0;79,0;102,0;10,0;🔴 Comprar agora;45,0;822,87;Naive;2026-12-10;46,0;;;Sugerido;18,45;5,0;0,0
+2026-12-09;17:22;Loja Centro;PC000202;E;Fornecedor Beta;36,0;6,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;18,87;3,0;5000,0
+2026-12-09;17:22;Loja Centro;PC000902;E;Fornecedor Alfa;32,0;11,8;50,0;114,0;10,0;🟢 OK;0,0;0,0;Prophet;2027-02-04;27,0;;;Sugerido;10,31;5,0;12,0
+2026-12-09;17:22;Loja Centro;PC000498;E;Fornecedor Delta;24,0;2,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;Sugerido;212,86;3,0;0,0
+2026-12-09;17:22;Loja Centro;PC000629;E;Fornecedor Gamma;86,0;2,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;;;;;Sugerido;50,73;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000931;A;Fornecedor Alfa;59,0;68,8;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;264,35;5,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000588;A;Fornecedor Alfa;33,0;67,5;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;43,0;8114,29;LightGBM (pooled);2026-12-12;46,0;;;Sugerido;186,71;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000210;A;Fornecedor Beta;11,0;37,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2026-12-12;33,0;;;Sugerido;448,73;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000819;A;Fornecedor Alfa;68,0;39,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-09;14,0;;;Sugerido;284,1;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000016;A;Fornecedor Beta;51,0;28,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;416,96;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000690;A;Fornecedor Beta;102,0;31,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;346,05;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000295;A;Fornecedor Alfa;76,0;27,8;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-02;11,0;;;Sugerido;361,86;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000007;A;Fornecedor Delta;12,0;33,6;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;26,0;8191,16;LightGBM (pooled);2026-12-12;27,0;;;Sugerido;313,99;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000425;A;Fornecedor Delta;61,0;21,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-06;9,0;;;Sugerido;444,09;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000730;A;Fornecedor Gamma;44,0;30,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-31;10,0;;;Sugerido;279,93;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000357;A;Fornecedor Delta;11,0;27,3;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;20,0;8104,67;LightGBM (pooled);2026-12-12;21,0;;;Sugerido;406,11;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000845;A;Fornecedor Gamma;63,0;26,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-26;10,0;;;Sugerido;424,84;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000896;A;Fornecedor Beta;3,0;30,3;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-12;32,0;;;Sugerido;332,02;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000547;A;Fornecedor Beta;63,0;32,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;364,25;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000773;A;Fornecedor Beta;162,0;23,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;402,3;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000883;A;Fornecedor Beta;20,0;32,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-12;18,0;;;Sugerido;289,24;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000802;A;Fornecedor Gamma;34,0;27,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-25;10,0;;;Sugerido;333,98;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000903;A;Fornecedor Delta;18,0;26,4;24,0;34,0;10,0;🔴 Comprar agora;12,0;4120,7;LightGBM (pooled);2026-12-12;13,0;;;Sugerido;344,36;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000460;A;Fornecedor Beta;60,0;29,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;299,23;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000520;A;Fornecedor Beta;128,0;19,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;417,75;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000080;A;Fornecedor Alfa;44,0;18,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-28;6,0;;;Sugerido;427,88;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000015;A;Fornecedor Alfa;21,0;22,1;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-16;8,0;;;Sugerido;319,86;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000785;A;Fornecedor Alfa;41,0;23,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-09;9,0;;;Sugerido;299,43;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000335;A;Fornecedor Delta;96,0;17,3;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-04-26;6,0;;;Sugerido;438,86;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000900;A;Fornecedor Gamma;55,0;18,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;10,0;;;Sugerido;354,44;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000450;A;Fornecedor Alfa;57,0;27,3;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-18;9,0;;;Sugerido;310,0;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000032;A;Fornecedor Gamma;24,0;26,3;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-15;9,0;;;Sugerido;271,55;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000591;A;Fornecedor Beta;51,0;23,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;314,06;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000884;A;Fornecedor Alfa;24,0;15,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-02;6,0;;;Sugerido;344,42;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000641;A;Fornecedor Delta;70,0;25,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-03;10,0;;;Sugerido;246,66;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000378;A;Fornecedor Delta;36,0;24,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-01;9,0;;;Sugerido;235,55;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000146;A;Fornecedor Delta;12,0;14,0;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-13;5,0;;;Sugerido;396,35;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000370;A;Fornecedor Delta;16,0;58,6;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;50,0;5698,34;Prophet;2026-12-12;52,0;;;Sugerido;112,99;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000336;A;Fornecedor Alfa;86,0;30,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-09;12,0;;;Sugerido;295,44;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000540;A;Fornecedor Delta;14,0;20,9;24,0;34,0;10,0;🔴 Comprar agora;10,0;2333,87;LightGBM (pooled);2026-12-12;10,0;;;Sugerido;240,12;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000727;A;Fornecedor Alfa;24,0;21,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-22;7,0;;;Sugerido;233,16;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000856;A;Fornecedor Delta;49,0;50,4;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-17;18,0;;;Sugerido;119,49;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000875;A;Fornecedor Delta;14,0;18,3;24,0;34,0;10,0;🔴 Comprar agora;7,0;2255,3;LightGBM (pooled);2026-12-12;7,0;;;Sugerido;331,9;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000091;A;Fornecedor Beta;33,0;13,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;424,69;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000587;A;Fornecedor Alfa;24,0;17,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-28;6,0;;;Sugerido;315,25;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000006;A;Fornecedor Beta;68,0;16,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;299,18;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000334;A;Fornecedor Alfa;82,0;43,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-01-14;15,0;;;Sugerido;448,38;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000860;A;Fornecedor Beta;22,0;15,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;329,99;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000371;A;Fornecedor Beta;27,0;11,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;437,36;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000719;A;Fornecedor Delta;39,0;10,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-24;5,0;;;Sugerido;442,79;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000030;A;Fornecedor Beta;46,0;12,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;374,38;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000408;A;Fornecedor Delta;24,0;13,8;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-09;5,0;;;Sugerido;364,11;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000729;A;Fornecedor Alfa;40,0;10,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-28;5,0;;;Sugerido;367,77;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000761;A;Fornecedor Gamma;83,0;26,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;19,0;;;Sugerido;208,83;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000843;A;Fornecedor Beta;28,0;21,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;202,22;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000600;A;Fornecedor Gamma;21,0;11,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-13;4,0;;;Sugerido;403,23;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000665;A;Fornecedor Gamma;34,0;10,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;9,0;;;Sugerido;446,53;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000027;A;Fornecedor Alfa;14,0;13,1;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-20;5,0;;;Sugerido;389,02;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000477;A;Fornecedor Gamma;22,0;12,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-08;4,0;;;Sugerido;365,07;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000939;A;Fornecedor Delta;41,0;20,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-16;7,0;;;Sugerido;228,23;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000410;A;Fornecedor Beta;62,0;11,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;391,78;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000260;A;Fornecedor Gamma;32,0;14,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-22;5,0;;;Sugerido;265,23;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000755;A;Fornecedor Beta;48,0;8,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;439,34;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000059;A;Fornecedor Gamma;25,0;20,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2026-12-24;7,0;;;Sugerido;220,11;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000590;A;Fornecedor Alfa;58,0;10,0;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-17;7,0;;;Sugerido;325,18;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000937;A;Fornecedor Alfa;54,0;29,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-12;10,0;;;Sugerido;127,26;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000833;A;Fornecedor Delta;35,0;14,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-27;5,0;;;Sugerido;265,43;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000457;A;Fornecedor Gamma;16,0;13,7;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-23;5,0;;;Sugerido;312,77;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000078;A;Fornecedor Gamma;15,0;15,0;24,0;34,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-17;5,0;;;Sugerido;308,4;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000312;A;Fornecedor Gamma;80,0;10,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-05-20;4,0;;;Sugerido;403,51;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000666;A;Fornecedor Delta;63,0;10,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-29;6,0;;;Sugerido;384,33;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000022;A;Fornecedor Gamma;68,0;24,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;9,0;;;Sugerido;139,43;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000841;A;Fornecedor Beta;25,0;20,4;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;172,5;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000124;A;Fornecedor Beta;36,0;9,1;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;365,81;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000855;A;Fornecedor Beta;41,0;9,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;414,17;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000354;A;Fornecedor Delta;30,0;11,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-04;4,0;;;Sugerido;328,56;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000899;A;Fornecedor Beta;28,0;18,9;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;165,08;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000099;A;Fornecedor Beta;77,0;9,6;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;352,58;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000635;A;Fornecedor Alfa;25,0;9,2;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-01;4,0;;;Sugerido;417,81;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000920;A;Fornecedor Alfa;100,0;16,5;24,0;34,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-28;11,0;;;Sugerido;190,38;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000300;A;Fornecedor Delta;1,0;11,6;24,0;34,0;10,0;🚨 RUPTURA IMINENTE;12,0;3904,93;LightGBM (pooled);2026-12-12;13,0;;;Sugerido;320,26;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000058;B;Fornecedor Alfa;17,0;20,3;38,0;48,0;10,0;🔴 Comprar agora;16,0;2887,02;LightGBM (pooled);2026-12-12;16,0;;;Sugerido;185,65;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000886;B;Fornecedor Alfa;61,0;15,1;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-18;7,0;;;Sugerido;212,01;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000959;B;Fornecedor Alfa;8,0;11,0;38,0;48,0;10,0;🔴 Comprar agora;10,0;2762,39;LightGBM (pooled);2026-12-12;10,0;;;Sugerido;289,19;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000731;B;Fornecedor Beta;19,0;19,6;17,0;42,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;143,36;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000557;B;Fornecedor Gamma;10,0;13,2;38,0;48,0;10,0;🔴 Comprar agora;11,0;3074,1;ARIMA;2026-12-12;11,0;;;Sugerido;278,05;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000704;B;Fornecedor Alfa;17,0;14,1;38,0;48,0;10,0;🔴 Comprar agora;6,0;1295,3;LightGBM (pooled);2026-12-12;6,0;;;Sugerido;231,71;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000668;B;Fornecedor Beta;58,0;7,5;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;419,32;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000176;B;Fornecedor Gamma;2,0;12,8;38,0;48,0;10,0;🚨 RUPTURA IMINENTE;18,0;4555,24;LightGBM (pooled);2026-12-12;19,0;;;Sugerido;246,67;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000207;B;Fornecedor Delta;82,0;10,1;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-06;4,0;;;Sugerido;310,02;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000180;B;Fornecedor Gamma;55,0;11,3;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-28;6,0;;;Sugerido;247,24;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000223;B;Fornecedor Alfa;21,0;16,6;38,0;48,0;10,0;🔴 Comprar agora;6,0;1106,09;LightGBM (pooled);2026-12-12;6,0;;;Sugerido;199,09;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000286;B;Fornecedor Delta;45,0;9,4;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-03-16;4,0;;;Sugerido;236,83;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000235;B;Fornecedor Beta;33,0;10,2;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;296,04;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000879;B;Fornecedor Alfa;7,0;22,4;38,0;48,0;10,0;🚨 RUPTURA IMINENTE;29,0;4015,96;LightGBM (pooled);2026-12-12;30,0;;;Sugerido;139,52;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000974;B;Fornecedor Delta;10,0;18,3;38,0;48,0;10,0;🔴 Comprar agora;19,0;4554,93;LightGBM (pooled);2026-12-12;20,0;;;Sugerido;236,99;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000263;B;Fornecedor Gamma;43,0;15,2;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-26;5,0;;;Sugerido;145,18;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000440;B;Fornecedor Delta;6,0;9,4;38,0;48,0;10,0;🔴 Comprar agora;9,0;2787,46;LightGBM (pooled);2026-12-12;9,0;;;Sugerido;305,66;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000487;B;Fornecedor Delta;17,0;18,5;38,0;48,0;10,0;🔴 Comprar agora;13,0;2311,59;ARIMA;2026-12-12;13,0;;;Sugerido;183,11;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000041;B;Fornecedor Delta;22,0;12,2;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-28;4,0;;;Sugerido;246,46;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000069;B;Fornecedor Delta;26,0;18,2;38,0;48,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-16;6,0;;;Sugerido;164,74;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000118;B;Fornecedor Gamma;8,0;7,3;38,0;48,0;10,0;🔴 Comprar agora;4,0;1469,86;LightGBM (pooled);2026-12-12;4,0;;;Sugerido;395,84;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000129;B;Fornecedor Delta;72,0;17,2;17,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-12;28,0;;;Sugerido;172,73;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000702;B;Fornecedor Gamma;69,0;12,6;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-12;8,0;;;Sugerido;199,16;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000673;B;Fornecedor Gamma;26,0;6,9;38,0;48,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;4,0;;;Sugerido;391,68;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000705;C;Fornecedor Alfa;26,0;11,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-05;5,0;;;Sugerido;202,26;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000401;C;Fornecedor Beta;18,0;37,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-12;49,0;;;Sugerido;81,83;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000946;C;Fornecedor Beta;43,0;9,9;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;236,63;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000751;C;Fornecedor Gamma;22,0;37,5;42,0;53,0;10,0;🔴 Comprar agora;44,0;10823,99;Naive;2026-12-12;45,0;;;Sugerido;244,61;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000437;C;Fornecedor Gamma;48,0;18,0;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-14;8,0;;;Sugerido;144,11;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000851;C;Fornecedor Alfa;29,0;16,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-23;6,0;;;Sugerido;134,37;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000057;C;Fornecedor Beta;50,0;7,9;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;347,1;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000695;C;Fornecedor Beta;58,0;15,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;170,45;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000669;C;Fornecedor Beta;54,0;34,0;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;59,43;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000945;C;Fornecedor Alfa;44,0;5,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-05-11;3,0;;;Sugerido;356,57;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000434;C;Fornecedor Alfa;21,0;7,1;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-23;3,0;;;Sugerido;302,75;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000355;C;Fornecedor Gamma;23,0;11,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-30;4,0;;;Sugerido;223,11;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000953;C;Fornecedor Alfa;45,0;7,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-13;5,0;;;Sugerido;272,42;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000771;C;Fornecedor Delta;32,0;13,2;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-11;5,0;;;Sugerido;211,08;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000461;C;Fornecedor Beta;60,0;12,4;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;182,09;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000604;C;Fornecedor Delta;34,0;13,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;2027-01-16;5,0;;;Sugerido;164,91;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000847;C;Fornecedor Gamma;9,0;29,5;42,0;53,0;10,0;🚨 RUPTURA IMINENTE;43,0;2662,91;LightGBM (pooled);2026-12-12;44,0;;;Sugerido;61,7;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000473;C;Fornecedor Alfa;66,0;24,0;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-01-21;9,0;;;Sugerido;396,3;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000683;C;Fornecedor Alfa;64,0;5,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;291,31;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000810;C;Fornecedor Delta;77,0;35,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-03;13,0;;;Sugerido;51,49;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000996;C;Fornecedor Alfa;22,0;7,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-21;3,0;;;Sugerido;298,37;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000182;C;Fornecedor Alfa;37,0;12,5;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-28;5,0;;;Sugerido;159,11;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000889;C;Fornecedor Gamma;13,0;6,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2026-12-27;3,0;;;Sugerido;329,1;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000515;C;Fornecedor Gamma;83,0;21,6;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-12;10,0;;;Sugerido;94,53;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000255;C;Fornecedor Delta;25,0;6,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-26;4,0;;;Sugerido;311,02;3,0;6,0
+2026-12-11;13:34;Loja Centro;PC000430;C;Fornecedor Alfa;28,0;4,2;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-24;3,0;;;Sugerido;391,62;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000978;C;Fornecedor Gamma;39,0;10,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;6,0;;;Sugerido;197,91;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000935;C;Fornecedor Delta;62,0;5,2;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;307,0;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000431;C;Fornecedor Gamma;0,0;7,7;42,0;53,0;10,0;🚨 RUPTURA IMINENTE;14,0;2847,05;LightGBM (pooled);2026-12-12;14,0;;;Sugerido;209,0;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000245;C;Fornecedor Delta;19,0;5,1;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-10;5,0;;;Sugerido;344,37;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000206;C;Fornecedor Delta;46,0;4,8;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;348,52;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000984;C;Fornecedor Beta;31,0;7,3;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-15;4,0;;;Sugerido;221,47;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000876;C;Fornecedor Beta;25,0;8,1;42,0;53,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;247,67;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000643;D;Fornecedor Alfa;78,0;6,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;238,26;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000947;D;Fornecedor Gamma;72,0;7,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-06-05;4,0;;;Sugerido;202,57;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000564;D;Fornecedor Alfa;22,0;11,7;53,0;67,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-15;6,0;;;Sugerido;129,46;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000172;D;Fornecedor Gamma;95,0;3,1;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;441,68;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000333;D;Fornecedor Gamma;70,0;15,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;11,0;;;Sugerido;108,98;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000611;D;Fornecedor Alfa;16,0;19,5;53,0;67,0;10,0;🔴 Comprar agora;28,0;10937,08;Naive;2026-12-12;28,0;;;Sugerido;396,99;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000813;D;Fornecedor Beta;15,0;14,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2026-12-12;19,0;;;Sugerido;125,15;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000149;D;Fornecedor Beta;25,0;4,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;383,96;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000603;D;Fornecedor Alfa;82,0;13,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-12;10,0;;;Sugerido;108,18;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000562;D;Fornecedor Beta;62,0;14,1;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;112,7;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000699;D;Fornecedor Beta;30,0;4,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;433,7;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000072;D;Fornecedor Alfa;26,0;11,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-26;6,0;;;Sugerido;111,25;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000165;D;Fornecedor Beta;56,0;18,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;79,06;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000723;D;Fornecedor Beta;27,0;10,8;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;142,05;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000168;D;Fornecedor Delta;56,0;6,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;Sugerido;232,3;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000153;D;Fornecedor Gamma;21,0;5,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;4,0;;;Sugerido;316,28;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000005;D;Fornecedor Delta;12,0;4,1;43,6;72,7;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-23;4,0;6,0;10,0;Manual (unidades);364,5;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000112;D;Fornecedor Beta;53,0;11,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;107,2;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000975;D;Fornecedor Delta;21,0;9,7;53,0;67,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-23;5,0;;;Sugerido;140,04;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000765;D;Fornecedor Gamma;39,0;14,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-07;7,0;;;Sugerido;74,32;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000319;D;Fornecedor Beta;101,0;26,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;44,08;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000563;D;Fornecedor Alfa;40,0;2,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;352,99;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000459;D;Fornecedor Gamma;31,0;10,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-11;7,0;;;Sugerido;103,33;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000375;D;Fornecedor Gamma;33,0;11,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-11;7,0;;;Sugerido;117,28;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000381;D;Fornecedor Beta;28,0;15,3;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;80,28;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000209;D;Fornecedor Delta;36,0;9,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;16,0;;;Sugerido;128,94;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000558;D;Fornecedor Beta;6,0;5,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;189,67;3,0;5030,0
+2026-12-11;13:34;Loja Centro;PC000133;D;Fornecedor Delta;23,0;26,4;53,0;67,0;10,0;🔴 Comprar agora;36,0;1579,46;ExponentialSmoothing;2026-12-12;37,0;;;Sugerido;43,82;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000598;D;Fornecedor Alfa;106,0;21,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-18;15,0;;;Sugerido;43,1;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000110;D;Fornecedor Alfa;35,0;14,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-01-01;7,0;;;Sugerido;76,02;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000423;D;Fornecedor Alfa;40,0;34,5;53,0;67,0;10,0;🔴 Comprar agora;37,0;978,34;ExponentialSmoothing;2026-12-12;38,0;;;Sugerido;26,38;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000961;D;Fornecedor Delta;5,0;15,2;53,0;67,0;10,0;🚨 RUPTURA IMINENTE;29,0;1747,47;LightGBM (pooled);2026-12-12;29,0;;;Sugerido;60,3;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000791;D;Fornecedor Alfa;59,0;13,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-17;8,0;;;Sugerido;74,37;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000313;D;Fornecedor Delta;85,0;3,9;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;250,04;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000372;D;Fornecedor Delta;15,0;9,8;53,0;67,0;10,0;🔴 Comprar agora;7,0;603,72;LightGBM (pooled);2026-12-12;7,0;;;Sugerido;87,99;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000471;D;Fornecedor Beta;22,0;3,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;Sugerido;258,62;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000599;D;Fornecedor Beta;39,0;16,0;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;45,86;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000343;D;Fornecedor Delta;39,0;2,1;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;;;;;Sugerido;391,78;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000601;D;Fornecedor Alfa;46,0;10,6;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;7,0;;;Sugerido;92,81;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000645;D;Fornecedor Delta;16,0;14,4;53,0;67,0;10,0;🔴 Comprar agora;16,0;769,79;LightGBM (pooled);2026-12-12;17,0;;;Sugerido;47,39;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000822;D;Fornecedor Alfa;29,0;12,2;53,0;67,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-30;6,0;;;Sugerido;61,65;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000958;E;Fornecedor Alfa;60,0;18,0;30,0;189,0;10,0;🟢 OK;0,0;0,0;Naive;2027-02-20;96,0;;;Sugerido;194,19;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000292;E;Fornecedor Delta;29,0;13,7;79,0;102,0;10,0;🔴 Comprar agora;18,0;1173,57;ExponentialSmoothing;2026-12-12;18,0;;;Sugerido;66,66;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000435;E;Fornecedor Delta;105,0;8,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;69,73;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000593;E;Fornecedor Beta;52,0;8,9;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;Sugerido;64,75;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000589;E;Fornecedor Beta;12,0;3,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;197,26;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000191;E;Fornecedor Delta;7,0;16,6;79,0;102,0;10,0;🚨 RUPTURA IMINENTE;50,0;1870,13;ARIMA;2026-12-12;50,0;;;Sugerido;37,77;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000340;E;Fornecedor Gamma;50,0;30,4;79,0;102,0;10,0;🔴 Comprar agora;53,0;1147,03;LightGBM (pooled);2026-12-12;54,0;;;Sugerido;21,55;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000671;E;Fornecedor Beta;18,0;11,5;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2026-12-12;21,0;;;Sugerido;176,24;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000776;E;Fornecedor Beta;22,0;3,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;147,41;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000043;E;Fornecedor Gamma;31,0;4,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-12;9,0;;;Sugerido;148,89;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000298;E;Fornecedor Beta;59,0;12,1;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;54,22;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000238;E;Fornecedor Gamma;8,0;24,5;79,0;102,0;10,0;🚨 RUPTURA IMINENTE;75,0;16352,15;Naive;2026-12-12;76,0;;;Sugerido;217,16;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000101;E;Fornecedor Beta;45,0;18,6;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;33,57;3,0;5040,0
+2026-12-11;13:34;Loja Centro;PC000656;E;Fornecedor Alfa;13,0;1,3;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;Sugerido;422,14;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000240;E;Fornecedor Alfa;45,0;5,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-12;11,0;;;Sugerido;90,0;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000901;E;Fornecedor Delta;94,0;2,1;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;252,97;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000494;E;Fornecedor Delta;36,0;10,9;79,0;102,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2027-01-01;9,0;;;Sugerido;40,35;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000506;E;Fornecedor Gamma;13,0;2,3;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;3,0;;;Sugerido;184,28;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000867;E;Fornecedor Alfa;35,0;19,4;79,0;102,0;10,0;🔴 Comprar agora;31,0;842,76;LightGBM (pooled);2026-12-12;32,0;;;Sugerido;27,08;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000607;E;Fornecedor Gamma;21,0;11,6;79,0;102,0;10,0;🔴 Comprar agora;18,0;694,5;ExponentialSmoothing;2026-12-12;19,0;;;Sugerido;37,88;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000011;E;Fornecedor Beta;10,0;3,5;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;105,77;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000834;E;Fornecedor Beta;51,0;1,1;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;338,65;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000516;E;Fornecedor Delta;55,0;41,2;79,0;102,0;10,0;🔴 Comprar agora;85,0;963,04;ExponentialSmoothing;2026-12-12;86,0;;;Sugerido;11,34;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000284;E;Fornecedor Beta;26,0;31,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-12;83,0;;;Sugerido;12,32;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000998;E;Fornecedor Gamma;39,0;10,3;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-22;7,0;;;Sugerido;38,48;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000073;E;Fornecedor Alfa;15,0;15,3;79,0;102,0;10,0;🔴 Comprar agora;37,0;988,86;LightGBM (pooled);2026-12-12;38,0;;;Sugerido;26,61;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000651;E;Fornecedor Gamma;46,0;12,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-10;10,0;;;Sugerido;23,98;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000203;E;Fornecedor Delta;103,0;15,2;31,0;200,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-04-09;139,0;;;Sugerido;17,78;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000868;E;Fornecedor Gamma;35,0;4,2;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-05-31;3,0;;;Sugerido;80,85;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000722;E;Fornecedor Alfa;65,0;4,4;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Prophet;;;;;Sugerido;61,65;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000301;E;Fornecedor Delta;65,0;12,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-13;12,0;;;Sugerido;21,96;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000605;E;Fornecedor Beta;28,0;7,9;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;38,69;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000795;E;Fornecedor Alfa;32,0;11,4;79,0;102,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-17;9,0;;;Sugerido;26,42;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000617;E;Fornecedor Delta;16,0;5,0;79,0;102,0;10,0;🟢 OK;0,0;0,0;Naive;2026-12-28;4,0;;;Sugerido;447,41;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000455;E;Fornecedor Gamma;54,0;11,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-02;10,0;;;Sugerido;21,43;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000622;E;Fornecedor Gamma;49,0;6,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-13;8,0;;;Sugerido;34,58;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000014;E;Fornecedor Alfa;46,0;8,6;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-10;20,0;;;Sugerido;25,43;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000067;E;Fornecedor Alfa;78,0;6,0;45,0;200,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;Sugerido;113,54;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000677;E;Fornecedor Gamma;15,0;4,5;79,0;102,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2027-01-03;4,0;;;Sugerido;43,77;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000614;E;Fornecedor Alfa;15,0;1,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;Sugerido;151,36;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000050;E;Fornecedor Delta;54,0;9,5;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-03-09;8,0;;;Sugerido;17,4;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000577;E;Fornecedor Alfa;54,0;29,0;79,0;102,0;10,0;🔴 Comprar agora;45,0;822,87;Naive;2026-12-12;46,0;;;Sugerido;18,45;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000202;E;Fornecedor Beta;36,0;6,7;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;;;Sugerido;18,87;3,0;5000,0
+2026-12-11;13:34;Loja Centro;PC000902;E;Fornecedor Alfa;32,0;11,8;50,0;114,0;10,0;🟢 OK;0,0;0,0;Prophet;2027-01-11;28,0;;;Sugerido;10,31;5,0;0,0
+2026-12-11;13:34;Loja Centro;PC000498;E;Fornecedor Delta;24,0;2,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;Sugerido;212,86;3,0;0,0
+2026-12-11;13:34;Loja Centro;PC000629;E;Fornecedor Gamma;86,0;2,0;79,0;102,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;;;;;Sugerido;50,73;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000931;A;Fornecedor Alfa;59,0;68,8;16,0;30,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-22;33,0;;;Sugerido;264,35;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000588;A;Fornecedor Alfa;33,0;67,5;15,0;29,0;10,0;🚨 RUPTURA IMINENTE;32,0;6014,92;LightGBM (pooled);2026-12-13;34,0;;;Sugerido;186,71;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000210;A;Fornecedor Beta;11,0;37,4;16,0;30,0;10,0;🚨 RUPTURA IMINENTE;26,0;11832,59;ExponentialSmoothing;2026-12-13;28,0;;;Sugerido;448,73;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000819;A;Fornecedor Alfa;68,0;39,2;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-16;19,0;;;Sugerido;284,1;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000016;A;Fornecedor Beta;51,0;28,2;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-18;14,0;;;Sugerido;416,96;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000690;A;Fornecedor Beta;102,0;31,7;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-22;21,0;;;Sugerido;346,05;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000295;A;Fornecedor Alfa;76,0;27,8;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-11;27,0;;;Sugerido;361,86;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000007;A;Fornecedor Delta;12,0;33,6;15,0;29,0;10,0;🚨 RUPTURA IMINENTE;20,0;6432,48;LightGBM (pooled);2026-12-13;22,0;;;Sugerido;313,99;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000425;A;Fornecedor Delta;61,0;21,2;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-11;16,0;;;Sugerido;444,09;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000730;A;Fornecedor Gamma;44,0;30,2;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-09;14,0;;;Sugerido;279,93;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000357;A;Fornecedor Delta;11,0;27,3;14,0;28,0;10,0;🚨 RUPTURA IMINENTE;14,0;5886,1;LightGBM (pooled);2026-12-13;15,0;;;Sugerido;406,11;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000845;A;Fornecedor Gamma;63,0;26,9;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-05;14,0;;;Sugerido;424,84;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000896;A;Fornecedor Beta;3,0;30,3;16,0;30,0;10,0;🚨 RUPTURA IMINENTE;27,0;9073,61;LightGBM (pooled);2026-12-13;28,0;;;Sugerido;332,02;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000547;A;Fornecedor Beta;63,0;32,0;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-24;16,0;;;Sugerido;364,25;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000773;A;Fornecedor Beta;162,0;23,4;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-17;13,0;;;Sugerido;402,3;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000883;A;Fornecedor Beta;20,0;32,7;16,0;30,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-15;16,0;;;Sugerido;289,24;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000802;A;Fornecedor Gamma;34,0;27,4;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-04;14,0;;;Sugerido;333,98;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000903;A;Fornecedor Delta;18,0;26,4;15,0;29,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-18;13,0;;;Sugerido;344,36;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000460;A;Fornecedor Beta;60,0;29,7;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-26;15,0;;;Sugerido;299,23;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000520;A;Fornecedor Beta;128,0;19,9;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-04-27;10,0;;;Sugerido;417,75;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000080;A;Fornecedor Alfa;44,0;18,0;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-07;9,0;;;Sugerido;427,88;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000015;A;Fornecedor Alfa;21,0;22,1;16,0;30,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-25;11,0;;;Sugerido;319,86;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000785;A;Fornecedor Alfa;41,0;23,6;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-18;11,0;;;Sugerido;299,43;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000335;A;Fornecedor Delta;96,0;17,3;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-05-06;9,0;;;Sugerido;438,86;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000900;A;Fornecedor Gamma;55,0;18,7;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-17;12,0;;;Sugerido;354,44;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000450;A;Fornecedor Alfa;57,0;27,3;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-28;13,0;;;Sugerido;310,0;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000032;A;Fornecedor Gamma;24,0;26,3;16,0;30,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-24;13,0;;;Sugerido;271,55;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000591;A;Fornecedor Beta;51,0;23,0;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-31;12,0;;;Sugerido;314,06;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000884;A;Fornecedor Alfa;24,0;15,9;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-11;8,0;;;Sugerido;344,42;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000641;A;Fornecedor Delta;70,0;25,7;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-11;25,0;;;Sugerido;246,66;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000378;A;Fornecedor Delta;36,0;24,4;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-11;12,0;;;Sugerido;235,55;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000146;A;Fornecedor Delta;12,0;14,0;16,0;30,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-22;7,0;;;Sugerido;396,35;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000370;A;Fornecedor Delta;16,0;58,6;14,0;28,0;10,0;🚨 RUPTURA IMINENTE;39,0;4373,72;Prophet;2026-12-13;41,0;;;Sugerido;112,99;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000336;A;Fornecedor Alfa;86,0;30,1;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-11;23,0;;;Sugerido;295,44;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000540;A;Fornecedor Delta;14,0;20,9;15,0;29,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-18;10,0;;;Sugerido;240,12;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000727;A;Fornecedor Alfa;24,0;21,0;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-01;10,0;;;Sugerido;233,16;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000856;A;Fornecedor Delta;49,0;50,4;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-27;25,0;;;Sugerido;119,49;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000875;A;Fornecedor Delta;14,0;18,3;15,0;29,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-20;9,0;;;Sugerido;331,9;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000091;A;Fornecedor Beta;33,0;13,2;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-11;12,0;;;Sugerido;424,69;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000587;A;Fornecedor Alfa;24,0;17,7;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-07;9,0;;;Sugerido;315,25;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000006;A;Fornecedor Beta;68,0;16,5;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-09;12,0;;;Sugerido;299,18;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000334;A;Fornecedor Alfa;82,0;43,0;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-01-23;21,0;;;Sugerido;448,38;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000860;A;Fornecedor Beta;22,0;15,5;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-09;7,0;;;Sugerido;329,99;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000371;A;Fornecedor Beta;27,0;11,4;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-05;5,0;;;Sugerido;437,36;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000719;A;Fornecedor Delta;39,0;10,1;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-06;7,0;;;Sugerido;442,79;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000030;A;Fornecedor Beta;46,0;12,2;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-01;9,0;;;Sugerido;374,38;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000408;A;Fornecedor Delta;24,0;13,8;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-16;7,0;;;Sugerido;364,11;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000729;A;Fornecedor Alfa;40,0;10,1;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-09;6,0;;;Sugerido;367,77;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000761;A;Fornecedor Gamma;83,0;26,7;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-17;20,0;;;Sugerido;208,83;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000843;A;Fornecedor Beta;28,0;21,9;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-05;11,0;;;Sugerido;202,22;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000600;A;Fornecedor Gamma;21,0;11,4;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-23;5,0;;;Sugerido;403,23;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000665;A;Fornecedor Gamma;34,0;10,5;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-14;8,0;;;Sugerido;446,53;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000027;A;Fornecedor Alfa;14,0;13,1;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-30;7,0;;;Sugerido;389,02;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000477;A;Fornecedor Gamma;22,0;12,7;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-16;7,0;;;Sugerido;365,07;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000939;A;Fornecedor Delta;41,0;20,5;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-26;10,0;;;Sugerido;228,23;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000410;A;Fornecedor Beta;62,0;11,4;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-04-03;9,0;;;Sugerido;391,78;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000260;A;Fornecedor Gamma;32,0;14,1;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-31;7,0;;;Sugerido;265,23;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000755;A;Fornecedor Beta;48,0;8,4;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-04-06;6,0;;;Sugerido;439,34;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000059;A;Fornecedor Gamma;25,0;20,6;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-01-03;10,0;;;Sugerido;220,11;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000590;A;Fornecedor Alfa;58,0;10,0;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-26;9,0;;;Sugerido;325,18;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000937;A;Fornecedor Alfa;54,0;29,4;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-22;14,0;;;Sugerido;127,26;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000833;A;Fornecedor Delta;35,0;14,7;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-06;7,0;;;Sugerido;265,43;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000457;A;Fornecedor Gamma;16,0;13,7;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-01;7,0;;;Sugerido;312,77;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000078;A;Fornecedor Gamma;15,0;15,0;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2026-12-27;7,0;;;Sugerido;308,4;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000312;A;Fornecedor Gamma;80,0;10,4;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-05-29;6,0;;;Sugerido;403,51;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000666;A;Fornecedor Delta;63,0;10,9;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-04-07;9,0;;;Sugerido;384,33;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000022;A;Fornecedor Gamma;68,0;24,2;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-11;17,0;;;Sugerido;139,43;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000841;A;Fornecedor Beta;25,0;20,4;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-03;10,0;;;Sugerido;172,5;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000124;A;Fornecedor Beta;36,0;9,1;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-03;7,0;;;Sugerido;365,81;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000855;A;Fornecedor Beta;41,0;9,2;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-12;7,0;;;Sugerido;414,17;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000354;A;Fornecedor Delta;30,0;11,6;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-11;8,0;;;Sugerido;328,56;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000899;A;Fornecedor Beta;28,0;18,9;16,0;30,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-10;9,0;;;Sugerido;165,08;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000099;A;Fornecedor Beta;77,0;9,6;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-06-03;6,0;;;Sugerido;352,58;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000635;A;Fornecedor Alfa;25,0;9,2;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-11;8,0;;;Sugerido;417,81;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000920;A;Fornecedor Alfa;100,0;16,5;15,0;29,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-04-07;15,0;;;Sugerido;190,38;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000300;A;Fornecedor Delta;1,0;11,6;15,0;29,0;10,0;🚨 RUPTURA IMINENTE;10,0;3283,58;LightGBM (pooled);2026-12-13;11,0;;;Sugerido;320,26;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000058;B;Fornecedor Alfa;17,0;20,3;15,0;36,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-23;15,0;;;Sugerido;185,65;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000886;B;Fornecedor Alfa;61,0;15,1;15,0;36,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-13;20,0;;;Sugerido;212,01;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000959;B;Fornecedor Alfa;8,0;11,0;15,0;36,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-19;8,0;;;Sugerido;289,19;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000731;B;Fornecedor Beta;19,0;19,6;17,0;42,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-25;17,0;;;Sugerido;143,36;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000557;B;Fornecedor Gamma;10,0;13,2;14,0;35,0;10,0;🟢 OK;0,0;0,0;ARIMA;2026-12-21;9,0;;;Sugerido;278,05;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000704;B;Fornecedor Alfa;17,0;14,1;15,0;36,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-03;10,0;;;Sugerido;231,71;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000668;B;Fornecedor Beta;58,0;7,5;15,0;36,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-17;7,0;;;Sugerido;419,32;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000176;B;Fornecedor Gamma;2,0;12,8;14,0;35,0;10,0;🚨 RUPTURA IMINENTE;13,0;3187,92;LightGBM (pooled);2026-12-13;13,0;;;Sugerido;246,67;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000207;B;Fornecedor Delta;82,0;10,1;14,0;35,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-28;10,0;;;Sugerido;310,02;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000180;B;Fornecedor Gamma;55,0;11,3;14,0;35,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-23;13,0;;;Sugerido;247,24;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000223;B;Fornecedor Alfa;21,0;16,6;15,0;36,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-04;12,0;;;Sugerido;199,09;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000286;B;Fornecedor Delta;45,0;9,4;15,0;36,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-04-09;8,0;;;Sugerido;236,83;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000235;B;Fornecedor Beta;33,0;10,2;15,0;36,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-22;11,0;;;Sugerido;296,04;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000879;B;Fornecedor Alfa;7,0;22,4;15,0;36,0;10,0;🚨 RUPTURA IMINENTE;20,0;2767,81;LightGBM (pooled);2026-12-13;21,0;;;Sugerido;139,52;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000974;B;Fornecedor Delta;10,0;18,3;14,0;35,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-15;13,0;;;Sugerido;236,99;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000263;B;Fornecedor Gamma;43,0;15,2;15,0;36,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-11;19,0;;;Sugerido;145,18;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000440;B;Fornecedor Delta;6,0;9,4;14,0;35,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-18;7,0;;;Sugerido;305,66;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000487;B;Fornecedor Delta;17,0;18,5;14,0;35,0;10,0;🟢 OK;0,0;0,0;ARIMA;2026-12-26;13,0;;;Sugerido;183,11;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000041;B;Fornecedor Delta;22,0;12,2;14,0;35,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-22;9,0;;;Sugerido;246,46;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000069;B;Fornecedor Delta;26,0;18,2;14,0;35,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-10;13,0;;;Sugerido;164,74;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000118;B;Fornecedor Gamma;8,0;7,3;15,0;36,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-30;5,0;;;Sugerido;395,84;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000129;B;Fornecedor Delta;72,0;17,2;17,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-13;28,0;;;Sugerido;172,73;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000702;B;Fornecedor Gamma;69,0;12,6;14,0;35,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-04-05;15,0;;;Sugerido;199,16;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000673;B;Fornecedor Gamma;26,0;6,9;14,0;35,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-04;7,0;;;Sugerido;391,68;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000705;C;Fornecedor Alfa;26,0;11,8;15,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-01;12,0;;;Sugerido;202,26;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000401;C;Fornecedor Beta;18,0;37,4;14,0;44,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-13;38,0;;;Sugerido;81,83;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000946;C;Fornecedor Beta;43,0;9,9;14,0;44,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-13;18,0;;;Sugerido;236,63;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000751;C;Fornecedor Gamma;22,0;37,5;13,0;43,0;10,0;🟢 OK;0,0;0,0;Naive;2026-12-17;38,0;;;Sugerido;244,61;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000437;C;Fornecedor Gamma;48,0;18,0;13,0;43,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-11;34,0;;;Sugerido;144,11;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000851;C;Fornecedor Alfa;29,0;16,3;15,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-19;18,0;;;Sugerido;134,37;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000057;C;Fornecedor Beta;50,0;7,9;13,0;43,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-02;10,0;;;Sugerido;347,1;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000695;C;Fornecedor Beta;58,0;15,4;13,0;43,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-11;20,0;;;Sugerido;170,45;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000669;C;Fornecedor Beta;54,0;34,0;13,0;43,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-16;36,0;;;Sugerido;59,43;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000945;C;Fornecedor Alfa;44,0;5,8;15,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-06-07;7,0;;;Sugerido;356,57;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000434;C;Fornecedor Alfa;21,0;7,1;15,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-13;11,0;;;Sugerido;302,75;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000355;C;Fornecedor Gamma;23,0;11,4;13,0;43,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-01-31;11,0;;;Sugerido;223,11;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000953;C;Fornecedor Alfa;45,0;7,6;15,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-04-10;14,0;;;Sugerido;272,42;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000771;C;Fornecedor Delta;32,0;13,2;13,0;43,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;14,0;;;Sugerido;211,08;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000461;C;Fornecedor Beta;60,0;12,4;13,0;43,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-23;22,0;;;Sugerido;182,09;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000604;C;Fornecedor Delta;34,0;13,3;14,0;44,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;2027-02-11;17,0;;;Sugerido;164,91;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000847;C;Fornecedor Gamma;9,0;29,5;14,0;44,0;10,0;🚨 RUPTURA IMINENTE;34,0;2116,42;LightGBM (pooled);2026-12-13;35,0;;;Sugerido;61,7;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000473;C;Fornecedor Alfa;66,0;24,0;15,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-02-18;24,0;;;Sugerido;396,3;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000683;C;Fornecedor Alfa;64,0;5,8;15,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;291,31;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000810;C;Fornecedor Delta;77,0;35,6;14,0;44,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-01;36,0;;;Sugerido;51,49;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000996;C;Fornecedor Alfa;22,0;7,6;15,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-11;12,0;;;Sugerido;298,37;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000182;C;Fornecedor Alfa;37,0;12,5;15,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-17;17,0;;;Sugerido;159,11;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000889;C;Fornecedor Gamma;13,0;6,8;13,0;43,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-22;8,0;;;Sugerido;329,1;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000515;C;Fornecedor Gamma;83,0;21,6;14,0;44,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-13;41,0;;;Sugerido;94,53;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000255;C;Fornecedor Delta;25,0;6,3;14,0;44,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-08;10,0;;;Sugerido;311,02;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000430;C;Fornecedor Alfa;28,0;4,2;15,0;45,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-08;4,0;;;Sugerido;391,62;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000978;C;Fornecedor Gamma;39,0;10,3;14,0;44,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-08;14,0;;;Sugerido;197,91;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000935;C;Fornecedor Delta;62,0;5,2;14,0;44,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;307,0;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000431;C;Fornecedor Gamma;0,0;7,7;14,0;44,0;10,0;🚨 RUPTURA IMINENTE;11,0;2363,59;LightGBM (pooled);2026-12-13;11,0;;;Sugerido;209,0;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000245;C;Fornecedor Delta;19,0;5,1;14,0;44,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-02;8,0;;;Sugerido;344,37;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000206;C;Fornecedor Delta;46,0;4,8;14,0;44,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;348,52;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000984;C;Fornecedor Beta;31,0;7,3;14,0;44,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-14;13,0;;;Sugerido;221,47;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000876;C;Fornecedor Beta;25,0;8,1;13,0;43,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-20;11,0;;;Sugerido;247,67;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000643;D;Fornecedor Alfa;78,0;6,8;15,0;60,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;238,26;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000947;D;Fornecedor Gamma;72,0;7,8;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;202,57;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000564;D;Fornecedor Alfa;22,0;11,7;15,0;60,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2027-01-25;17,0;;;Sugerido;129,46;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000172;D;Fornecedor Gamma;95,0;3,1;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;441,68;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000333;D;Fornecedor Gamma;70,0;15,6;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-20;38,0;;;Sugerido;108,98;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000611;D;Fornecedor Alfa;16,0;19,5;15,0;60,0;10,0;🟢 OK;0,0;0,0;Naive;2026-12-22;30,0;;;Sugerido;396,99;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000813;D;Fornecedor Beta;15,0;14,9;13,0;58,0;10,0;🟢 OK;0,0;0,0;ARIMA;2026-12-30;23,0;;;Sugerido;125,15;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000149;D;Fornecedor Beta;25,0;4,8;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-04-04;12,0;;;Sugerido;383,96;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000603;D;Fornecedor Alfa;82,0;13,9;15,0;60,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-05-01;21,0;;;Sugerido;108,18;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000562;D;Fornecedor Beta;62,0;14,1;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-17;38,0;;;Sugerido;112,7;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000699;D;Fornecedor Beta;30,0;4,0;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-06-01;7,0;;;Sugerido;433,7;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000072;D;Fornecedor Alfa;26,0;11,6;15,0;60,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-02;18,0;;;Sugerido;111,25;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000165;D;Fornecedor Beta;56,0;18,9;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-19;40,0;;;Sugerido;79,06;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000723;D;Fornecedor Beta;27,0;10,8;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-10;18,0;;;Sugerido;142,05;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000168;D;Fornecedor Delta;56,0;6,0;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;Sugerido;232,3;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000153;D;Fornecedor Gamma;21,0;5,2;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-14;12,0;;;Sugerido;316,28;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000005;D;Fornecedor Delta;12,0;4,1;43,6;72,7;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-01-24;4,0;6,0;10,0;Manual (unidades);364,5;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000112;D;Fornecedor Beta;53,0;11,0;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-22;27,0;;;Sugerido;107,2;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000975;D;Fornecedor Delta;21,0;9,7;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-04;14,0;;;Sugerido;140,04;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000765;D;Fornecedor Gamma;39,0;14,6;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-12;34,0;;;Sugerido;74,32;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000319;D;Fornecedor Beta;101,0;26,2;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-05;65,0;;;Sugerido;44,08;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000563;D;Fornecedor Alfa;40,0;2,9;15,0;60,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;352,99;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000459;D;Fornecedor Gamma;31,0;10,9;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-11;26,0;;;Sugerido;103,33;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000375;D;Fornecedor Gamma;33,0;11,2;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-12;28,0;;;Sugerido;117,28;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000381;D;Fornecedor Beta;28,0;15,3;13,0;58,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2027-01-23;23,0;;;Sugerido;80,28;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000209;D;Fornecedor Delta;36,0;9,6;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-05;22,0;;;Sugerido;128,94;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000558;D;Fornecedor Beta;6,0;5,9;13,0;58,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-30;9,0;;;Sugerido;189,67;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000133;D;Fornecedor Delta;23,0;26,4;13,0;58,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2026-12-26;40,0;;;Sugerido;43,82;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000598;D;Fornecedor Alfa;106,0;21,0;15,0;60,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-22;58,0;;;Sugerido;43,1;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000110;D;Fornecedor Alfa;35,0;14,2;15,0;60,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-02-07;23,0;;;Sugerido;76,02;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000423;D;Fornecedor Alfa;40,0;34,5;15,0;60,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2027-01-01;52,0;;;Sugerido;26,38;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000961;D;Fornecedor Delta;5,0;15,2;13,0;58,0;10,0;🚨 RUPTURA IMINENTE;24,0;1472,24;LightGBM (pooled);2026-12-13;25,0;;;Sugerido;60,3;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000791;D;Fornecedor Alfa;59,0;13,0;15,0;60,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-23;31,0;;;Sugerido;74,37;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000313;D;Fornecedor Delta;85,0;3,9;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;250,04;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000372;D;Fornecedor Delta;15,0;9,8;13,0;58,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2027-01-13;16,0;;;Sugerido;87,99;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000471;D;Fornecedor Beta;22,0;3,0;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;Sugerido;258,62;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000599;D;Fornecedor Beta;39,0;16,0;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-09;26,0;;;Sugerido;45,86;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000343;D;Fornecedor Delta;39,0;2,1;13,0;58,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;;;;;Sugerido;391,78;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000601;D;Fornecedor Alfa;46,0;10,6;15,0;60,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-17;26,0;;;Sugerido;92,81;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000645;D;Fornecedor Delta;16,0;14,4;14,0;59,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2027-01-01;22,0;;;Sugerido;47,39;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000822;D;Fornecedor Alfa;29,0;12,2;15,0;60,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-01;21,0;;;Sugerido;61,65;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000958;E;Fornecedor Alfa;60,0;18,0;30,0;189,0;10,0;🟢 OK;0,0;0,0;Naive;2027-02-21;96,0;;;Sugerido;194,19;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000292;E;Fornecedor Delta;29,0;13,7;13,0;73,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2027-02-04;26,0;;;Sugerido;66,66;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000435;E;Fornecedor Delta;105,0;8,7;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;69,73;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000593;E;Fornecedor Beta;52,0;8,9;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-05-18;19,0;;;Sugerido;64,75;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000589;E;Fornecedor Beta;12,0;3,2;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-12;8,0;;;Sugerido;197,26;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000191;E;Fornecedor Delta;7,0;16,6;13,0;73,0;10,0;🚨 RUPTURA IMINENTE;33,0;1263,26;ARIMA;2026-12-13;34,0;;;Sugerido;37,77;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000340;E;Fornecedor Gamma;50,0;30,4;13,0;73,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2027-01-16;66,0;;;Sugerido;21,55;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000671;E;Fornecedor Beta;18,0;11,5;13,0;73,0;10,0;🟢 OK;0,0;0,0;Naive;2027-01-15;23,0;;;Sugerido;176,24;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000776;E;Fornecedor Beta;22,0;3,2;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-13;7,0;;;Sugerido;147,41;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000043;E;Fornecedor Gamma;31,0;4,2;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;148,89;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000298;E;Fornecedor Beta;59,0;12,1;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-30;41,0;;;Sugerido;54,22;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000238;E;Fornecedor Gamma;8,0;24,5;13,0;73,0;10,0;🚨 RUPTURA IMINENTE;52,0;11209,07;Naive;2026-12-13;52,0;;;Sugerido;217,16;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000101;E;Fornecedor Beta;45,0;18,6;13,0;73,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2027-02-11;51,0;;;Sugerido;33,57;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000656;E;Fornecedor Alfa;13,0;1,3;15,0;75,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;Sugerido;422,14;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000240;E;Fornecedor Alfa;45,0;5,7;15,0;75,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-05-31;13,0;;;Sugerido;90,0;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000901;E;Fornecedor Delta;94,0;2,1;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;252,97;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000494;E;Fornecedor Delta;36,0;10,9;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-17;38,0;;;Sugerido;40,35;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000506;E;Fornecedor Gamma;13,0;2,3;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-04-06;8,0;;;Sugerido;184,28;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000867;E;Fornecedor Alfa;35,0;19,4;15,0;75,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2027-01-21;39,0;;;Sugerido;27,08;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000607;E;Fornecedor Gamma;21,0;11,6;13,0;73,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2027-01-20;26,0;;;Sugerido;37,88;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000011;E;Fornecedor Beta;10,0;3,5;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-11;11,0;;;Sugerido;105,77;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000834;E;Fornecedor Beta;51,0;1,1;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;;;Sugerido;338,65;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000516;E;Fornecedor Delta;55,0;41,2;13,0;73,0;10,0;🟢 OK;0,0;0,0;ExponentialSmoothing;2027-01-09;84,0;;;Sugerido;11,34;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000284;E;Fornecedor Beta;26,0;31,7;13,0;73,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-24;64,0;;;Sugerido;12,32;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000998;E;Fornecedor Gamma;39,0;10,3;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-13;34,0;;;Sugerido;38,48;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000073;E;Fornecedor Alfa;15,0;15,3;15,0;75,0;10,0;🟢 OK;0,0;0,0;LightGBM (pooled);2026-12-27;31,0;;;Sugerido;26,61;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000651;E;Fornecedor Gamma;46,0;12,7;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-27;42,0;;;Sugerido;23,98;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000203;E;Fornecedor Delta;103,0;15,2;31,0;200,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-04-10;139,0;;;Sugerido;17,78;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000868;E;Fornecedor Gamma;35,0;4,2;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;Sugerido;80,85;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000722;E;Fornecedor Alfa;65,0;4,4;15,0;75,0;10,0;🟡 Estoque excessivo;0,0;0,0;Prophet;;;;;Sugerido;61,65;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000301;E;Fornecedor Delta;65,0;12,0;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-04-18;26,0;;;Sugerido;21,96;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000605;E;Fornecedor Beta;28,0;7,9;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-02-24;26,0;;;Sugerido;38,69;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000795;E;Fornecedor Alfa;32,0;11,4;15,0;75,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-11;36,0;;;Sugerido;26,42;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000617;E;Fornecedor Delta;16,0;5,0;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;2027-03-05;10,0;;;Sugerido;447,41;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000455;E;Fornecedor Gamma;54,0;11,7;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);2027-03-15;46,0;;;Sugerido;21,43;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000622;E;Fornecedor Gamma;49,0;6,0;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-06-10;15,0;;;Sugerido;34,58;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000014;E;Fornecedor Alfa;46,0;8,6;15,0;75,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-03-20;36,0;;;Sugerido;25,43;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000067;E;Fornecedor Alfa;78,0;6,0;45,0;200,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;Sugerido;113,54;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000677;E;Fornecedor Gamma;15,0;4,5;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-02-24;13,0;;;Sugerido;43,77;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000614;E;Fornecedor Alfa;15,0;1,0;15,0;75,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;;;Sugerido;151,36;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000050;E;Fornecedor Delta;54,0;9,5;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;2027-05-15;20,0;;;Sugerido;17,4;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000577;E;Fornecedor Alfa;54,0;29,0;15,0;75,0;10,0;🟢 OK;0,0;0,0;Naive;2027-01-22;58,0;;;Sugerido;18,45;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000202;E;Fornecedor Beta;36,0;6,7;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;2027-04-03;22,0;;;Sugerido;18,87;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000902;E;Fornecedor Alfa;32,0;11,8;50,0;114,0;10,0;🟢 OK;0,0;0,0;Prophet;2027-01-12;28,0;;;Sugerido;10,31;5,0;0,0
+2026-12-12;15:25;Loja Centro;PC000498;E;Fornecedor Delta;24,0;2,0;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;Naive;;;;;Sugerido;212,86;3,0;0,0
+2026-12-12;15:25;Loja Centro;PC000629;E;Fornecedor Gamma;86,0;2,0;13,0;73,0;10,0;🟡 Estoque excessivo;0,0;0,0;SARIMAX;;;;;Sugerido;50,73;3,0;0,0
