@@ -22684,11 +22684,10 @@ elif pg=="compras":
                                 _novo_obs-=set(_sel_obs)
                                 _txt_obs=f"↩️ {len(_sel_obs)} produto(s) reativado(s). Rode o Motor desta filial para eles voltarem."
                             else:
-                                _lista_obs=_g_obs[_eh_cand&~_eh_marc]["Produto"].tolist() if _bo_todos else _sel_obs
+                                _lista_obs=_g_obs[_eh_cand&~_eh_marc]["Produto"].tolist() if (_bo_todos and not _sel_obs) else _sel_obs
                                 _novo_obs|=set(_lista_obs)
                                 _txt_obs=f"🗑️ {len(_lista_obs)} produto(s) marcado(s) como obsoleto(s). Rode o Motor desta filial: eles saem das sugestões de compra."
                             save_obsoletos(st.session_state.cid,_novo_obs,_fil_obs)
-                            _diag_obs=f" [DIAG sel={len(_sel_obs)} bo_sel={_bo_sel} bo_todos={_bo_todos} marc={len(_obs_marc)} novo={len(_novo_obs)} arquivo={len(load_obsoletos(st.session_state.cid,_fil_obs))}]"
                             try:   # grava/apaga a lista de obsoletos no GitHub NA HORA do clique (não espera o espelho geral)
                                 _p_obs=path_obsoletos(st.session_state.cid,_fil_obs); _n_obs=os.path.basename(_p_obs)
                                 if _novo_obs:
@@ -22699,7 +22698,7 @@ elif pg=="compras":
                             except Exception:
                                 pass
                             _gh_espelho_config(st.session_state.cid)
-                            st.session_state["compras_obs_msg"]=_txt_obs+_diag_obs+f" [após espelho={len(load_obsoletos(st.session_state.cid,_fil_obs))}]"
+                            st.session_state["compras_obs_msg"]=_txt_obs
                             st.rerun()
             except Exception as _e_obs_err:
                 st.caption(f"Não foi possível montar a lista de obsoletos agora: {_e_obs_err}")
