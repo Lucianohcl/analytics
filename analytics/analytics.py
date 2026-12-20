@@ -9270,7 +9270,7 @@ def save_obsoletos(cid,obsoletos,filial=None):
         _mais_ob=sorted(set(obsoletos)-_ant_ob); _menos_ob=sorted(_ant_ob-set(obsoletos))
         if _mais_ob or _menos_ob:
             _lst_ob=lambda l:", ".join(l[:15])+(" ..." if len(l)>15 else "")
-            addlog(f"Obsoletos ({_sufixo_filial_compras(filial)}): {len(_mais_ob)} marcado(s), {len(_menos_ob)} reativado(s). "+(f"Marcados: {_lst_ob(_mais_ob)}. " if _mais_ob else "")+(f"Reativados: {_lst_ob(_menos_ob)}." if _menos_ob else ""),"w")
+            addlog(f"Produtos sem vendas ({_sufixo_filial_compras(filial)}): {len(_mais_ob)} marcado(s), {len(_menos_ob)} reativado(s). "+(f"Marcados: {_lst_ob(_mais_ob)}. " if _mais_ob else "")+(f"Reativados: {_lst_ob(_menos_ob)}." if _menos_ob else ""),"w")
     except Exception:
         pass
     if not obsoletos:
@@ -22643,8 +22643,8 @@ elif pg=="compras":
             st.caption("Folgas por fornecedor: "+", ".join(f"{k} (+{v}d)" for k,v in st.session_state["compras_folga_atraso_fornecedor"].items()))
 
         # ── Produtos obsoletos (como as empresas fazem): o sistema sugere quem não vende há muito tempo, o comprador confirma, o Motor para de sugerir compra e o estoque deles fica separado ──
-        sec("🗑️ Produtos obsoletos (fora do Motor)")
-        st.markdown('<div class="al-i">Produto sem giro: o sistema lista quem tem estoque e <b>não vende há muito tempo</b>, e <b>você confirma</b> quem é obsoleto ou fora de linha. '
+        sec(f"🗑️ Produtos sem vendas há {int(st.session_state.get('compras_obs_meses',12))} meses ou mais (fora do Motor)")
+        st.markdown('<div class="al-i">Produto sem giro: o sistema lista quem tem estoque e <b>não vende há muito tempo</b>, e <b>você confirma</b> quem está parado ou saiu de linha. '
             'Os marcados <b>saem do Motor de Compras</b> (nenhuma compra é sugerida) e o estoque deles aparece separado, como valor parado para liquidar, devolver ou baixar. '
             'É reversível: você pode reativar quando quiser. Depois de marcar, rode o Motor desta filial.</div>',unsafe_allow_html=True)
         _fil_obs=st.session_state.get("compras_filial_sel")
@@ -22652,12 +22652,12 @@ elif pg=="compras":
         if (not _fil_obs or _fil_obs=="(Todas as filiais)") and len(_lst_fil_obs)==1: _fil_obs=_lst_fil_obs[0]   # empresa com 1 filial: usa a própria filial
         _sem_fil_obs=(not _lst_fil_obs)   # base sem coluna Filial: cadastro único
         if (not st.session_state.cid) or ((not _fil_obs or _fil_obs=="(Todas as filiais)") and not _sem_fil_obs):
-            st.caption("Escolha uma filial para marcar os produtos obsoletos (o cadastro é por filial).")
+            st.caption("Escolha uma filial para marcar os produtos sem vendas (o cadastro é por filial).")
         else:
             _msg_obs=st.session_state.pop("compras_obs_msg",None)
             if _msg_obs: st.markdown(f'<div class="al-s">{_msg_obs}</div>',unsafe_allow_html=True)
             _obs_marc=load_obsoletos(st.session_state.cid,_fil_obs)
-            _meses_obs=st.number_input("Sugerir como obsoleto quem não vende há (meses)",min_value=3,max_value=60,value=12,step=1,key="compras_obs_meses")
+            _meses_obs=st.number_input("Considerar sem vendas quem não vende há (meses)",min_value=3,max_value=60,value=12,step=1,key="compras_obs_meses")
             try:
                 _e_obs=df_est_atual.copy(); _e_obs["Produto"]=_e_obs["Produto"].astype(str)
                 _e_obs["_q"]=pd.to_numeric(_e_obs["EstoqueAtual"],errors="coerce").fillna(0)
@@ -22672,8 +22672,8 @@ elif pg=="compras":
                 _eh_cand=(_g_obs["Estoque"]>0)&((_g_obs["Meses sem venda"]>=_meses_obs)|_g_obs["Última venda"].isna())
                 _eh_marc=_g_obs["Produto"].isin(_obs_marc)
                 _c_o=st.columns(3)
-                mc(_c_o[0],"Obsoletos marcados",str(int(_eh_marc.sum())),"b")
-                mc(_c_o[1],"Estoque obsoleto parado",fmt(float(_g_obs[_eh_marc]["Valor"].sum())),"y")
+                mc(_c_o[0],"Marcados sem vendas",str(int(_eh_marc.sum())),"b")
+                mc(_c_o[1],"Estoque parado (marcados)",fmt(float(_g_obs[_eh_marc]["Valor"].sum())),"y")
                 mc(_c_o[2],"Candidatos ainda não marcados",f"{int((_eh_cand&~_eh_marc).sum())} ({fmt(float(_g_obs[_eh_cand&~_eh_marc]['Valor'].sum()))})","y")
                 _t_obs=_g_obs[_eh_cand|_eh_marc].sort_values("Valor",ascending=False).reset_index(drop=True)
                 if _t_obs.empty:
@@ -22687,7 +22687,7 @@ elif pg=="compras":
                         "Valor em estoque (R$)":_t_obs["Valor"].round(2).values,
                         "Última venda":_t_obs["Última venda"].dt.strftime("%d/%m/%Y").fillna("sem venda").values,
                         "Meses sem venda":_t_obs["Meses sem venda"].values,
-                        "Obsoleto":["✅ Sim" if _p in _obs_marc else "—" for _p in _t_obs["Produto"]],
+                        "Marcado":["✅ Sim" if _p in _obs_marc else "—" for _p in _t_obs["Produto"]],
                     })
                     if _busca_obs:
                         _ed_obs=_ed_obs[_ed_obs["Produto"].str.contains(_busca_obs,case=False,regex=False)].reset_index(drop=True)
@@ -22696,11 +22696,11 @@ elif pg=="compras":
                     else:
                         _ed_obs_res=st.data_editor(_ed_obs,hide_index=True,use_container_width=True,
                             height=min(420,45+35*len(_ed_obs)),key=f"compras_obs_editor_{len(_ed_obs)}_{_busca_obs}_{len(_obs_marc)}",
-                            disabled=["Produto","Estoque (un)","Valor em estoque (R$)","Última venda","Meses sem venda","Obsoleto"],
+                            disabled=["Produto","Estoque (un)","Valor em estoque (R$)","Última venda","Meses sem venda","Marcado"],
                             column_config={"Selecionar":st.column_config.CheckboxColumn("Selecionar",default=False)})
                         _sel_obs=_ed_obs_res[_ed_obs_res["Selecionar"]]["Produto"].tolist()
                         _co1,_co2,_co3,_co4=st.columns(4)
-                        _bo_sel=_co1.button(f"🗑️ Marcar selecionados como obsoletos ({len(_sel_obs)})",key="compras_obs_marcar_sel",disabled=not _sel_obs,use_container_width=True)
+                        _bo_sel=_co1.button(f"🗑️ Marcar selecionados como sem vendas ({len(_sel_obs)})",key="compras_obs_marcar_sel",disabled=not _sel_obs,use_container_width=True)
                         _bo_todos=_co2.button(f"🗑️ Marcar todos os candidatos ({int((_eh_cand&~_eh_marc).sum())})",key="compras_obs_marcar_todos",disabled=int((_eh_cand&~_eh_marc).sum())==0,use_container_width=True)
                         _bo_tirar=_co3.button(f"↩️ Reativar selecionados ({len(_sel_obs)})",key="compras_obs_reativar",disabled=not _sel_obs,use_container_width=True)
                         _bo_zerar=_co4.button(f"↩️ Reativar todos ({len(_obs_marc)})",key="compras_obs_reativar_todos",disabled=len(_obs_marc)==0,use_container_width=True)
@@ -22715,7 +22715,7 @@ elif pg=="compras":
                             else:
                                 _lista_obs=_g_obs[_eh_cand&~_eh_marc]["Produto"].tolist() if (_bo_todos and not _sel_obs) else _sel_obs
                                 _novo_obs|=set(_lista_obs)
-                                _txt_obs=f"🗑️ {len(_lista_obs)} produto(s) marcado(s) como obsoleto(s). Rode o Motor desta filial: eles saem das sugestões de compra."
+                                _txt_obs=f"🗑️ {len(_lista_obs)} produto(s) marcado(s) como sem vendas. Rode o Motor desta filial: eles saem das sugestões de compra."
                             save_obsoletos(st.session_state.cid,_novo_obs,_fil_obs)
                             try:   # grava/apaga a lista de obsoletos no GitHub NA HORA do clique (não espera o espelho geral)
                                 _p_obs=path_obsoletos(st.session_state.cid,_fil_obs); _n_obs=os.path.basename(_p_obs)
@@ -22730,7 +22730,7 @@ elif pg=="compras":
                             st.session_state["compras_obs_msg"]=_txt_obs
                             st.rerun()
             except Exception as _e_obs_err:
-                st.caption(f"Não foi possível montar a lista de obsoletos agora: {_e_obs_err}")
+                st.caption(f"Não foi possível montar a lista de produtos sem vendas agora: {_e_obs_err}")
 
         lead_padrao=15
 
@@ -23367,8 +23367,8 @@ elif pg=="compras":
                     st.markdown(f'<div class="al-w">⚠️ <b>{len(_cmp_decl_av)} produto(s) com compra sugerida aparecem em "Possível descontinuação ou substituição"</b> (venda em queda forte): {", ".join(_cmp_decl_av[:5])}{" ..." if len(_cmp_decl_av)>5 else ""}. A lista completa está acima.</div>',unsafe_allow_html=True)
                 if _tab_av[0][1]>0:
                     _lin_av=" · ".join(f"<b>{_a} meses</b>: {_n} produto(s), {fmt(_v)}" for _a,_n,_v in _tab_av)
-                    with st.expander(f"📦 {[_n for _a,_n,_v in _tab_av if _a==_m_av][0]} produto(s) com estoque e sem venda há {_m_av} meses ou mais, ainda não marcados como obsoletos — ver por prazo"):
-                        st.markdown(f'<div class="al-i">Produtos com estoque e sem venda, ainda não marcados como obsoletos (escopo atual): {_lin_av}.<br>Quem decide o prazo é o comprador: use o campo <b>"Sugerir como obsoleto quem não vende há (meses)"</b> na seção <b>Produtos obsoletos</b> (Compras), hoje em {_m_av} meses. O primeiro aviso (compra sugerida sem venda) usa esse mesmo prazo.</div>',unsafe_allow_html=True)
+                    with st.expander(f"📦 {[_n for _a,_n,_v in _tab_av if _a==_m_av][0]} produto(s) com estoque e sem venda há {_m_av} meses ou mais, ainda não marcados — ver por prazo"):
+                        st.markdown(f'<div class="al-i">Produtos com estoque e sem venda, ainda não marcados (escopo atual): {_lin_av}.<br>Quem decide o prazo é o comprador: use o campo <b>"Considerar sem vendas quem não vende há (meses)"</b> na seção <b>Produtos sem vendas</b> (Compras), hoje em {_m_av} meses. O primeiro aviso (compra sugerida sem venda) usa esse mesmo prazo.</div>',unsafe_allow_html=True)
             except Exception:
                 pass
 
