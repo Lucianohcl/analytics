@@ -22688,6 +22688,15 @@ elif pg=="compras":
                                 _novo_obs|=set(_lista_obs)
                                 _txt_obs=f"🗑️ {len(_lista_obs)} produto(s) marcado(s) como obsoleto(s). Rode o Motor desta filial: eles saem das sugestões de compra."
                             save_obsoletos(st.session_state.cid,_novo_obs,_fil_obs)
+                            try:   # grava/apaga a lista de obsoletos no GitHub NA HORA do clique (não espera o espelho geral)
+                                _p_obs=path_obsoletos(st.session_state.cid,_fil_obs); _n_obs=os.path.basename(_p_obs)
+                                if _novo_obs:
+                                    with open(_p_obs,"rb") as _f_obs: _gh_gravar(_n_obs,_f_obs.read())
+                                else:
+                                    _b_obs,_s_obs=_gh_ler(_n_obs)
+                                    if _s_obs: _gh_cfg_apagar(_n_obs,_s_obs)
+                            except Exception:
+                                pass
                             _gh_espelho_config(st.session_state.cid)
                             st.session_state["compras_obs_msg"]=_txt_obs
                             st.rerun()
