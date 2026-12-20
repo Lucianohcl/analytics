@@ -5314,6 +5314,8 @@ def ui_congelamento():
         st.markdown(f"**📌 Mudanças pendentes ({len(pend)})** — o Motor sugere algo diferente do plano travado.")
         nrup=int(pend["Ruptura"].astype(str).str.lower().isin(["true","1"]).sum())
         if nrup: st.markdown(f'<div class="al-r">🚨 {nrup} produto(s) com ruptura iminente têm mudança pendente. Veja primeiro.</div>',unsafe_allow_html=True)
+        ncomp=int(pend["Status"].astype(str).str.contains("Comprar agora",na=False).sum()) if "Status" in pend.columns else 0
+        if ncomp: st.markdown(f'<div class="al-w">🔴 {ncomp} produto(s) em "Comprar agora" têm mudança pendente. Veja em seguida.</div>',unsafe_allow_html=True)
         try:
             _cu=dr_.assign(Produto=dr_["Produto"].astype(str)).drop_duplicates("Produto").set_index("Produto")["CustoUnitario"]
             _vt=(pend["QtdTravada"]*pend["Produto"].astype(str).map(_cu)).sum(); _vn=(pend["QtdNova"].fillna(0)*pend["Produto"].astype(str).map(_cu)).sum()
@@ -5324,17 +5326,19 @@ def ui_congelamento():
         ft=f1.multiselect("Tipo",sorted(pend["Tipo"].unique()),key="cg_ft")
         ff=f2.multiselect("Fornecedor",sorted([x for x in pend["Fornecedor"].dropna().astype(str).unique() if x.strip()]),key="cg_ff")
         fc=f3.multiselect("Classe",sorted(pend["Classe"].dropna().astype(str).unique()),key="cg_fc")
-        fr=f4.checkbox("Só ruptura",key="cg_fr")
+        fr=f4.checkbox("Só ruptura e comprar agora",key="cg_fr")
         v=pend.copy()
         v["Ruptura"]=v["Ruptura"].astype(str).str.lower().isin(["true","1"])
+        v["Status"]=v["Status"].astype(str) if "Status" in v.columns else ""
+        v["CompraAgora"]=v["Status"].str.contains("Comprar agora",na=False)
         if ft: v=v[v["Tipo"].isin(ft)]
         if ff: v=v[v["Fornecedor"].astype(str).isin(ff)]
         if fc: v=v[v["Classe"].astype(str).isin(fc)]
-        if fr: v=v[v["Ruptura"]]
-        v=v.sort_values(["Ruptura","DiasMudanca"],ascending=[False,False]).reset_index(drop=True)
+        if fr: v=v[v["Ruptura"]|v["CompraAgora"]]
+        v=v.sort_values(["Ruptura","CompraAgora","DiasMudanca"],ascending=[False,False,False]).reset_index(drop=True)
         show=pd.DataFrame({
             "Produto":v["Produto"].astype(str),"Fornecedor":v["Fornecedor"].astype(str),"Classe":v["Classe"].astype(str),
-            "🚨":v["Ruptura"].map({True:"🚨",False:""}),"Mudança":v["Tipo"],
+            "🚨":v["Ruptura"].map({True:"🚨",False:""}),"Status":v["Status"],"Mudança":v["Tipo"],
             "Data travada":v["DataTravada"].dt.strftime("%d/%m/%Y").fillna("—"),"Qtd travada":v["QtdTravada"].round(0).astype(int),
             "Data nova":v["DataNova"].dt.strftime("%d/%m/%Y").fillna("—"),
             "Qtd nova":v["QtdNova"].apply(lambda x: "—" if pd.isna(x) else str(int(round(x)))),
@@ -22527,7 +22531,10 @@ elif pg=="compras":
             'Os marcados <b>saem do Motor de Compras</b> (nenhuma compra é sugerida) e o estoque deles aparece separado, como valor parado para liquidar, devolver ou baixar. '
             'É reversível: você pode reativar quando quiser. Depois de marcar, rode o Motor desta filial.</div>',unsafe_allow_html=True)
         _fil_obs=st.session_state.get("compras_filial_sel")
-        if (not st.session_state.cid) or (not _fil_obs) or _fil_obs=="(Todas as filiais)":
+        _lst_fil_obs=list(globals().get("_filiais_disp_top_cp",[]) or [])
+        if (not _fil_obs or _fil_obs=="(Todas as filiais)") and len(_lst_fil_obs)==1: _fil_obs=_lst_fil_obs[0]   # empresa com 1 filial: usa a própria filial
+        _sem_fil_obs=(not _lst_fil_obs)   # base sem coluna Filial: cadastro único
+        if (not st.session_state.cid) or ((not _fil_obs or _fil_obs=="(Todas as filiais)") and not _sem_fil_obs):
             st.caption("Escolha uma filial para marcar os produtos obsoletos (o cadastro é por filial).")
         else:
             _msg_obs=st.session_state.pop("compras_obs_msg",None)
