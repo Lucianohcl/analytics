@@ -23365,6 +23365,60 @@ elif pg=="compras":
                     st.markdown(f'<div class="al-w">⚠️ <b>{len(_cmp_par_av)} produto(s) com compra sugerida estão sem venda há {_m_av} meses ou mais.</b> Revise antes de comprar: {", ".join(_cmp_par_av[:5])}{" ..." if len(_cmp_par_av)>5 else ""}.</div>',unsafe_allow_html=True)
                 if _cmp_decl_av:
                     st.markdown(f'<div class="al-w">⚠️ <b>{len(_cmp_decl_av)} produto(s) com compra sugerida aparecem em "Possível descontinuação ou substituição"</b> (venda em queda forte): {", ".join(_cmp_decl_av[:5])}{" ..." if len(_cmp_decl_av)>5 else ""}. A lista completa está acima.</div>',unsafe_allow_html=True)
+                try:   # aviso: produtos com compra sugerida cuja venda dos últimos 3 meses está bem abaixo da demanda que o Motor usa (não muda a compra)
+                    _LIM_Q=0.40
+                    if col_qtd_v and "DemandaPrevMes(un)" in df_res_compras.columns and "QtdSugerida" in df_res_compras.columns:
+                        _r_q=df_res_compras.copy(); _r_q["Produto"]=_r_q["Produto"].astype(str)
+                        _r_q["_sug"]=pd.to_numeric(_r_q["QtdSugerida"],errors="coerce").fillna(0)
+                        _r_q["_dem"]=pd.to_numeric(_r_q["DemandaPrevMes(un)"],errors="coerce").fillna(0)
+                        _g_q=_r_q.groupby("Produto").agg(_sug=("_sug","sum"),_dem=("_dem","sum"),_st=("Status","first"))
+                        _g_q=_g_q[(_g_q["_sug"]>0)&(_g_q["_dem"]>0)]
+                        _v_q=df_v_compras[[col_prod_v,col_data_v,col_qtd_v]].copy(); _v_q["_d"]=pd.to_datetime(_v_q[col_data_v],errors="coerce",dayfirst=True)
+                        _v_q["_q"]=pd.to_numeric(_v_q[col_qtd_v],errors="coerce").fillna(0); _v_q["Produto"]=_v_q[col_prod_v].astype(str)
+                        _fim_q=_v_q["_d"].max()
+                        _rec_q=_v_q[_v_q["_d"]>_fim_q-pd.Timedelta(days=91)].groupby("Produto")["_q"].sum()/(91/30.4)
+                        _g_q["_m3"]=_rec_q.reindex(_g_q.index).fillna(0)
+                        _g_q["_queda"]=1-_g_q["_m3"]/_g_q["_dem"]
+                        _f_q=_g_q[_g_q["_queda"]>=_LIM_Q].sort_values("_queda",ascending=False)
+                        if len(_f_q)>0:
+                            st.markdown(f'<div class="al-w">⚠️ <b>{len(_f_q)} produto(s) com compra sugerida tiveram queda brusca de vendas nos últimos 3 meses</b> (venda recente {int(_LIM_Q*100)}% ou mais abaixo da demanda que o Motor está usando). Revise antes de comprar: {", ".join(_f_q.index[:5])}{" ..." if len(_f_q)>5 else ""}.</div>',unsafe_allow_html=True)
+                            with st.expander(f"📉 Ver os {len(_f_q)} produto(s) com queda de vendas e como esse aviso é calculado"):
+                                _t_q=pd.DataFrame({"Produto":_f_q.index,"Status":_f_q["_st"].values,"Compra sugerida (un)":_f_q["_sug"].round(0).values,
+                                    "Demanda usada pelo Motor (un/mês)":_f_q["_dem"].round(1).values,"Venda média dos últimos 3 meses (un/mês)":_f_q["_m3"].round(1).values,
+                                    "Queda":[f"−{_x*100:.0f}%" for _x in _f_q["_queda"].values]})
+                                st.dataframe(_t_q,hide_index=True,use_container_width=True,height=min(400,80+35*len(_t_q)))
+                                st.markdown(f'<div class="al-i"><b>Como é calculado:</b> para cada produto com compra sugerida, o sistema compara a venda média mensal dos últimos 3 meses (até a última venda da base) com a demanda mensal que o Motor está usando para calcular a compra. Se a venda recente está {int(_LIM_Q*100)}% ou mais abaixo, o produto entra aqui.<br>'
+                                    '<b>O que isso significa:</b> o Motor leva alguns meses para perceber que um produto perdeu venda, então pode sugerir compra maior do que o produto está vendendo hoje. Este aviso <b>não muda a compra</b>: ele só chama a atenção para você revisar a quantidade.<br>'
+                                    '<b>Cuidado:</b> produto sazonal pode cair por causa da época do ano, sem ter perdido venda de verdade. Produtos sem venda nenhuma já aparecem nos avisos de produtos sem vendas e de possível descontinuação.</div>',unsafe_allow_html=True)
+                except Exception:
+                    pass
+                try:   # aviso: produtos com compra sugerida cuja venda dos últimos 3 meses está bem abaixo da demanda que o Motor usa (não muda a compra)
+                    _LIM_Q=0.40
+                    if col_qtd_v and "DemandaPrevMes(un)" in df_res_compras.columns and "QtdSugerida" in df_res_compras.columns:
+                        _r_q=df_res_compras.copy(); _r_q["Produto"]=_r_q["Produto"].astype(str)
+                        _r_q["_sug"]=pd.to_numeric(_r_q["QtdSugerida"],errors="coerce").fillna(0)
+                        _r_q["_dem"]=pd.to_numeric(_r_q["DemandaPrevMes(un)"],errors="coerce").fillna(0)
+                        _g_q=_r_q.groupby("Produto").agg(_sug=("_sug","sum"),_dem=("_dem","sum"),_st=("Status","first"))
+                        _g_q=_g_q[(_g_q["_sug"]>0)&(_g_q["_dem"]>0)]
+                        _v_q=df_v_compras[[col_prod_v,col_data_v,col_qtd_v]].copy(); _v_q["_d"]=pd.to_datetime(_v_q[col_data_v],errors="coerce",dayfirst=True)
+                        _v_q["_q"]=pd.to_numeric(_v_q[col_qtd_v],errors="coerce").fillna(0); _v_q["Produto"]=_v_q[col_prod_v].astype(str)
+                        _fim_q=_v_q["_d"].max()
+                        _rec_q=_v_q[_v_q["_d"]>_fim_q-pd.Timedelta(days=91)].groupby("Produto")["_q"].sum()/(91/30.4)
+                        _g_q["_m3"]=_rec_q.reindex(_g_q.index).fillna(0)
+                        _g_q["_queda"]=1-_g_q["_m3"]/_g_q["_dem"]
+                        _f_q=_g_q[_g_q["_queda"]>=_LIM_Q].sort_values("_queda",ascending=False)
+                        if len(_f_q)>0:
+                            st.markdown(f'<div class="al-w">⚠️ <b>{len(_f_q)} produto(s) com compra sugerida tiveram queda brusca de vendas nos últimos 3 meses</b> (venda recente {int(_LIM_Q*100)}% ou mais abaixo da demanda que o Motor está usando). Revise antes de comprar: {", ".join(_f_q.index[:5])}{" ..." if len(_f_q)>5 else ""}.</div>',unsafe_allow_html=True)
+                            with st.expander(f"📉 Ver os {len(_f_q)} produto(s) com queda de vendas e como esse aviso é calculado"):
+                                _t_q=pd.DataFrame({"Produto":_f_q.index,"Status":_f_q["_st"].values,"Compra sugerida (un)":_f_q["_sug"].round(0).values,
+                                    "Demanda usada pelo Motor (un/mês)":_f_q["_dem"].round(1).values,"Venda média dos últimos 3 meses (un/mês)":_f_q["_m3"].round(1).values,
+                                    "Queda":[f"−{_x*100:.0f}%" for _x in _f_q["_queda"].values]})
+                                st.dataframe(_t_q,hide_index=True,use_container_width=True,height=min(400,80+35*len(_t_q)))
+                                st.markdown(f'<div class="al-i"><b>Como é calculado:</b> para cada produto com compra sugerida, o sistema compara a venda média mensal dos últimos 3 meses (até a última venda da base) com a demanda mensal que o Motor está usando para calcular a compra. Se a venda recente está {int(_LIM_Q*100)}% ou mais abaixo, o produto entra aqui.<br>'
+                                    '<b>O que isso significa:</b> o Motor leva alguns meses para perceber que um produto perdeu venda, então pode sugerir compra maior do que o produto está vendendo hoje. Este aviso <b>não muda a compra</b>: ele só chama a atenção para você revisar a quantidade.<br>'
+                                    '<b>Cuidado:</b> produto sazonal pode cair por causa da época do ano, sem ter perdido venda de verdade. Produtos sem venda nenhuma já aparecem nos avisos de produtos sem vendas e de possível descontinuação.</div>',unsafe_allow_html=True)
+                except Exception:
+                    pass
                 if _tab_av[0][1]>0:
                     _lin_av=" · ".join(f"<b>{_a} meses</b>: {_n} produto(s), {fmt(_v)}" for _a,_n,_v in _tab_av)
                     with st.expander(f"📦 {[_n for _a,_n,_v in _tab_av if _a==_m_av][0]} produto(s) com estoque e sem venda há {_m_av} meses ou mais, ainda não marcados — ver por prazo"):
