@@ -4653,7 +4653,7 @@ def _gh_gravar(nome,dados):
 # Resultados que o Motor recalcula (resultado, calendário, previsões, snapshots) NÃO entram: só o que o comprador decidiu e o histórico que não dá para refazer.
 # Sem o token DB_TOKEN (ex.: no seu computador), nada disso roda e tudo segue só em arquivo local.
 # ═══════════════════════════════════════════════════
-_GH_CFG_PADROES=("_minmax_unidades__","_leadtime_compras__","_congelamento_regras__","_plano_travado__","_mudancas_pendentes__","_orcamento_cfg__","_plano_orcamento_hist__","_motor_opcoes__","_config_compras.","_config_ml.","_config_mlp.","_wape_alto_liberados__","_lote_compras.","_ajuste_consenso__","_mlp_categoria_pref__","_mapeamento_colunas.","_rateio_contas.","_historico_motor__","_calibracoes_ml.","_modelos_vencedores.","_emails_autorizados.","_parecer_ia_historico","_produtos_obsoletos__","_auditoria.")
+_GH_CFG_PADROES=("_minmax_unidades__","_leadtime_compras__","_congelamento_regras__","_plano_travado__","_mudancas_pendentes__","_orcamento_cfg__","_plano_orcamento_hist__","_motor_opcoes__","_config_compras.","_config_ml.","_config_mlp.","_wape_alto_liberados__","_lote_compras.","_ajuste_consenso__","_mlp_categoria_pref__","_mapeamento_colunas.","_rateio_contas.","_historico_motor__","_calibracoes_ml.","_modelos_vencedores.","_emails_autorizados.","_parecer_ia_historico","_produtos_obsoletos__","_auditoria.","_resultado_sugestao_compras.")
 _GH_CFG_MAX=4000000   # arquivo maior que isso (bytes) não é espelhado
 
 @st.cache_resource
@@ -5318,6 +5318,12 @@ def empresa_uma_filial(cid):
     except Exception:
         return False
 
+def filial_cfg_ok(cid,filial):
+    """True se há uma filial específica escolhida OU a empresa é de loja única (0 ou 1 filial): então opções do Motor, orçamento e plano valem para a empresa toda (arquivo "consolidado")."""
+    if not cid: return False
+    if filial and filial!="(Todas as filiais)": return True
+    return empresa_uma_filial(cid)
+
 def mapa_pedidos_abertos(cid,filial=None):
     """Pedidos em aberto por produto, para o Motor descontar mercadoria a caminho.
     Só conta pedido que informa a Filial (coluna opcional do arquivo de fornecedores). Retorna ({produto:(un_pendentes,data_prevista_mais_proxima)}, n_pedidos_sem_filial)."""
@@ -5575,7 +5581,7 @@ def cfg_orc_vigente(cid,filial,meses=None):
     """Orçamento valendo agora: o do arquivo, mas com o que está na tela (modo, valor, botão do calendário) se a filial é a mesma."""
     cfg=load_orc_cfg(cid,filial)
     try:
-        if cid and filial and filial!="(Todas as filiais)":
+        if filial_cfg_ok(cid,filial):
             cfg=dict(cfg)
             if st.session_state.get("orc_fil_ref")==(cid,filial):
                 _m="mensal" if st.session_state.get("orc_modo")=="Por mês" else "total"
@@ -5609,7 +5615,7 @@ def load_resultado_compras_plano(cid,filial=None):
     """Igual a load_resultado_compras, mas o calendário já vem com o orçamento aplicado (se a filial tem orçamento ativo)."""
     res,cal,morto=load_resultado_compras(cid,filial)
     try:
-        if filial and filial!="(Todas as filiais)" and cal is not None:
+        if filial_cfg_ok(cid,filial) and cal is not None:
             cal=plano_com_orcamento(cal,res,load_orc_cfg(cid,filial))
         elif cal is not None and not cal.empty and "Filial" in cal.columns:
             # Todas as filiais: aplica o orçamento de cada loja ao calendário DELA e soma (Centro+Norte+Sul).
@@ -23252,7 +23258,7 @@ elif pg=="compras":
             if not _consolidado_pronto:
                 st.session_state["compras_resultado"]=pd.DataFrame(linhas_compras)
                 st.session_state["compras_calendario"]=pd.DataFrame(linhas_calendario)
-                if st.session_state.cid and st.session_state.get("compras_filial_sel") and st.session_state.get("compras_filial_sel")!="(Todas as filiais)":
+                if filial_cfg_ok(st.session_state.cid,st.session_state.get("compras_filial_sel")):
                     save_motor_rodada(st.session_state.cid,load_motor_opc(st.session_state.cid,st.session_state.get("compras_filial_sel")),st.session_state.get("compras_filial_sel"))   # registra com quais opções esta rodada foi gerada
                 if st.session_state.cid:
                     try:
@@ -23574,7 +23580,7 @@ elif pg=="compras":
             
 
             _fil_op=st.session_state.get("compras_filial_sel")
-            if st.session_state.cid and _fil_op and _fil_op!="(Todas as filiais)":
+            if filial_cfg_ok(st.session_state.cid,_fil_op):
                 _op=load_motor_opc(st.session_state.cid,_fil_op)
                 if st.session_state.get("opc_fil_ref")!=(st.session_state.cid,_fil_op):
                     st.session_state["opc_fil_ref"]=(st.session_state.cid,_fil_op); st.session_state["opc_cong"]=bool(_op["cong"]); st.session_state["opc_ab"]=bool(_op["ab"]); st.session_state["opc_ab_tol"]=int(_op["ab_tol"]); st.session_state["opc_lt1"]=bool(_op["lt1"]); st.session_state["opc_lt2"]=bool(_op["lt2"]); st.session_state["opc_lote"]=bool(_op["lote"]); st.session_state["opc_ltauto"]=bool(_op["ltauto"]); st.session_state["opc_mmp"]=bool(_op["mmp"])
@@ -23646,7 +23652,7 @@ elif pg=="compras":
                         _df_es=load_estoque_compras(st.session_state.cid)
                         if _sem_mm and _df_es is not None and {"Produto","EstoqueAtual"}.issubset(_df_es.columns):
                             _d_es=_df_es.copy(); _d_es["Produto"]=_d_es["Produto"].astype(str)
-                            if "Filial" in _d_es.columns: _d_es=_d_es[_d_es["Filial"].astype(str).str.strip().str.casefold()==str(_fil_op).strip().casefold()]
+                            if "Filial" in _d_es.columns and _fil_op and _fil_op!="(Todas as filiais)": _d_es=_d_es[_d_es["Filial"].astype(str).str.strip().str.casefold()==str(_fil_op).strip().casefold()]
                             _d_es["EstoqueAtual"]=pd.to_numeric(_d_es["EstoqueAtual"],errors="coerce").fillna(0)
                             _d_es["_cap"]=_d_es["EstoqueAtual"]*(pd.to_numeric(_d_es["CustoUnitario"],errors="coerce").fillna(0) if "CustoUnitario" in _d_es.columns else 0)
                             _d_es=_d_es[_d_es["Produto"].isin(_sem_mm)].groupby("Produto").agg(_est=("EstoqueAtual","sum"),_cap=("_cap","sum")).reset_index()
@@ -23664,7 +23670,7 @@ elif pg=="compras":
                 df_prog=pd.DataFrame()
             else:
                 _plano_on=False; _fil_c=st.session_state.get("compras_filial_sel")
-                if st.session_state.cid and _fil_c and _fil_c!="(Todas as filiais)":
+                if filial_cfg_ok(st.session_state.cid,_fil_c):
                     _cd_c=load_orc_cfg(st.session_state.cid,_fil_c)
                     if st.session_state.get("cal_fil_ref")!=(st.session_state.cid,_fil_c):
                         st.session_state["cal_fil_ref"]=(st.session_state.cid,_fil_c); st.session_state["cal_usar_orc"]=bool(_cd_c.get("cal",False))
@@ -23727,7 +23733,7 @@ elif pg=="compras":
                     _nec_o=float(pd.to_numeric(_df_cal_o["ValorCompra"],errors="coerce").sum())
                     st.markdown('<div class="al-i">Informe o orçamento disponível. O sistema prioriza em 3 grupos: <b>1º</b> risco de falta, congelado ou não (a 1ª compra de produtos em 🚨 Ruptura iminente ou 🔴 Comprar agora, e qualquer compra urgente, até 7 dias); <b>2º</b> compras congeladas 🧊 sem risco; <b>3º</b> as demais. Dentro de cada grupo, a ordem é a curva ABC (A primeiro, que concentra o faturamento) e, no empate, a data mais próxima. Produtos em excesso não geram compra agora.</div>',unsafe_allow_html=True)
                     _fil_orc=st.session_state.get("compras_filial_sel")
-                    _orc_ok=bool(st.session_state.cid and _fil_orc and _fil_orc!="(Todas as filiais)")
+                    _orc_ok=filial_cfg_ok(st.session_state.cid,_fil_orc)
                     _cfg_orc=load_orc_cfg(st.session_state.cid,_fil_orc) if _orc_ok else {"ativo":False,"modo":"total","valor":0.0,"valor_t":0.0,"valor_m":0.0,"meses":0}
                     if _orc_ok and st.session_state.get("orc_fil_ref")!=(st.session_state.cid,_fil_orc):
                         st.session_state["orc_fil_ref"]=(st.session_state.cid,_fil_orc)
@@ -24477,7 +24483,7 @@ Passe o mouse no título de cada coluna da tabela para ver o que ela significa.
             df_cal_forn=st.session_state.get("compras_calendario")
             try:
                 _ff_c=st.session_state.get("compras_filial_sel")
-                if df_cal_forn is not None and not df_cal_forn.empty and st.session_state.cid and _ff_c and _ff_c!="(Todas as filiais)":
+                if df_cal_forn is not None and not df_cal_forn.empty and filial_cfg_ok(st.session_state.cid,_ff_c):
                     _cfg_f=cfg_orc_vigente(st.session_state.cid,_ff_c,horizonte_meses)
                     if _cfg_f.get("cal") and float(_cfg_f["valor"])>0: df_cal_forn=plano_com_orcamento(df_cal_forn,st.session_state.get("compras_resultado"),dict(_cfg_f,ativo=True))
             except Exception:
@@ -25195,7 +25201,7 @@ elif pg=="fluxo_compras":
     # certa pra esse escopo específico — cada filial tem seu próprio arquivo salvo.
     _escopo_memoria_ff=st.session_state.get("compras_filial_sel")
     df_cal_ff=st.session_state.get("compras_calendario")
-    if df_cal_ff is not None and not df_cal_ff.empty and st.session_state.cid and _escopo_memoria_ff and _escopo_memoria_ff!="(Todas as filiais)":
+    if df_cal_ff is not None and not df_cal_ff.empty and filial_cfg_ok(st.session_state.cid,_escopo_memoria_ff):
         df_cal_ff=plano_com_orcamento(df_cal_ff,st.session_state.get("compras_resultado"),load_orc_cfg(st.session_state.cid,_escopo_memoria_ff))
     if df_cal_ff is not None and not df_cal_ff.empty and _escopo_memoria_ff!=filial_sel_ff:
         df_cal_ff=None
