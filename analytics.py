@@ -4646,6 +4646,83 @@ def _gh_gravar(nome,dados):
     except Exception:
         return False
 
+# ═══════════════════════════════════════════════════
+# ESPELHO NO GITHUB das configurações e decisões do comprador (Mín/Máx manual, lead time, congelamento, orçamento, obsoletos, opções do Motor...).
+# A nuvem apaga os arquivos que o app grava quando reinicia: aqui cada arquivo desta lista é guardado no GitHub (ramo "dados") e volta sozinho.
+# Regras: ao abrir o app (uma vez por cliente), o que está no GitHub vale e é copiado para a pasta; depois, todo arquivo novo, alterado ou apagado é espelhado.
+# Resultados que o Motor recalcula (resultado, calendário, previsões, snapshots) NÃO entram: só o que o comprador decidiu e o histórico que não dá para refazer.
+# Sem o token DB_TOKEN (ex.: no seu computador), nada disso roda e tudo segue só em arquivo local.
+# ═══════════════════════════════════════════════════
+_GH_CFG_PADROES=("_minmax_unidades__","_leadtime_compras__","_congelamento_regras__","_plano_travado__","_mudancas_pendentes__","_orcamento_cfg__","_plano_orcamento_hist__","_motor_opcoes__","_config_compras.","_config_ml.","_config_mlp.","_wape_alto_liberados__","_lote_compras.","_ajuste_consenso__","_mlp_categoria_pref__","_mapeamento_colunas.","_rateio_contas.","_historico_motor__","_calibracoes_ml.","_modelos_vencedores.","_emails_autorizados.","_parecer_ia_historico","_produtos_obsoletos__")
+_GH_CFG_MAX=4000000   # arquivo maior que isso (bytes) não é espelhado
+
+@st.cache_resource
+def _gh_cfg_estado(): return {"ini":set(),"vistos":{},"grandes":set()}   # ini: clientes já restaurados nesta vida do app; vistos: arquivo -> (data, tamanho) já guardado
+
+def _gh_cfg_listar():
+    """{nome: sha} dos arquivos na pasta de dados do GitHub; None se não deu para ler."""
+    h=_gh_headers()
+    if not h or not _gh_garantir_ramo(): return None
+    try:
+        r=requests.get(f"https://api.github.com/repos/{_GH_REPO_DADOS}/contents/{_GH_PASTA_DADOS}",headers=h,params={"ref":_GH_RAMO_DADOS},timeout=20)
+        if r.status_code==200: return {x["name"]:x.get("sha") for x in r.json() if x.get("type")=="file"}
+        if r.status_code==404: return {}
+    except Exception:
+        pass
+    return None
+
+def _gh_cfg_apagar(nome,sha):
+    h=_gh_headers()
+    if not h or not sha: return False
+    try:
+        r=requests.delete(_gh_url(nome),headers=h,json={"message":"NetExame dados: apagou "+nome,"sha":sha,"branch":_GH_RAMO_DADOS},timeout=20)
+        return r.status_code in (200,404)
+    except Exception:
+        return False
+
+def _gh_espelho_config(cid):
+    if not cid or not _gh_headers(): return
+    est=_gh_cfg_estado(); pre=gid(cid)+"_"
+    def _eh(n): return n.startswith(pre) and n.lower().endswith((".csv",".json")) and any(n[len(pre)-1:].startswith(p) for p in _GH_CFG_PADROES)
+    def _ass(p): return (os.path.getmtime(p),os.path.getsize(p))
+    try:
+        if cid not in est["ini"]:
+            gh=_gh_cfg_listar()
+            if gh is None: return   # sem conexão com o GitHub: tenta de novo na próxima vez, sem gravar nada por cima
+            falhou=False
+            for nome in gh:
+                if not _eh(nome): continue
+                b,_s=_gh_ler(nome)
+                if b is None: falhou=True; continue
+                p=os.path.join(PASTA,nome)
+                try:
+                    if (not os.path.exists(p)) or open(p,"rb").read()!=b:
+                        os.makedirs(PASTA,exist_ok=True)
+                        with open(p,"wb") as _f: _f.write(b)
+                    est["vistos"][nome]=_ass(p)
+                except Exception:
+                    falhou=True
+            if falhou: return
+            est["ini"].add(cid)
+        arqs=[n for n in os.listdir(PASTA) if _eh(n)]
+        env=0
+        for n in arqs:
+            p=os.path.join(PASTA,n)
+            try: a=_ass(p)
+            except Exception: continue
+            if est["vistos"].get(n)==a: continue
+            if a[1]>_GH_CFG_MAX: est["grandes"].add(n); est["vistos"][n]=a; continue
+            if env>=12: break   # no máximo 12 arquivos por vez; o resto vai na próxima ação
+            try:
+                with open(p,"rb") as _f: b=_f.read()
+            except Exception: continue
+            if _gh_gravar(n,b): est["vistos"][n]=a; env+=1
+        for n in [k for k in list(est["vistos"]) if _eh(k) and not os.path.exists(os.path.join(PASTA,k))]:
+            _b,_sha=_gh_ler(n)   # arquivo apagado pelo app (ex.: Reativar todos): apaga também no GitHub
+            if _sha is None or _gh_cfg_apagar(n,_sha): est["vistos"].pop(n,None)
+    except Exception:
+        pass
+
 def _gh_nome_perdas(cid): return f"{gid(cid)}_perdas_link.csv"
 
 def gh_guardar_perdas_link(cid,novo):
@@ -9256,6 +9333,7 @@ def cls_pct(v,inv=False):
 # PÁGINAS
 # ═══════════════════════════════════════════════════
 pg=st.session_state.pg
+_gh_espelho_config(st.session_state.get("cid"))   # guarda no GitHub as configurações do comprador (e traz de volta quando a nuvem reinicia)
 
 st.session_state["_pg_mudou_agora"]=st.session_state.get("_ultima_pg_scroll")!=pg
 if st.session_state["_pg_mudou_agora"]:
