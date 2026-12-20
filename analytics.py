@@ -22822,7 +22822,7 @@ elif pg=="compras":
                     _alto_c=str(prod_c) in _wa_un_cache[_mm_key_u]   # WAPE > 50%: não usa a previsão, só o Mín/Máx manual
                     if _mm_key_u not in _obs_un_cache:
                         _obs_un_cache[_mm_key_u]=load_obsoletos(st.session_state.cid,_filial_u if _filial_u else st.session_state.get("compras_filial_sel"))
-                    if str(prod_c) in _obs_un_cache[_mm_key_u]: continue   # produto obsoleto (marcado pelo comprador): nenhuma compra é sugerida
+                    if str(prod_c) in _obs_un_cache[_mm_key_u] or (_visao_consolidada and str(prod_c) in _obs_un_cache.setdefault("__consolidado__",load_obsoletos(st.session_state.cid,None))): continue   # produto obsoleto (marcado pelo comprador, na loja ou em "Todas as filiais"): nenhuma compra é sugerida
                     if len(serie_c)<3 and _man_c is None:
                         continue
                     # Tenta usar previsão já calculada no Painel de Configuração ML (dessa loja, se consolidado)
