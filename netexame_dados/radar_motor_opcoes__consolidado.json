@@ -1,1 +1,1 @@
-{"cong": false, "ab": false, "ab_tol": 1, "wape": 50.0, "lt1": false, "lt2": false, "lote": true, "ltauto": false, "mmp": true, "mmz": {"A": 95, "B": 90, "C": 85, "D": 80, "E": 70}, "mmc": {"A": 14, "B": 21, "C": 30, "D": 45, "E": 60}}
+{"cong": true, "ab": false, "ab_tol": 1, "wape": 50.0, "lt1": false, "lt2": false, "lote": true, "ltauto": false, "mmp": true, "mmz": {"A": 95.0, "B": 90.0, "C": 85.0, "D": 80.0, "E": 70.0}, "mmc": {"A": 14.0, "B": 21.0, "C": 30.0, "D": 45.0, "E": 60.0}}
