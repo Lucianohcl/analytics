@@ -5443,6 +5443,22 @@ def ui_congelamento():
         if trav:
             hoje=pd.Timestamp.now().normalize()
             st.caption(f"{len(trav)} compra(s) no plano travado.")
+        # 🔧 DIAGNÓSTICO TEMPORÁRIO do congelamento (remover depois)
+        try:
+            _dg_cal=st.session_state.get("compras_calendario")
+            _dg_pb=path_cal_bruto(cid,filial)
+            try: _dg_br=pd.read_csv(_dg_pb,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str}) if os.path.exists(_dg_pb) else None
+            except Exception: _dg_br=pd.DataFrame()
+            _dg_ln=[]
+            _dg_ln.append(f"opção ligada={_cong_on} | regras={regras.to_dict('records')}")
+            _dg_ln.append("plano travado="+str({k:(v['Data'].strftime('%d/%m/%Y') if pd.notna(v['Data']) else '?') for k,v in trav.items()}))
+            _dg_ln.append(f"hoje={pd.Timestamp.now().normalize().strftime('%d/%m/%Y')} | produtos no resultado={dr_['Produto'].nunique()}")
+            _dg_ln.append("calendário em memória: "+("nenhum" if _dg_cal is None else f"{len(_dg_cal)} eventos, coluna Congelado={'Congelado' in _dg_cal.columns}, linhas com 🧊={int((_dg_cal['Congelado'].astype(str)=='🧊').sum()) if 'Congelado' in _dg_cal.columns else 0}"))
+            _dg_ln.append("calendário bruto (arquivo): "+("não existe" if _dg_br is None else f"{len(_dg_br)} eventos"))
+            _dg_ln.append("avisos do sistema: "+str([l for l in st.session_state.log if "ongelamento" in l][:3]))
+            st.caption("🔧 DIAGNÓSTICO (temporário) — "+" || ".join(_dg_ln))
+        except Exception as _e_dg:
+            st.caption(f"🔧 DIAGNÓSTICO falhou: {_e_dg!r}")
         if not _cong_on: return
         pend=load_mud_pendentes(cid,filial)
         st.markdown("---")
