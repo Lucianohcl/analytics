@@ -27576,7 +27576,7 @@ elif pg=="gestao_estoque":
         _liq_ge=_exc_ge-_fal_ge
         _rot_ge=str(_cen_ge["PoliticaIdeal"].iloc[0]) if (_tem_lib_ge and len(_cen_ge)>0) else ""
         _linha_lib_ge=(f'<b>{"Estoque liberável" if _liq_ge>=0 else "Adicional necessário"}: R&#36; {_brl(abs(_liq_ge))}</b> '
-            f'(excesso R&#36; {_brl(_exc_ge)} − falta R&#36; {_brl(_fal_ge)} sobre R&#36; {_brl(_est_ge_motor)} de estoque; régua: {_rot_ge}). '
+            f'(excesso R&#36; {_brl(_exc_ge)} − falta R&#36; {_brl(_fal_ge)} sobre R&#36; {_brl(_est_ge_motor)} de estoque dos produtos do Motor; régua: {_rot_ge}). '
             f'É o mesmo número do Simulador de Cenário em 📦 Gestão de Compras.') if _tem_lib_ge else ""
         # Resumo dos 4 quadrantes do GMROI, com a ação sugerida; "Candidato a Corte" em destaque
         _cfg_quad_ge=[("⚠️ Candidato a Corte","#B23B3B","Giram pouco e têm margem baixa.","Revisar: liquidar, descontinuar ou renegociar."),
