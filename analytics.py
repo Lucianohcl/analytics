@@ -27311,10 +27311,11 @@ elif pg=="gestao_estoque":
     _n_mot_ge=len(df_res)
     _ec_ge=load_estoque_classe(st.session_state.cid,filial_sel_ge) if st.session_state.cid else None
     if _ec_ge is not None and float(_ec_ge["Capital"].sum())<=0: _ec_ge=None
+    _ge_exp=st.expander("ℹ️ O que este painel mostra (clique para ler)",expanded=False)
     if _ec_ge is not None:
-        st.markdown(f'<div class="al-i">ℹ️ <b>O que este painel mostra:</b> a <b>Curva ABC</b> e o <b>Capital por classe</b> mostram o estoque de <b>todos os {int(_ec_ge["Produtos"].sum())} produto(s) do escopo</b> ({fv(float(_ec_ge["Capital"].sum()))}); a classe SV é produto com estoque e sem venda no recorte. O <b>giro</b>, os cartões e o radar vêm só dos <b>{_n_mot_ge} produto(s) que o Motor calculou</b> ({fv(val_estoque)}); os demais (sem previsão, histórico curto ou WAPE acima de 50%) entram se você os enviar ao Motor ou definir Mín/Máx manual.</div>',unsafe_allow_html=True)
+        _ge_exp.markdown(f'<div class="al-i">ℹ️ <b>O que este painel mostra:</b> a <b>Curva ABC</b> e o <b>Capital por classe</b> mostram o estoque de <b>todos os {int(_ec_ge["Produtos"].sum())} produto(s) do escopo</b> ({fv(float(_ec_ge["Capital"].sum()))}); a classe SV é produto com estoque e sem venda no recorte. O <b>giro</b>, os cartões e o radar vêm só dos <b>{_n_mot_ge} produto(s) que o Motor calculou</b> ({fv(val_estoque)}); os demais (sem previsão, histórico curto ou WAPE acima de 50%) entram se você os enviar ao Motor ou definir Mín/Máx manual.</div>',unsafe_allow_html=True)
     else:
-        st.markdown(f'<div class="al-i">ℹ️ <b>O que este painel mostra:</b> curva, giro, capital e radar vêm só dos <b>{_n_mot_ge} produto(s) que o Motor de Compras calculou</b> ({fv(val_estoque)}). Os demais produtos do escopo não entram nesses números. Rode o Motor de Compras de novo para ver a Curva ABC do estoque inteiro do escopo.</div>',unsafe_allow_html=True)
+        _ge_exp.markdown(f'<div class="al-i">ℹ️ <b>O que este painel mostra:</b> curva, giro, capital e radar vêm só dos <b>{_n_mot_ge} produto(s) que o Motor de Compras calculou</b> ({fv(val_estoque)}). Os demais produtos do escopo não entram nesses números. Rode o Motor de Compras de novo para ver a Curva ABC do estoque inteiro do escopo.</div>',unsafe_allow_html=True)
     g1,g2,g3=st.columns([1,1.1,1])
 
     with g1:
@@ -27514,7 +27515,7 @@ elif pg=="gestao_estoque":
             st.markdown('<div class="al-w">⚠️ '+"<br>".join(_alertas_forn[:2])+'</div>',unsafe_allow_html=True)
 
     with f_cob:
-        st.markdown('<div class="ge-sec">📦 Cobertura por Categoria</div>', unsafe_allow_html=True)
+        st.markdown('<div class="ge-sec">📦 Cobertura por Categoria (produtos do Motor)</div>', unsafe_allow_html=True)
         if "CoberturaDias" in df_res.columns and "GiroAtual" in df_res.columns:
             if df_est is not None and "Categoria" in df_est.columns:
                 df_rc=df_res.merge(df_est[["Produto","Categoria"]],on="Produto",how="left"); cat_c="Categoria"
@@ -27617,7 +27618,7 @@ elif pg=="gestao_estoque":
         _lb_c0.markdown(f'''<div style="background:{_lb_bg};border:2px solid {_lb_cor};border-radius:14px;padding:12px 16px;box-shadow:0 6px 16px rgba(15,110,86,.16);min-height:0">
 <div style="font-size:.66rem;color:{_lb_cor};text-transform:uppercase;letter-spacing:.8px;font-weight:800">💸 {_lb_tit}</div>
 <div style="font-family:Georgia,serif;font-size:1.9rem;font-weight:800;color:{_lb_cor};line-height:1.1;margin:6px 0 2px 0">R&#36; {_brl_lb(abs(_lb_liq))}</div>
-<div style="font-size:.76rem;color:#374151;line-height:1.45">Excesso R&#36; {_brl_lb(_lb_exc)} − falta R&#36; {_brl_lb(_lb_fal)}, sobre R&#36; {_brl_lb(_lb_est)} em estoque ({abs(_lb_pct):.0f}%).</div>
+<div style="font-size:.76rem;color:#374151;line-height:1.45">Excesso R&#36; {_brl_lb(_lb_exc)} − falta R&#36; {_brl_lb(_lb_fal)}, sobre R&#36; {_brl_lb(_lb_est)} em estoque dos produtos do Motor ({abs(_lb_pct):.0f}%).</div>
 <div style="font-size:.68rem;color:#6B7280;margin-top:6px;border-top:1px solid #0F6E5533;padding-top:5px">Potencial calculado, não caixa já realizado. Mesmo número do Simulador de Cenário.</div></div>''',unsafe_allow_html=True)
         with _lb_c1:
             if "Classe" in _cen_ge.columns:
