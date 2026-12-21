@@ -5309,7 +5309,7 @@ def aplicar_congelamento(cid,filial,df_res,df_cal):
                           "Classe":rr.get("Classe",""),"Fornecedor":rr.get("Fornecedor",""),"DtAux":t["Data"]})
             novas.append(linha)
         out=pd.concat([base,pd.DataFrame(novas)],ignore_index=True) if novas else base
-        out["Congelado"]=out["Produto"].astype(str).isin(list(travados.keys())).map({True:"🧊",False:""})
+        out["Congelado"]=["🧊" if (str(_pc) in travados and pd.Timestamp(_dc)==pd.Timestamp(travados[str(_pc)]["Data"])) else "" for _pc,_dc in zip(out["Produto"],out["DtAux"])]
         out=out.sort_values("DtAux").drop(columns=["DtAux"]).reset_index(drop=True)
         return out
     except Exception as _e_cg:
