@@ -5443,22 +5443,7 @@ def ui_congelamento():
         if trav:
             hoje=pd.Timestamp.now().normalize()
             st.caption(f"{len(trav)} compra(s) no plano travado.")
-        # 🔧 DIAGNÓSTICO TEMPORÁRIO do congelamento (remover depois)
-        try:
-            _dg_cal=st.session_state.get("compras_calendario")
-            _dg_pb=path_cal_bruto(cid,filial)
-            try: _dg_br=pd.read_csv(_dg_pb,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Produto":str}) if os.path.exists(_dg_pb) else None
-            except Exception: _dg_br=pd.DataFrame()
-            _dg_ln=[]
-            _dg_ln.append(f"opção ligada={_cong_on} | regras={regras.to_dict('records')}")
-            _dg_ln.append("plano travado="+str({k:(v['Data'].strftime('%d/%m/%Y') if pd.notna(v['Data']) else '?') for k,v in trav.items()}))
-            _dg_ln.append(f"hoje={pd.Timestamp.now().normalize().strftime('%d/%m/%Y')} | produtos no resultado={dr_['Produto'].nunique()}")
-            _dg_ln.append("calendário em memória: "+("nenhum" if _dg_cal is None else f"{len(_dg_cal)} eventos, coluna Congelado={'Congelado' in _dg_cal.columns}, linhas com 🧊={int((_dg_cal['Congelado'].astype(str)=='🧊').sum()) if 'Congelado' in _dg_cal.columns else 0}"))
-            _dg_ln.append("calendário bruto (arquivo): "+("não existe" if _dg_br is None else f"{len(_dg_br)} eventos"))
-            _dg_ln.append("avisos do sistema: "+str([l for l in st.session_state.log if "ongelamento" in l][:3]))
-            st.caption("🔧 DIAGNÓSTICO (temporário) — "+" || ".join(_dg_ln))
-        except Exception as _e_dg:
-            st.caption(f"🔧 DIAGNÓSTICO falhou: {_e_dg!r}")
+
         if not _cong_on: return
         pend=load_mud_pendentes(cid,filial)
         st.markdown("---")
@@ -23689,25 +23674,25 @@ elif pg=="compras":
                     st.session_state["opc_fil_ref"]=(st.session_state.cid,_fil_op); st.session_state["opc_cong"]=bool(_op["cong"]); st.session_state["opc_ab"]=bool(_op["ab"]); st.session_state["opc_ab_tol"]=int(_op["ab_tol"]); st.session_state["opc_lt1"]=bool(_op["lt1"]); st.session_state["opc_lt2"]=bool(_op["lt2"]); st.session_state["opc_lote"]=bool(_op["lote"]); st.session_state["opc_ltauto"]=bool(_op["ltauto"]); st.session_state["opc_mmp"]=bool(_op["mmp"])
                 st.markdown("**⚙️ Opções do Motor nesta filial** (todas começam desligadas; o que você liga vale só para esta filial)")
                 _cg_on=st.checkbox("🧊 Aplicar congelamento de compras",key="opc_cong",
-                    help="Ligado: as regras do painel '🧊 Congelamento de compras' travam a 1ª compra dos produtos congelados e o que o Motor sugerir de diferente vira 'mudança pendente'. Desligado: o calendário é o puro do Motor (as regras ficam guardadas).")
+                    help="O que é: trava a próxima compra dos produtos que você escolheu congelar, para ela não mudar toda vez que o Motor roda. Como usar: crie as regras no painel 🧊 Congelamento de compras (por produto, classe, categoria, fornecedor ou todos) e ligue aqui. Se o Motor passar a sugerir outra coisa, aparece em Mudanças pendentes para você aceitar ou manter. Desligado: o calendário é o do Motor, sem travas (as regras ficam guardadas).")
                 if bool(_cg_on)!=bool(_op["cong"]):
                     save_motor_opc(st.session_state.cid,dict(_op,cong=bool(_cg_on)),_fil_op)
                     congelar_agora(st.session_state.cid,_fil_op)
                 _ab_on=st.checkbox("📦 Descontar pedidos em aberto (mercadoria a caminho)",key="opc_ab",
-                    help="Ligado: o que já foi pedido e ainda não chegou conta como estoque a caminho. Se o pedido passa da Data Prevista + tolerância sem ser recebido, deixa de ser descontado e aparece o alerta. Se o estoque acaba antes de o pedido chegar, vira Ruptura iminente (com compra de complemento, se der tempo). Desligado: pedidos em aberto são ignorados. Vale na próxima execução do Motor.")
+                    help="O que é: leva em conta a mercadoria que você já pediu e ainda não chegou. Exemplo: se há 100 unidades a caminho, o Motor não pede essas 100 de novo. Se o pedido atrasar além da data prevista mais a tolerância, ele deixa de contar e aparece um alerta. Se o estoque vai acabar antes de o pedido chegar, o produto vira Ruptura iminente. Desligado: os pedidos em aberto são ignorados. Vale na próxima vez que rodar o Motor.")
                 _ab_tol=_op["ab_tol"]
                 if _ab_on:
                     _ab_tol=int(st.number_input("Tolerância de atraso do pedido (dias)",min_value=0,max_value=30,step=1,key="opc_ab_tol",help="Dias depois da Data Prevista em que o pedido ainda é considerado a caminho."))
                 _lt1_on=st.checkbox("📈 Decidir pela demanda do período do lead time",key="opc_lt1",
-                    help="Ligado: 'Comprar agora' e 'Ruptura iminente' olham a demanda prevista mês a mês até o estoque acabar (e a quantidade cobre a demanda dos dias do Máx, mês a mês), em vez de usar só a demanda do 1º mês. Ajuda em produto sazonal. Desligado: só o 1º mês (como antes). Vale na próxima execução do Motor.")
+                    help="O que é: o Motor olha a venda prevista mês a mês, até o estoque acabar, e não só o primeiro mês. Exemplo: um produto que vende pouco este mês e muito no próximo (sazonal) passa a ser visto como urgente na hora certa. Desligado: olha só o 1º mês, como antes. Vale na próxima vez que rodar o Motor.")
                 _lt2_on=st.checkbox("🚚 Considerar o lead time no calendário",key="opc_lt2",
-                    help="Ligado: no calendário, a mercadoria comprada só entra no estoque depois do lead time (e o que já foi comprado e não chegou não é comprado de novo). Desligado: a compra entra no estoque na hora (como antes). Vale na próxima execução do Motor.")
+                    help="O que é: lead time é o tempo entre fazer o pedido e a mercadoria chegar. Ligado: no calendário, o que você compra só entra no estoque depois desse prazo, e o que já foi pedido e não chegou não é pedido de novo. Desligado: o calendário considera que a compra chega na hora. Vale na próxima vez que rodar o Motor.")
                 _ltauto_on=st.checkbox("🎯 Aprender o lead time dos pedidos recebidos",key="opc_ltauto",
-                    help="Ligado: para o produto SEM lead time informado por você, o Motor usa o lead time real medido nos pedidos já recebidos (Data Real − Data Pedido): a mediana do produto e, se ele não tiver histórico, a do fornecedor (mínimo de 3 pedidos). Quem tem lead time informado por você não muda. Sem histórico, continua o padrão estimado. Desligado: só o informado ou o padrão. Vale na próxima execução do Motor.")
+                    help="O que é: o sistema descobre sozinho quanto o fornecedor demora de verdade, usando seus pedidos já recebidos (data em que chegou menos data do pedido). Só vale para produto em que você NÃO informou o lead time; o que você informou nunca muda. Precisa de pelo menos 3 pedidos recebidos. Sem histórico, fica o prazo padrão marcado como Estimado. Desligado: usa só o que você informou ou o padrão. Vale na próxima vez que rodar o Motor.")
                 _lt_ap_p,_lt_ap_f=mapa_lead_aprendido(st.session_state.cid)
                 st.caption(f"🎯 Já dá para aprender o lead time de {len(_lt_ap_p)} produto(s) e {len(_lt_ap_f)} fornecedor(es) com os pedidos importados (precisa de Data Pedido e Data Real, mínimo de 3 pedidos).")
                 _lote_on=st.checkbox("📦 Aplicar lote mínimo e múltiplo de embalagem",key="opc_lote",
-                    help="Ligado: a quantidade sugerida (no status e no calendário) sobe até o lote mínimo do fornecedor e é arredondada para cima ao múltiplo da embalagem, usando o cadastro logo abaixo. O que for cadastrado por produto vale mais que o por fornecedor. Desligado: quantidade exata, como antes. Vale na próxima execução do Motor.")
+                    help="O que é: faz o Motor sugerir só caixas fechadas e respeitar o mínimo que o fornecedor aceita. Exemplo: se a caixa tem 12 unidades e o Motor calculou 50, ele sugere 60 (5 caixas). Precisa preencher o cadastro logo abaixo (por fornecedor ou por produto; o do produto vale mais). Desligado: a quantidade sai exata. Vale na próxima vez que rodar o Motor.")
                 with st.expander("📦 Cadastro de lote mínimo e múltiplo de embalagem"):
                     st.caption("Informe por Fornecedor (vale para todos os produtos dele) ou por Produto (vale mais que o fornecedor). Quantos vêm por caixa = unidades em cada caixa (ex.: 12); o Motor só sugere caixas fechadas. Mínimo de caixas por pedido = o mínimo que o fornecedor aceita, em caixas. Produto vendido por unidade, sem caixa: coloque 1 em Quantos vêm por caixa e o mínimo passa a ser em unidades. Deixe 0 para ignorar. Só tem efeito com o botão acima ligado.")
                     _ed_lote=st.data_editor(load_lote_compras(st.session_state.cid),num_rows="dynamic",hide_index=True,use_container_width=True,key="ed_lote_compras",
