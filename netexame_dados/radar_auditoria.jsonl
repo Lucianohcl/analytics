@@ -18,3 +18,4 @@
 {"timestamp": "2026-12-21T15:04:11.575139", "tipo": "ok", "acao": "'RADAR' aberto"}
 {"timestamp": "2026-12-21T15:30:55.908380", "tipo": "ok", "acao": "'RADAR' aberto"}
 {"timestamp": "2026-12-21T15:45:57.780912", "tipo": "ok", "acao": "Motor de Compras: 61 produtos calculados"}
+{"timestamp": "2026-12-21T15:49:57.805710", "tipo": "w", "acao": "Mín/Máx manual (consolidado): 1 incluído(s), 0 alterado(s), 0 removido(s). Antes -> depois (Mín/Máx): 0CACEKPRFSZZ005: - -> 24/60"}
