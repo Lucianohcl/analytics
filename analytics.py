@@ -8277,6 +8277,8 @@ def limpar_sessao_cliente():
         "compras_categoria_sel","compras_categoria_sel_backup",
         "compras_produtos_escopo","compras_produtos_escopo_backup",
         "compras_nivel_lead","compras_nivel_lead_backup",
+        "compras_econ_resultado","compras_fr_resultado","compras_sugestao_resultado","_compras_config_restaurada_direto",
+        "compras_categoria_lead_sel","compras_curva_sel","compras_curva_sel_backup","compras_econ_n_produtos","compras_econ_meses_olhar","compras_fr_n_produtos",
         "compras_politica_ideal","compras_politica_ideal_backup","compras_nivel_servico","compras_nivel_servico_backup",
         "cfgml_escopo_tipo","cfgml_categoria","cfgml_produto","cfgml_escopo_tipo_backup",
         "cfgml_produtos_fora_previsao",
