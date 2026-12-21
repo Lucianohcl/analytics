@@ -1,0 +1,359 @@
+﻿Produto;Filial;DataEvento;MesHorizonte;QtdComprar;ValorCompra;Urgencia;Classe;Fornecedor;CicloDias;FrequenciaAno
+1CTBEP5575ZZ300;(Todas as filiais);03/01/2027;1;36,0;18199,87;🔴 Prioritário (até 30 dias);A;CimentoForte Distribuidora;15,0;24,3
+1CTBEP5575ZZ300;(Todas as filiais);19/01/2027;1;37,0;19145,64;🔴 Prioritário (até 30 dias);A;CimentoForte Distribuidora;15,0;24,3
+1CTBEP5575ZZ300;(Todas as filiais);01/02/2027;2;39,0;19872,46;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1CTBEP5575ZZ300;(Todas as filiais);16/02/2027;2;37,0;18993,38;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1CTBEP5575ZZ300;(Todas as filiais);03/03/2027;3;40,0;20257,92;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1CTBEP5575ZZ300;(Todas as filiais);19/03/2027;3;40,0;20585,94;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1CTBEP5575ZZ300;(Todas as filiais);03/04/2027;4;39,0;19675,73;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1CTBEP5575ZZ300;(Todas as filiais);18/04/2027;4;38,0;19388,94;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1CABTKRP03PTCAL;(Todas as filiais);23/12/2026;1;320,0;17754,82;🚨 Urgente (até 7 dias);A;MixConcreto Insumos;15,0;24,3
+1CABTKRP03PTCAL;(Todas as filiais);08/01/2027;1;326,0;18104,79;🔴 Prioritário (até 30 dias);A;MixConcreto Insumos;15,0;24,3
+1CABTKRP03PTCAL;(Todas as filiais);23/01/2027;2;305,0;16974,01;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CABTKRP03PTCAL;(Todas as filiais);08/02/2027;2;326,0;18105,09;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CABTKRP03PTCAL;(Todas as filiais);23/02/2027;3;305,0;16974,16;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CABTKRP03PTCAL;(Todas as filiais);10/03/2027;3;305,0;16973,75;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CABTKRP03PTCAL;(Todas as filiais);25/03/2027;4;305,0;16974,26;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CABTKRP03PTCAL;(Todas as filiais);09/04/2027;4;305,0;16973,93;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CABTKRP04PTVIC;(Todas as filiais);23/12/2026;1;125,0;7082,65;🚨 Urgente (até 7 dias);A;CimentoForte Distribuidora;15,0;24,3
+1CABTKRP04PTVIC;(Todas as filiais);07/01/2027;1;121,0;6868,6;🔴 Prioritário (até 30 dias);A;CimentoForte Distribuidora;15,0;24,3
+1CABTKRP04PTVIC;(Todas as filiais);23/01/2027;2;128,0;7260,99;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1CABTKRP04PTVIC;(Todas as filiais);07/02/2027;2;121,0;6847,24;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1CABTKRP04PTVIC;(Todas as filiais);23/02/2027;3;128,0;7301,19;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1CABTKRP04PTVIC;(Todas as filiais);11/03/2027;3;129,0;7302,86;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1CABTKRP04PTVIC;(Todas as filiais);27/03/2027;4;129,0;7302,76;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1CABTKRP04PTVIC;(Todas as filiais);12/04/2027;4;129,0;7302,83;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1EUFVBCBCRCZZZG;(Todas as filiais);24/12/2026;1;276,0;11121,38;🚨 Urgente (até 7 dias);A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZG;(Todas as filiais);09/01/2027;1;281,0;11342,94;🔴 Prioritário (até 30 dias);A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZG;(Todas as filiais);24/01/2027;2;264,0;10649,66;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZG;(Todas as filiais);09/02/2027;2;281,0;11348,05;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZG;(Todas as filiais);25/02/2027;3;259,0;10433,73;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZG;(Todas as filiais);13/03/2027;3;274,0;11061,2;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZG;(Todas as filiais);28/03/2027;4;265,0;10671,98;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZG;(Todas as filiais);12/04/2027;4;259,0;10457,02;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZM;(Todas as filiais);01/01/2027;1;234,0;9438,35;🔴 Prioritário (até 30 dias);A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZM;(Todas as filiais);16/01/2027;1;226,0;9118,55;🔴 Prioritário (até 30 dias);A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZM;(Todas as filiais);31/01/2027;2;227,0;9172,21;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZM;(Todas as filiais);15/02/2027;2;226,0;9133,19;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZM;(Todas as filiais);02/03/2027;3;228,0;9176,1;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZM;(Todas as filiais);18/03/2027;3;242,0;9754,55;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZM;(Todas as filiais);02/04/2027;4;228,0;9179,85;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBCRCZZZM;(Todas as filiais);18/04/2027;4;242,0;9764,54;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBSRCZZZM;(Todas as filiais);03/02/2027;2;37,0;1408,38;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCBSRCZZZM;(Todas as filiais);19/02/2027;2;38,0;1422,95;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCBSRCZZZM;(Todas as filiais);06/03/2027;3;36,0;1348,02;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCBSRCZZZM;(Todas as filiais);21/03/2027;3;35,0;1337,51;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCBSRCZZZM;(Todas as filiais);08/04/2027;4;35,0;1337,8;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVDKNISPAZZZG;(Todas as filiais);23/12/2026;1;195,0;3713,67;🚨 Urgente (até 7 dias);A;ProteMax Comercial;15,0;24,3
+0ELVDKNISPAZZZG;(Todas as filiais);08/01/2027;1;200,0;3792,18;🔴 Prioritário (até 30 dias);A;ProteMax Comercial;15,0;24,3
+0ELVDKNISPAZZZG;(Todas as filiais);21/01/2027;2;243,0;4609,25;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0ELVDKNISPAZZZG;(Todas as filiais);06/02/2027;2;221,0;4206,58;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0ELVDKNISPAZZZG;(Todas as filiais);21/02/2027;3;218,0;4145,19;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0ELVDKNISPAZZZG;(Todas as filiais);09/03/2027;3;224,0;4260,32;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0ELVDKNISPAZZZG;(Todas as filiais);24/03/2027;4;212,0;4020,62;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0ELVDKNISPAZZZG;(Todas as filiais);08/04/2027;4;211,0;4000,58;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBSRCZZZG;(Todas as filiais);01/03/2027;3;54,0;2055,01;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCBSRCZZZG;(Todas as filiais);17/03/2027;3;57,0;2146,31;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCBSRCZZZG;(Todas as filiais);01/04/2027;4;53,0;2012,36;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCBSRCZZZG;(Todas as filiais);16/04/2027;4;53,0;2012,22;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0ELVZZVQTAZZP07;(Todas as filiais);22/12/2026;1;614,0;5218,05;🚨 Urgente (até 7 dias);A;EquipSeg Industrial;15,0;24,3
+0ELVZZVQTAZZP07;(Todas as filiais);06/01/2027;1;276,0;2350,12;🔴 Prioritário (até 30 dias);A;EquipSeg Industrial;15,0;24,3
+0ELVZZVQTAZZP07;(Todas as filiais);29/01/2027;2;239,0;2028,61;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0ELVZZVQTAZZP07;(Todas as filiais);13/02/2027;2;225,0;1912,65;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0ELVZZVQTAZZP07;(Todas as filiais);26/02/2027;3;245,0;2081,51;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0ELVZZVQTAZZP07;(Todas as filiais);14/03/2027;3;255,0;2170,58;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0ELVZZVQTAZZP07;(Todas as filiais);30/03/2027;4;241,0;2047,55;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0ELVZZVQTAZZP07;(Todas as filiais);15/04/2027;4;251,0;2134,13;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCBCRCZZGG;(Todas as filiais);22/12/2026;1;361,0;14705,12;🚨 Urgente (até 7 dias);A;CimentoForte Distribuidora;15,0;24,3
+1EUFVBCBCRCZZGG;(Todas as filiais);06/01/2027;1;175,0;7107,46;🔴 Prioritário (até 30 dias);A;CimentoForte Distribuidora;15,0;24,3
+1EUFVBCBCRCZZGG;(Todas as filiais);28/01/2027;2;148,0;6039,02;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1EUFVBCBCRCZZGG;(Todas as filiais);13/02/2027;2;155,0;6328,36;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1EUFVBCBCRCZZGG;(Todas as filiais);26/02/2027;3;163,0;6643,57;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1EUFVBCBCRCZZGG;(Todas as filiais);13/03/2027;3;156,0;6342,41;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1EUFVBCBCRCZZGG;(Todas as filiais);27/03/2027;4;170,0;6942,19;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1EUFVBCBCRCZZGG;(Todas as filiais);11/04/2027;4;163,0;6626,47;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CACEKPRFSZZ005;(Todas as filiais);25/01/2027;2;382,0;3490,73;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CACEKPRFSZZ005;(Todas as filiais);09/02/2027;2;363,0;3313,41;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CACEKPRFSZZ005;(Todas as filiais);24/02/2027;3;363,0;3316,9;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CACEKPRFSZZ005;(Todas as filiais);11/03/2027;3;363,0;3314,46;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CACEKPRFSZZ005;(Todas as filiais);26/03/2027;4;363,0;3314,55;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CACEKPRFSZZ005;(Todas as filiais);11/04/2027;4;387,0;3535,45;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+1EUFVBCMLCCZZZG;(Todas as filiais);13/01/2027;1;104,0;3819,46;🔴 Prioritário (até 30 dias);A;ProteMax Comercial;15,0;24,3
+1EUFVBCMLCCZZZG;(Todas as filiais);29/01/2027;2;108,0;3948,64;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMLCCZZZG;(Todas as filiais);14/02/2027;2;110,0;4022,21;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMLCCZZZG;(Todas as filiais);02/03/2027;3;110,0;4011,11;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMLCCZZZG;(Todas as filiais);18/03/2027;3;110,0;4019,04;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMLCCZZZG;(Todas as filiais);03/04/2027;4;110,0;4017,85;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMLCCZZZG;(Todas as filiais);19/04/2027;4;110,0;4018,71;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMLCCZZZM;(Todas as filiais);21/01/2027;2;89,0;3254,08;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMLCCZZZM;(Todas as filiais);05/02/2027;2;85,0;3126,91;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMLCCZZZM;(Todas as filiais);21/02/2027;3;91,0;3334,74;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMLCCZZZM;(Todas as filiais);08/03/2027;3;85,0;3126,7;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMLCCZZZM;(Todas as filiais);24/03/2027;4;91,0;3334,61;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMLCCZZZM;(Todas as filiais);08/04/2027;4;85,0;3126,53;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0CGRMLVICTPT005;(Todas as filiais);22/12/2026;1;1100,0;7282,76;🚨 Urgente (até 7 dias);A;CimentoForte Distribuidora;15,0;24,3
+0CGRMLVICTPT005;(Todas as filiais);07/01/2027;1;586,0;3880,58;🔴 Prioritário (até 30 dias);A;CimentoForte Distribuidora;15,0;24,3
+0CGRMLVICTPT005;(Todas as filiais);23/01/2027;2;575,0;3808,43;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CGRMLVICTPT005;(Todas as filiais);08/02/2027;2;582,0;3853,74;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CGRMLVICTPT005;(Todas as filiais);24/02/2027;3;573,0;3793,33;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CGRMLVICTPT005;(Todas as filiais);12/03/2027;3;579,0;3832,26;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CGRMLVICTPT005;(Todas as filiais);28/03/2027;4;571,0;3781,78;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CGRMLVICTPT005;(Todas as filiais);12/04/2027;4;540,0;3576,63;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0ELVVKPVCVVD36V;(Todas as filiais);21/01/2027;2;222,0;2852,89;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKPVCVVD36V;(Todas as filiais);06/02/2027;2;234,0;3007,32;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKPVCVVD36V;(Todas as filiais);03/03/2027;3;170,0;2184,94;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKPVCVVD36V;(Todas as filiais);19/03/2027;3;177,0;2275,98;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKPVCVVD36V;(Todas as filiais);07/04/2027;4;154,0;1975,43;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1CABTKRP55CZVIC;(Todas as filiais);31/12/2026;1;43,0;3719,05;🔴 Prioritário (até 30 dias);A;MixConcreto Insumos;15,0;24,3
+1CABTKRP55CZVIC;(Todas as filiais);16/01/2027;1;44,0;3741,22;🔴 Prioritário (até 30 dias);A;MixConcreto Insumos;15,0;24,3
+1CABTKRP55CZVIC;(Todas as filiais);04/02/2027;2;40,0;3416,98;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CABTKRP55CZVIC;(Todas as filiais);20/02/2027;3;88,0;7512,72;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CABTKRP55CZVIC;(Todas as filiais);07/03/2027;3;53,0;4497,46;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1EUFVBCBCRCZZZP;(Todas as filiais);13/01/2027;1;78,0;3146,92;🔴 Prioritário (até 30 dias);A;EquipSeg Industrial;15,0;24,3
+1EUFVBCBCRCZZZP;(Todas as filiais);28/01/2027;2;75,0;3006,8;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCBCRCZZZP;(Todas as filiais);12/02/2027;2;75,0;3006,72;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCBCRCZZZP;(Todas as filiais);27/02/2027;3;75,0;3006,82;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCBCRCZZZP;(Todas as filiais);15/03/2027;3;80,0;3207,2;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCBCRCZZZP;(Todas as filiais);30/03/2027;4;75,0;3006,83;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCBCRCZZZP;(Todas as filiais);14/04/2027;4;75,0;3006,77;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EBTMA7B9PPTE42;(Todas as filiais);22/12/2026;1;132,0;10514,46;🚨 Urgente (até 7 dias);A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE42;(Todas as filiais);06/01/2027;1;48,0;3777,07;🔴 Prioritário (até 30 dias);A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE42;(Todas as filiais);25/01/2027;2;46,0;3669,18;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE42;(Todas as filiais);10/02/2027;2;47,0;3726,47;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE42;(Todas as filiais);02/03/2027;3;42,0;3310,65;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE42;(Todas as filiais);18/03/2027;3;43,0;3394,8;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE42;(Todas as filiais);22/03/2027;4;173,0;13712,41;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE42;(Todas as filiais);07/04/2027;4;90,0;7136,97;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE41;(Todas as filiais);21/01/2027;2;56,0;4426,3;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE41;(Todas as filiais);05/02/2027;2;40,0;3208,11;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE41;(Todas as filiais);05/03/2027;3;31,0;2465,44;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE41;(Todas as filiais);20/03/2027;3;31,0;2442,23;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE41;(Todas as filiais);22/03/2027;4;124,0;9826,39;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE41;(Todas as filiais);07/04/2027;4;67,0;5319,55;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCBSRCZZGG;(Todas as filiais);07/02/2027;2;36,0;1358,7;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBSRCZZGG;(Todas as filiais);22/02/2027;3;35,0;1333,74;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBSRCZZGG;(Todas as filiais);09/03/2027;3;35,0;1333,66;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBSRCZZGG;(Todas as filiais);24/03/2027;4;35,0;1333,76;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCBSRCZZGG;(Todas as filiais);08/04/2027;4;35,0;1333,69;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0EBTMA7B9PPTE40;(Todas as filiais);22/12/2026;1;126,0;10032,5;🚨 Urgente (até 7 dias);A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE40;(Todas as filiais);07/01/2027;1;88,0;6983,94;🔴 Prioritário (até 30 dias);A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE40;(Todas as filiais);21/01/2027;2;97,0;7737,39;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE40;(Todas as filiais);06/02/2027;2;94,0;7440,49;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE40;(Todas as filiais);20/02/2027;3;195,0;15459,38;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE40;(Todas as filiais);08/03/2027;3;125,0;9952,47;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE40;(Todas as filiais);30/03/2027;4;104,0;8255,97;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMA7B9PPTE40;(Todas as filiais);14/04/2027;4;102,0;8077,67;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0CGRMLCALIPT003;(Todas as filiais);02/02/2027;2;543,0;2308,71;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+0CGRMLCALIPT003;(Todas as filiais);17/02/2027;2;535,0;2273,1;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+0CGRMLCALIPT003;(Todas as filiais);05/03/2027;3;557,0;2365,16;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+0CGRMLCALIPT003;(Todas as filiais);20/03/2027;3;531,0;2255,94;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+0CGRMLCALIPT003;(Todas as filiais);05/04/2027;4;559,0;2375,86;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+0EPRALPFF2AZVZZ;(Todas as filiais);22/12/2026;1;4030,0;3223,64;🚨 Urgente (até 7 dias);A;SafetyPro Distribuidora;15,0;24,3
+0EPRALPFF2AZVZZ;(Todas as filiais);07/01/2027;1;1635,0;1308,32;🔴 Prioritário (até 30 dias);A;SafetyPro Distribuidora;15,0;24,3
+0EPRALPFF2AZVZZ;(Todas as filiais);24/01/2027;2;1540,0;1232,33;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EPRALPFF2AZVZZ;(Todas as filiais);08/02/2027;2;1472,0;1177,25;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EPRALPFF2AZVZZ;(Todas as filiais);23/02/2027;3;1472,0;1177,25;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EPRALPFF2AZVZZ;(Todas as filiais);10/03/2027;3;1472,0;1177,25;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EPRALPFF2AZVZZ;(Todas as filiais);26/03/2027;4;1452,0;1161,66;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EPRALPFF2AZVZZ;(Todas as filiais);11/04/2027;4;1531,0;1225,01;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMLCCZZGG;(Todas as filiais);07/03/2027;3;60,0;2203,33;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCMLCCZZGG;(Todas as filiais);22/03/2027;4;107,0;3919,27;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCMLCCZZGG;(Todas as filiais);07/04/2027;4;79,0;2907,0;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0ELVVKPVCVVD46V;(Todas as filiais);22/12/2026;1;146,0;1885,09;🚨 Urgente (até 7 dias);A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKPVCVVD46V;(Todas as filiais);06/01/2027;1;120,0;1554,34;🔴 Prioritário (até 30 dias);A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKPVCVVD46V;(Todas as filiais);23/01/2027;2;120,0;1554,52;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKPVCVVD46V;(Todas as filiais);08/02/2027;2;125,0;1615,49;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKPVCVVD46V;(Todas as filiais);27/02/2027;3;112,0;1443,45;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKPVCVVD46V;(Todas as filiais);15/03/2027;3;118,0;1523,94;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKPVCVVD46V;(Todas as filiais);05/04/2027;4;109,0;1408,42;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EIMBCCCFOAMEXG;(Todas as filiais);29/12/2026;1;81,0;1097,1;🔴 Prioritário (até 30 dias);A;EquipSeg Industrial;15,0;24,3
+0EIMBCCCFOAMEXG;(Todas as filiais);13/01/2027;1;76,0;1032,49;🔴 Prioritário (até 30 dias);A;EquipSeg Industrial;15,0;24,3
+0EIMBCCCFOAMEXG;(Todas as filiais);31/01/2027;2;74,0;1013,47;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EIMBCCCFOAMEXG;(Todas as filiais);16/02/2027;2;77,0;1049,03;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EIMBCCCFOAMEXG;(Todas as filiais);04/03/2027;3;77,0;1049,03;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EIMBCCCFOAMEXG;(Todas as filiais);20/03/2027;3;77,0;1049,03;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EIMBCCCFOAMEXG;(Todas as filiais);07/04/2027;4;73,0;999,02;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1CABTKFX55CZVIC;(Todas as filiais);26/12/2026;1;26,0;2463,44;🚨 Urgente (até 7 dias);A;MixConcreto Insumos;15,0;24,3
+1CABTKFX55CZVIC;(Todas as filiais);11/01/2027;1;26,0;2483,17;🔴 Prioritário (até 30 dias);A;MixConcreto Insumos;15,0;24,3
+1CABTKFX55CZVIC;(Todas as filiais);04/02/2027;2;21,0;1975,5;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CABTKFX55CZVIC;(Todas as filiais);22/02/2027;3;19,0;1811,73;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CABTKFX55CZVIC;(Todas as filiais);10/03/2027;3;20,0;1909,55;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CABTKFX55CZVIC;(Todas as filiais);27/03/2027;4;19,0;1840,97;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CABTKFX55CZVIC;(Todas as filiais);11/04/2027;4;18,0;1740,75;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1EUFVBCBSRCZZZP;(Todas as filiais);13/01/2027;1;26,0;916,88;🔴 Prioritário (até 30 dias);A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCBSRCZZZP;(Todas as filiais);24/01/2027;2;31,0;1104,28;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCBSRCZZZP;(Todas as filiais);09/02/2027;2;31,0;1109,77;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCBSRCZZZP;(Todas as filiais);23/02/2027;3;32,0;1130,99;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCBSRCZZZP;(Todas as filiais);11/03/2027;3;32,0;1161,99;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCBSRCZZZP;(Todas as filiais);26/03/2027;4;32,0;1148,68;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCBSRCZZZP;(Todas as filiais);11/04/2027;4;33,0;1180,97;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1CCVZZ9005ZZ250;(Todas as filiais);18/01/2027;1;9,0;1787,88;🔴 Prioritário (até 30 dias);A;ConstruBase Materiais;15,0;24,3
+1CCVZZ9005ZZ250;(Todas as filiais);21/01/2027;2;16,0;3119,04;🟡 Planejado;A;ConstruBase Materiais;15,0;24,3
+1CCVZZ9005ZZ250;(Todas as filiais);05/02/2027;2;13,0;2645,21;🟡 Planejado;A;ConstruBase Materiais;15,0;24,3
+1CCVZZ9005ZZ250;(Todas as filiais);06/03/2027;3;10,0;1924,84;🟡 Planejado;A;ConstruBase Materiais;15,0;24,3
+1CCVZZ9005ZZ250;(Todas as filiais);24/03/2027;4;9,0;1714,97;🟡 Planejado;A;ConstruBase Materiais;15,0;24,3
+1CCVZZ9005ZZ250;(Todas as filiais);09/04/2027;4;9,0;1803,59;🟡 Planejado;A;ConstruBase Materiais;15,0;24,3
+1EUFVBCMLSCZZZG;(Todas as filiais);23/01/2027;2;47,0;1640,07;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMLSCZZZG;(Todas as filiais);07/02/2027;2;44,0;1557,73;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMLSCZZZG;(Todas as filiais);15/03/2027;3;30,0;1066,66;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMCCCZZZG;(Todas as filiais);22/12/2026;1;147,0;5427,74;🚨 Urgente (até 7 dias);A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCCCZZZG;(Todas as filiais);06/01/2027;1;54,0;1995,41;🔴 Prioritário (até 30 dias);A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCCCZZZG;(Todas as filiais);22/01/2027;2;54,0;2005,41;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCCCZZZG;(Todas as filiais);07/02/2027;2;57,0;2088,27;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCCCZZZG;(Todas as filiais);22/02/2027;3;53,0;1963,03;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCCCZZZG;(Todas as filiais);10/03/2027;3;57,0;2089,96;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCCCZZZG;(Todas as filiais);26/03/2027;4;57,0;2089,73;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCCCZZZG;(Todas as filiais);11/04/2027;4;57,0;2089,89;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1CRDEP0503ZZ090;(Todas as filiais);17/04/2027;4;8,0;1581,32;🟡 Planejado;A;ConstruBase Materiais;15,0;24,3
+1EUFVBCMLSCZZZM;(Todas as filiais);06/02/2027;2;28,0;989,78;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCMLSCZZZM;(Todas as filiais);21/02/2027;3;27,0;940,8;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCMLSCZZZM;(Todas as filiais);08/03/2027;3;27,0;940,8;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCMLSCZZZM;(Todas as filiais);25/03/2027;4;26,0;928,15;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCMLSCZZZM;(Todas as filiais);10/04/2027;4;28,0;964,06;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0ELVVKSNSPAZZZG;(Todas as filiais);22/12/2026;1;761,0;14084,61;🚨 Urgente (até 7 dias);A;ProteMax Comercial;15,0;24,3
+0ELVVKSNSPAZZZG;(Todas as filiais);06/01/2027;1;177,0;3266,05;🔴 Prioritário (até 30 dias);A;ProteMax Comercial;15,0;24,3
+0ELVVKSNSPAZZZG;(Todas as filiais);20/02/2027;3;251,0;4649,74;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0ELVVKSNSPAZZZG;(Todas as filiais);07/03/2027;3;156,0;2891,74;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0ELVVKSNSPAZZZG;(Todas as filiais);31/03/2027;4;136,0;2507,7;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0ELVVKSNSPAZZZG;(Todas as filiais);16/04/2027;4;143,0;2644,19;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1CCVZZ9003ZZ500;(Todas as filiais);17/01/2027;1;8,0;1463,37;🔴 Prioritário (até 30 dias);A;MixConcreto Insumos;15,0;24,3
+1CCVZZ9003ZZ500;(Todas as filiais);02/02/2027;2;8,0;1456,34;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CCVZZ9003ZZ500;(Todas as filiais);17/02/2027;2;8,0;1408,08;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CCVZZ9003ZZ500;(Todas as filiais);04/03/2027;3;8,0;1421,67;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CCVZZ9003ZZ500;(Todas as filiais);19/03/2027;3;8,0;1411,0;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CCVZZ9003ZZ500;(Todas as filiais);04/04/2027;4;8,0;1501,89;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+1CCVZZ9003ZZ500;(Todas as filiais);20/04/2027;4;8,0;1504,35;🟡 Planejado;A;MixConcreto Insumos;15,0;24,3
+0EVEVCSTLGBRXXG;(Todas as filiais);17/01/2027;1;108,0;1026,94;🔴 Prioritário (até 30 dias);A;SafetyPro Distribuidora;15,0;24,3
+0EVEVCSTLGBRXXG;(Todas as filiais);02/02/2027;2;105,0;1000,09;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EVEVCSTLGBRXXG;(Todas as filiais);18/02/2027;2;108,0;1027,06;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EVEVCSTLGBRXXG;(Todas as filiais);06/03/2027;3;105,0;999,43;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EVEVCSTLGBRXXG;(Todas as filiais);21/03/2027;3;100,0;957,82;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EVEVCSTLGBRXXG;(Todas as filiais);06/04/2027;4;105,0;999,29;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0CGRMLREFOPT055;(Todas as filiais);22/12/2026;1;306,0;3186,68;🚨 Urgente (até 7 dias);A;ConstruBase Materiais;15,0;24,3
+0CGRMLREFOPT055;(Todas as filiais);06/01/2027;1;124,0;1286,7;🔴 Prioritário (até 30 dias);A;ConstruBase Materiais;15,0;24,3
+0CGRMLREFOPT055;(Todas as filiais);21/01/2027;2;126,0;1309,53;🟡 Planejado;A;ConstruBase Materiais;15,0;24,3
+0CGRMLREFOPT055;(Todas as filiais);05/02/2027;2;124,0;1294,15;🟡 Planejado;A;ConstruBase Materiais;15,0;24,3
+0CGRMLREFOPT055;(Todas as filiais);21/02/2027;3;132,0;1376,82;🟡 Planejado;A;ConstruBase Materiais;15,0;24,3
+0CGRMLREFOPT055;(Todas as filiais);09/03/2027;3;133,0;1379,2;🟡 Planejado;A;ConstruBase Materiais;15,0;24,3
+0CGRMLREFOPT055;(Todas as filiais);24/03/2027;4;124,0;1293,56;🟡 Planejado;A;ConstruBase Materiais;15,0;24,3
+0CGRMLREFOPT055;(Todas as filiais);09/04/2027;4;133,0;1379,38;🟡 Planejado;A;ConstruBase Materiais;15,0;24,3
+1EUFVBCMCCCZZZM;(Todas as filiais);03/02/2027;2;36,0;1325,81;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCMCCCZZZM;(Todas as filiais);19/02/2027;2;38,0;1381,42;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCMCCCZZZM;(Todas as filiais);07/03/2027;3;38,0;1381,42;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCMCCCZZZM;(Todas as filiais);23/03/2027;4;34,0;1258,66;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+1EUFVBCMCCCZZZM;(Todas as filiais);07/04/2027;4;34,0;1256,72;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EALATTYFTAM707;(Todas as filiais);02/01/2027;1;17,0;1923,9;🔴 Prioritário (até 30 dias);A;ProteMax Comercial;15,0;24,3
+0EALATTYFTAM707;(Todas as filiais);17/01/2027;1;16,0;1827,46;🔴 Prioritário (até 30 dias);A;ProteMax Comercial;15,0;24,3
+0EALATTYFTAM707;(Todas as filiais);01/02/2027;2;17,0;1839,36;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0EALATTYFTAM707;(Todas as filiais);16/02/2027;2;16,0;1829,81;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0EALATTYFTAM707;(Todas as filiais);03/03/2027;3;17,0;1840,49;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0EALATTYFTAM707;(Todas as filiais);18/03/2027;3;16,0;1831,92;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0EALATTYFTAM707;(Todas as filiais);02/04/2027;4;17,0;1841,5;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0EALATTYFTAM707;(Todas as filiais);18/04/2027;4;18,0;1956,06;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0EUFVBMLFRCZLZG;(Todas as filiais);22/12/2026;1;154,0;4453,84;🚨 Urgente (até 7 dias);A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZLZG;(Todas as filiais);06/01/2027;1;90,0;2593,87;🔴 Prioritário (até 30 dias);A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZLZG;(Todas as filiais);21/01/2027;2;99,0;2852,73;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZLZG;(Todas as filiais);06/02/2027;2;98,0;2843,49;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZLZG;(Todas as filiais);26/02/2027;3;82,0;2375,78;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZLZG;(Todas as filiais);13/03/2027;3;82,0;2371,13;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZLZG;(Todas as filiais);22/03/2027;4;188,0;5441,41;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZLZG;(Todas as filiais);06/04/2027;4;121,0;3487,44;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EBTMAVULPPTZ42;(Todas as filiais);22/12/2026;1;70,0;2810,38;🚨 Urgente (até 7 dias);A;EquipSeg Industrial;15,0;24,3
+0EBTMAVULPPTZ42;(Todas as filiais);07/01/2027;1;36,0;1434,12;🔴 Prioritário (até 30 dias);A;EquipSeg Industrial;15,0;24,3
+0EBTMAVULPPTZ42;(Todas as filiais);21/01/2027;2;62,0;2481,78;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EBTMAVULPPTZ42;(Todas as filiais);06/02/2027;2;45,0;1819,04;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EBTMAVULPPTZ42;(Todas as filiais);20/02/2027;3;55,0;2195,12;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EBTMAVULPPTZ42;(Todas as filiais);07/03/2027;3;47,0;1882,84;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EBTMAVULPPTZ42;(Todas as filiais);22/03/2027;4;54,0;2179,64;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EBTMAVULPPTZ42;(Todas as filiais);07/04/2027;4;53,0;2101,47;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHZ18;(Todas as filiais);22/12/2026;1;66,0;5968,99;🚨 Urgente (até 7 dias);A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHZ18;(Todas as filiais);07/01/2027;1;32,0;2859,87;🔴 Prioritário (até 30 dias);A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHZ18;(Todas as filiais);22/01/2027;2;33,0;2926,93;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHZ18;(Todas as filiais);07/02/2027;2;33,0;2930,1;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHZ18;(Todas as filiais);23/02/2027;3;31,0;2744,07;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHZ18;(Todas as filiais);11/03/2027;3;32,0;2878,78;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHZ18;(Todas as filiais);28/03/2027;4;30,0;2697,27;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHZ18;(Todas as filiais);12/04/2027;4;29,0;2609,98;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0ELVVKTTLVPTZZG;(Todas as filiais);24/12/2026;1;968,0;2022,13;🚨 Urgente (até 7 dias);A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKTTLVPTZZG;(Todas as filiais);09/01/2027;1;980,0;2048,57;🔴 Prioritário (até 30 dias);A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKTTLVPTZZG;(Todas as filiais);28/01/2027;2;882,0;1842,81;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKTTLVPTZZG;(Todas as filiais);13/02/2027;2;895,0;1870,49;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKTTLVPTZZG;(Todas as filiais);25/02/2027;3;933,0;1949,91;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKTTLVPTZZG;(Todas as filiais);12/03/2027;3;916,0;1914,48;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKTTLVPTZZG;(Todas as filiais);31/03/2027;4;888,0;1856,42;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0ELVVKTTLVPTZZG;(Todas as filiais);16/04/2027;4;898,0;1876,71;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EPA3MMUFLVHC21;(Todas as filiais);22/12/2026;1;91,0;5331,63;🚨 Urgente (até 7 dias);A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHC21;(Todas as filiais);06/01/2027;1;35,0;2066,28;🔴 Prioritário (até 30 dias);A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHC21;(Todas as filiais);21/01/2027;2;35,0;2066,28;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHC21;(Todas as filiais);05/02/2027;2;35,0;2066,28;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHC21;(Todas as filiais);20/02/2027;3;40,0;2366,64;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHC21;(Todas as filiais);08/03/2027;3;39,0;2284,13;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHC21;(Todas as filiais);24/03/2027;4;38,0;2229,31;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EPA3MMUFLVHC21;(Todas as filiais);09/04/2027;4;39,0;2269,98;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0ELVDKNISPAZZZM;(Todas as filiais);06/01/2027;1;110,0;2090,13;🔴 Prioritário (até 30 dias);A;CimentoForte Distribuidora;15,0;24,3
+0ELVDKNISPAZZZM;(Todas as filiais);24/01/2027;2;96,0;1821,22;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0ELVDKNISPAZZZM;(Todas as filiais);09/02/2027;2;102,0;1940,1;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0ELVDKNISPAZZZM;(Todas as filiais);27/02/2027;3;91,0;1726,14;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0ELVDKNISPAZZZM;(Todas as filiais);15/03/2027;3;96,0;1818,38;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0ELVDKNISPAZZZM;(Todas as filiais);02/04/2027;4;87,0;1656,14;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0ELVDKNISPAZZZM;(Todas as filiais);17/04/2027;4;85,0;1613,43;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0EBTMAVULPPTZ40;(Todas as filiais);26/02/2027;3;41,0;1635,45;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EBTMAVULPPTZ40;(Todas as filiais);14/03/2027;3;43,0;1704,77;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EBTMAVULPPTZ40;(Todas as filiais);22/03/2027;4;55,0;2213,59;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EBTMAVULPPTZ40;(Todas as filiais);06/04/2027;4;51,0;2042,1;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EBTMAVULPPTZ41;(Todas as filiais);21/01/2027;2;42,0;1693,46;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMAVULPPTZ41;(Todas as filiais);06/02/2027;2;42,0;1681,49;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMAVULPPTZ41;(Todas as filiais);20/02/2027;3;50,0;2009,04;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMAVULPPTZ41;(Todas as filiais);08/03/2027;3;46,0;1857,08;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMAVULPPTZ41;(Todas as filiais);22/03/2027;4;46,0;1846,59;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMAVULPPTZ41;(Todas as filiais);06/04/2027;4;45,0;1808,86;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCSCZZZM;(Todas as filiais);29/12/2026;1;8,0;243,18;🔴 Prioritário (até 30 dias);A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCSCZZZM;(Todas as filiais);13/01/2027;1;8,0;242,11;🔴 Prioritário (até 30 dias);A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCSCZZZM;(Todas as filiais);29/01/2027;2;9,0;256,47;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCSCZZZM;(Todas as filiais);13/02/2027;2;8,0;241,66;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCSCZZZM;(Todas as filiais);01/03/2027;3;9,0;256,32;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCSCZZZM;(Todas as filiais);16/03/2027;3;8,0;241,3;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCSCZZZM;(Todas as filiais);01/04/2027;4;9,0;256,22;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCSCZZZM;(Todas as filiais);17/04/2027;4;9,0;257,08;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+1EUFVBCMCCCZZGG;(Todas as filiais);22/12/2026;1;122,0;4238,41;🚨 Urgente (até 7 dias);A;ProteMax Comercial;15,0;24,3
+1EUFVBCMCCCZZGG;(Todas as filiais);06/01/2027;1;42,0;1450,3;🔴 Prioritário (até 30 dias);A;ProteMax Comercial;15,0;24,3
+1EUFVBCMCCCZZGG;(Todas as filiais);21/01/2027;2;51,0;1752,88;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMCCCZZGG;(Todas as filiais);06/02/2027;2;47,0;1641,91;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMCCCZZGG;(Todas as filiais);20/02/2027;3;61,0;2126,49;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMCCCZZGG;(Todas as filiais);07/03/2027;3;50,0;1742,18;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMCCCZZGG;(Todas as filiais);23/03/2027;4;51,0;1774,95;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+1EUFVBCMCCCZZGG;(Todas as filiais);08/04/2027;4;53,0;1832,67;🟡 Planejado;A;ProteMax Comercial;15,0;24,3
+0EUFVBMLFRCZCZG;(Todas as filiais);22/12/2026;1;150,0;4041,11;🚨 Urgente (até 7 dias);A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZCZG;(Todas as filiais);07/01/2027;1;73,0;1975,19;🔴 Prioritário (até 30 dias);A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZCZG;(Todas as filiais);22/01/2027;2;74,0;1993,2;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZCZG;(Todas as filiais);07/02/2027;2;75,0;2017,1;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZCZG;(Todas as filiais);22/02/2027;3;76,0;2034,39;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZCZG;(Todas as filiais);10/03/2027;3;77,0;2058,8;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZCZG;(Todas as filiais);25/03/2027;4;77,0;2075,36;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZCZG;(Todas as filiais);10/04/2027;4;78,0;2100,3;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFVBMLFRCZLZM;(Todas as filiais);22/12/2026;1;217,0;6272,43;🚨 Urgente (até 7 dias);A;SafetyPro Distribuidora;15,0;24,3
+0EUFVBMLFRCZLZM;(Todas as filiais);07/01/2027;1;74,0;2152,29;🔴 Prioritário (até 30 dias);A;SafetyPro Distribuidora;15,0;24,3
+0EUFVBMLFRCZLZM;(Todas as filiais);21/01/2027;2;72,0;2084,21;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EUFVBMLFRCZLZM;(Todas as filiais);06/02/2027;2;77,0;2214,12;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EUFVBMLFRCZLZM;(Todas as filiais);20/02/2027;3;74,0;2137,32;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EUFVBMLFRCZLZM;(Todas as filiais);08/03/2027;3;79,0;2275,65;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EUFVBMLFRCZLZM;(Todas as filiais);23/03/2027;4;81,0;2336,19;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EUFVBMLFRCZLZM;(Todas as filiais);08/04/2027;4;81,0;2336,86;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EUFSBSILKCZBCA;(Todas as filiais);19/01/2027;1;74,0;949,42;🔴 Prioritário (até 30 dias);A;EquipSeg Industrial;15,0;24,3
+0EUFSBSILKCZBCA;(Todas as filiais);08/02/2027;2;68,0;868,92;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFSBSILKCZBCA;(Todas as filiais);23/02/2027;3;70,0;890,96;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFSBSILKCZBCA;(Todas as filiais);10/03/2027;3;66,0;842,52;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFSBSILKCZBCA;(Todas as filiais);26/03/2027;4;69,0;878,92;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EUFSBSILKCZBCA;(Todas as filiais);11/04/2027;4;70,0;892,37;🟡 Planejado;A;EquipSeg Industrial;15,0;24,3
+0EBTMANOBKMRZ40;(Todas as filiais);01/02/2027;2;5,0;493,18;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMANOBKMRZ40;(Todas as filiais);17/02/2027;2;5,0;513,52;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMANOBKMRZ40;(Todas as filiais);04/03/2027;3;5,0;488,21;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMANOBKMRZ40;(Todas as filiais);20/03/2027;3;5,0;515,3;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMANOBKMRZ40;(Todas as filiais);04/04/2027;4;5,0;483,57;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0EBTMANOBKMRZ40;(Todas as filiais);20/04/2027;4;5,0;515,42;🟡 Planejado;A;SafetyPro Distribuidora;15,0;24,3
+0CGRMLVICTPT004;(Todas as filiais);01/02/2027;2;187,0;994,41;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CGRMLVICTPT004;(Todas as filiais);16/02/2027;2;177,0;938,06;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CGRMLVICTPT004;(Todas as filiais);03/03/2027;3;177,0;938,06;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CGRMLVICTPT004;(Todas as filiais);18/03/2027;3;177,0;938,06;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CGRMLVICTPT004;(Todas as filiais);02/04/2027;4;177,0;938,06;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3
+0CGRMLVICTPT004;(Todas as filiais);17/04/2027;4;177,0;938,06;🟡 Planejado;A;CimentoForte Distribuidora;15,0;24,3

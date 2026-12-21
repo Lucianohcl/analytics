@@ -4482,6 +4482,50 @@ def path_calendario_compras(cid,filial=None): return os.path.join(PASTA,f"{gid(c
 def path_morto_compras(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_morto_compras__{_sufixo_filial_compras(filial)}.csv")
 def path_resultado_ml(cid): return os.path.join(PASTA,f"{gid(cid)}_resultado_ml.csv")
 
+def path_estoque_classe(cid,filial=None): return os.path.join(PASTA,f"{gid(cid)}_estoque_classe__{_sufixo_filial_compras(filial)}.csv")
+
+def resumo_estoque_classe(est,df_class,prods_motor):
+    """Estoque (a custo) de TODOS os produtos do escopo, por Curva ABC (SV = sem venda no recorte), e quanto disso está nos produtos que o Motor calculou."""
+    _cols=["Classe","Produtos","Capital","ProdutosMotor","CapitalMotor"]
+    try:
+        if est is None or len(est)==0: return pd.DataFrame(columns=_cols)
+        d=est[["Produto","EstoqueAtual","CustoUnitario"]].copy()
+        d["Produto"]=d["Produto"].astype(str)
+        d["_q"]=pd.to_numeric(d["EstoqueAtual"],errors="coerce").fillna(0)
+        d["Capital"]=d["_q"]*pd.to_numeric(d["CustoUnitario"],errors="coerce").fillna(0)
+        d=d[d["_q"]>0]
+        if d.empty: return pd.DataFrame(columns=_cols)
+        mp=dict(zip(df_class["Produto"].astype(str),df_class["classe_abc"]))
+        d["Classe"]=d["Produto"].map(mp).fillna("SV")
+        d["_m"]=d["Produto"].isin(set(str(p) for p in prods_motor))
+        g=d.groupby("Classe").agg(Produtos=("Produto","nunique"),Capital=("Capital","sum")).reset_index()
+        gm=d[d["_m"]].groupby("Classe").agg(ProdutosMotor=("Produto","nunique"),CapitalMotor=("Capital","sum")).reset_index()
+        g=g.merge(gm,on="Classe",how="left").fillna({"ProdutosMotor":0,"CapitalMotor":0})
+        _ord={"A":0,"B":1,"C":2,"D":3,"E":4,"SV":5}
+        return g.sort_values("Classe",key=lambda x:x.map(_ord).fillna(9)).reset_index(drop=True)[_cols]
+    except Exception:
+        return pd.DataFrame(columns=_cols)
+
+def save_estoque_classe(cid,df,filial=None):
+    p=path_estoque_classe(cid,filial)
+    try:
+        if df is None or len(df)==0:
+            if os.path.exists(p): os.remove(p)
+            return
+        df.to_csv(p,sep=";",decimal=",",index=False,encoding="utf-8-sig")
+    except Exception:
+        pass
+
+def load_estoque_classe(cid,filial=None):
+    try:
+        p=path_estoque_classe(cid,filial)
+        if cid and os.path.exists(p):
+            d=pd.read_csv(p,sep=";",decimal=",",encoding="utf-8-sig",dtype={"Classe":str})
+            return d if not d.empty else None
+    except Exception:
+        pass
+    return None
+
 def _path_antigo_com_fallback(p_novo,p_antigo,filial):
     if os.path.exists(p_novo): return p_novo
     if (not filial or filial=="(Todas as filiais)") and os.path.exists(p_antigo): return p_antigo
@@ -24403,6 +24447,7 @@ Passe o mouse no título de cada coluna da tabela para ver o que ela significa.
             # esse cálculo ainda não tinha rodado, então o arquivo salvo ficava com dado velho/vazio
             if st.session_state.cid:
                 save_resultado_compras(st.session_state.cid,None,None,df_morto,st.session_state.get("compras_filial_sel"))
+                save_estoque_classe(st.session_state.cid,resumo_estoque_classe(_est_parado,df_class,(df_res_compras["Produto"].astype(str).unique() if (df_res_compras is not None and not df_res_compras.empty and "Produto" in df_res_compras.columns) else [])),st.session_state.get("compras_filial_sel"))
             # Visão consolidada: grava também o Capital Parado de CADA filial (o Dashboard lê um arquivo por filial);
             # sem isso, só a visão "Todas as filiais" teria o número novo.
             if filial_sel_compras=="(Todas as filiais)" and _col_fil_est_atual and st.session_state.cid:
@@ -27263,13 +27308,23 @@ elif pg=="gestao_estoque":
     st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
 
     # ── LINHA 2: ABC + GIRO/CAPITAL POR CLASSE + RADAR + COBERTURA ─────
+    _n_mot_ge=len(df_res)
+    _ec_ge=load_estoque_classe(st.session_state.cid,filial_sel_ge) if st.session_state.cid else None
+    if _ec_ge is not None and float(_ec_ge["Capital"].sum())<=0: _ec_ge=None
+    if _ec_ge is not None:
+        st.markdown(f'<div class="al-i">ℹ️ <b>O que este painel mostra:</b> a <b>Curva ABC</b> e o <b>Capital por classe</b> mostram o estoque de <b>todos os {int(_ec_ge["Produtos"].sum())} produto(s) do escopo</b> ({fv(float(_ec_ge["Capital"].sum()))}); a classe SV é produto com estoque e sem venda no recorte. O <b>giro</b>, os cartões e o radar vêm só dos <b>{_n_mot_ge} produto(s) que o Motor calculou</b> ({fv(val_estoque)}); os demais (sem previsão, histórico curto ou WAPE acima de 50%) entram se você os enviar ao Motor ou definir Mín/Máx manual.</div>',unsafe_allow_html=True)
+    else:
+        st.markdown(f'<div class="al-i">ℹ️ <b>O que este painel mostra:</b> curva, giro, capital e radar vêm só dos <b>{_n_mot_ge} produto(s) que o Motor de Compras calculou</b> ({fv(val_estoque)}). Os demais produtos do escopo não entram nesses números. Rode o Motor de Compras de novo para ver a Curva ABC do estoque inteiro do escopo.</div>',unsafe_allow_html=True)
     g1,g2,g3=st.columns([1,1.1,1])
 
     with g1:
         st.markdown('<div class="ge-sec">🔵 Curva ABC</div>', unsafe_allow_html=True)
         if "Classe" in df_res.columns and "EstoqueAtual" in df_res.columns and "CustoUnitario" in df_res.columns:
             df_res["_CapitalClasse"]=df_res["EstoqueAtual"]*df_res["CustoUnitario"]
-            abc=df_res.groupby("Classe")["_CapitalClasse"].sum().reset_index()
+            if _ec_ge is not None:
+                abc=_ec_ge[["Classe","Capital"]].copy()
+            else:
+                abc=df_res.groupby("Classe")["_CapitalClasse"].sum().reset_index()
             abc.columns=["Classe","Capital"]
             abc["Pct"]=abc["Capital"]/abc["Capital"].sum()*100 if abc["Capital"].sum()>0 else 0
             mapa_cores_classe={"A":"#F0A500","B":"#14243B","C":"#6b7280","D":"#9ca3af","E":"#d1d5db","SV":"#DC2626"}
@@ -27298,6 +27353,8 @@ elif pg=="gestao_estoque":
             gc_giro=df_res.groupby("Classe").apply(_giro_pond_ge).reset_index()
             gc_giro.columns=["Classe","GiroAno"]
             gc=gc.merge(gc_giro,on="Classe")
+            if _ec_ge is not None:
+                gc=_ec_ge[["Classe","Capital"]].merge(gc[["Classe","GiroAno"]],on="Classe",how="left")
             gc=gc.sort_values("Capital",ascending=False)
             fig_gc=go.Figure()
             fig_gc.add_trace(go.Bar(
