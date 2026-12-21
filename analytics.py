@@ -6600,12 +6600,12 @@ def ui_minmax_unidades(df_res,df_est):
     _ed=st.data_editor(_disp,hide_index=True,use_container_width=True,height=min(520,45+35*max(1,len(v))),
         key=f"mmun_ed_{st.session_state['mmun_ver']}_{abs(hash((_busca,_modo)))}",
         disabled=["Produto","Situação","Estoque atual","Demanda prev./mês (un)","Mín sugerido (un)","Máx sugerido (un)","Un. por caixa","Mín sugerido (cx)","Máx sugerido (cx)","Classe","Mín (dias)","Máx (dias)","Como foi calculado"],column_config=_cfg_cols,
-        column_order=["Produto","Classe","Estoque atual","Situação","Demanda prev./mês (un)","Mín (dias)","Máx (dias)","Mín sugerido (un)","Máx sugerido (un)"]+(["Un. por caixa","Mín sugerido (cx)","Máx sugerido (cx)"] if _tem_cx else [])+["Mín manual (un)","Máx manual (un)"]+(["Mín manual (cx)","Máx manual (cx)"] if _tem_cx else [])+["Como foi calculado"])
+        column_order=["Produto","Classe","Estoque atual","Situação","Demanda prev./mês (un)","Mín (dias)","Máx (dias)","Mín sugerido (un)","Máx sugerido (un)","Un. por caixa","Mín sugerido (cx)","Máx sugerido (cx)","Mín manual (un)","Máx manual (un)","Mín manual (cx)","Máx manual (cx)"])
     _tx=lambda c:_ed[c].fillna("").astype(str).str.strip().replace({"None":"","nan":""}).str.replace(",",".",regex=False)
     _t_mn=_tx("Mín manual (un)"); _t_mx=_tx("Máx manual (un)")
     _mn=pd.to_numeric(_t_mn.replace({"":np.nan}),errors="coerce"); _mx=pd.to_numeric(_t_mx.replace({"":np.nan}),errors="coerce")
     _cx_ruim=_cx_sem=_cx_conf=pd.Series(False,index=_ed.index)
-    if _tem_cx:
+    if "Mín manual (cx)" in _ed.columns:
         _um_v=pd.to_numeric(v["Un. por caixa"],errors="coerce")
         _txc=lambda c:_ed[c].fillna("").astype(str).str.strip().replace({"None":"","nan":""}).str.replace(",",".",regex=False)
         _t_cmn=_txc("Mín manual (cx)"); _t_cmx=_txc("Máx manual (cx)")
