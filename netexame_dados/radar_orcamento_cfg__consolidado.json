@@ -1,1 +1,1 @@
-{"ativo": false, "modo": "total", "valor": 250000.0, "valor_t": 250000.0, "valor_m": 83333.0, "meses": 6, "cal": false}
+{"ativo": false, "modo": "mensal", "valor": 83333.0, "valor_t": 250000.0, "valor_m": 83333.0, "meses": 6, "cal": false}
