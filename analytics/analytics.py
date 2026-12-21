@@ -6516,7 +6516,7 @@ def ui_minmax_unidades(df_res,df_est):
     _mp_cx,_mf_cx=mapa_lote_compras(cid)
     _forn_cx=df_est.assign(Produto=df_est["Produto"].astype(str)).drop_duplicates("Produto").set_index("Produto")["Fornecedor"] if "Fornecedor" in df_est.columns else pd.Series(dtype=object)
     def _um_cx(p):
-        if p in _mp_cx and _mp_cx[p][1]>1: return _mp_cx[p][1]
+        if p in _mp_cx: return _mp_cx[p][1] if _mp_cx[p][1]>1 else np.nan   # o cadastro do produto vale mais que o do fornecedor (igual ao calendário)
         _f=str(_forn_cx.get(p,"")).strip().casefold()
         if _f in _mf_cx and _mf_cx[_f][1]>1: return _mf_cx[_f][1]
         return np.nan
