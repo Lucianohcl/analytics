@@ -5016,7 +5016,7 @@ def caixas_do_calendario(cid,filial,df_cal):
     try:
         if df_cal is None or df_cal.empty: return None
         _vazio=pd.Series(np.nan,index=df_cal.index)   # a coluna aparece sempre; fica vazia até cadastrar e ligar o botão
-        if not cid or not filial or filial=="(Todas as filiais)": return _vazio
+        if not filial_cfg_ok(cid,filial): return _vazio
         if not load_motor_opc(cid,filial).get("lote"): return _vazio
         mp,mf=mapa_lote_compras(cid)
         if not mp and not mf: return _vazio
@@ -5355,7 +5355,7 @@ def ui_congelamento():
     cid=st.session_state.get("cid"); filial=st.session_state.get("compras_filial_sel")
     with st.expander("🧊 Congelamento de compras — travar o que já está planejado"):
         st.caption("Por padrão nada é congelado. Ao congelar, a próxima compra do produto, se cair dentro dos dias escolhidos, fica travada (data e quantidade). Se o Motor passar a sugerir outra coisa, aparece aqui como mudança pendente para você aceitar ou manter.")
-        if not cid or not filial or filial=="(Todas as filiais)":
+        if not filial_cfg_ok(cid,filial):
             st.info("ℹ️ Escolha uma filial específica (não 'Todas as filiais') para usar o congelamento.")
             return
         dr_,dc_,_dm=load_resultado_compras(cid,filial)
@@ -6512,6 +6512,20 @@ def ui_minmax_unidades(df_res,df_est):
         base.loc[_m_alto,_c_alto]=np.nan
     base["Mín manual (un)"]=base["Produto"].map(lambda p:_man[p][0] if p in _man else np.nan)
     base["Máx manual (un)"]=base["Produto"].map(lambda p:_man[p][1] if p in _man else np.nan)
+    # Caixas: as unidades por caixa vêm do cadastro de lote (Opções do Motor). Produto sem caixa cadastrada fica só em unidades.
+    _mp_cx,_mf_cx=mapa_lote_compras(cid)
+    _forn_cx=df_est.assign(Produto=df_est["Produto"].astype(str)).drop_duplicates("Produto").set_index("Produto")["Fornecedor"] if "Fornecedor" in df_est.columns else pd.Series(dtype=object)
+    def _um_cx(p):
+        if p in _mp_cx and _mp_cx[p][1]>1: return _mp_cx[p][1]
+        _f=str(_forn_cx.get(p,"")).strip().casefold()
+        if _f in _mf_cx and _mf_cx[_f][1]>1: return _mf_cx[_f][1]
+        return np.nan
+    base["Un. por caixa"]=base["Produto"].map(_um_cx).astype(float)
+    _tem_cx=bool(base["Un. por caixa"].notna().any())
+    base["Mín sugerido (cx)"]=np.ceil(base["Mín sugerido (un)"]/base["Un. por caixa"])
+    base["Máx sugerido (cx)"]=np.ceil(base["Máx sugerido (un)"]/base["Un. por caixa"])
+    base["Mín manual (cx)"]=(base["Mín manual (un)"]/base["Un. por caixa"]).round(1)
+    base["Máx manual (cx)"]=(base["Máx manual (un)"]/base["Un. por caixa"]).round(1)
     # Informativas: a curva do produto e os dias de Mín/Máx que ela define (em branco quando o produto tem Mín/Máx manual ou WAPE alto)
     base["Classe"]=_col("Classe").fillna("").astype(str)
     base["Mín (dias)"]=pd.to_numeric(_col("MinDias"),errors="coerce").where(~_is_man)
@@ -6554,6 +6568,8 @@ def ui_minmax_unidades(df_res,df_est):
     _busca=c1.text_input("🔎 Buscar produto",key="mmun_busca",placeholder="Digite parte do código ou nome")
     _modo=c2.selectbox("Mostrar",["Todos","Só com Mín/Máx manual","Só sem previsão","Só histórico curto","Só WAPE maior que 50%"],key="mmun_modo")
     c3.metric("Com manual",len(_man))
+    if _tem_cx: st.caption("📦 Produtos com caixa cadastrada também mostram o Mín/Máx em caixas (arredondado para cima). Você pode digitar o manual em unidades OU em caixas: ao salvar, o sistema converte para unidades, que é como o Motor trabalha. Produto sem caixa cadastrada fica só em unidades.")
+    else: st.caption("📦 Para ver e digitar o Mín/Máx também em caixas, cadastre quantos vêm por caixa em Compras → Resultado → Opções do Motor → Cadastro de lote mínimo e múltiplo de embalagem.")
     v=base
     if _busca: v=v[v["Produto"].str.upper().str.contains(_busca.strip().upper(),na=False,regex=False)]
     if _modo=="Só com Mín/Máx manual": v=v[v["Produto"].isin(list(_man.keys()))]
@@ -6568,26 +6584,49 @@ def ui_minmax_unidades(df_res,df_est):
         _disp[_c_num]=_disp[_c_num].map(lambda x:"" if pd.isna(x) else f"{x:.0f}").astype(object)
     for _c_man in ["Mín manual (un)","Máx manual (un)"]:
         _disp[_c_man]=_disp[_c_man].map(lambda x:"" if pd.isna(x) else (f"{x:.0f}" if float(x)==int(float(x)) else f"{x}")).astype(object)
+    for _c_cx in ["Un. por caixa","Mín sugerido (cx)","Máx sugerido (cx)"]:
+        _disp[_c_cx]=_disp[_c_cx].map(lambda x:"" if pd.isna(x) else f"{x:.0f}").astype(object)
+    for _c_cxm in ["Mín manual (cx)","Máx manual (cx)"]:
+        _disp[_c_cxm]=_disp[_c_cxm].map(lambda x:"" if pd.isna(x) else (f"{x:.0f}" if float(x)==int(float(x)) else f"{x}")).astype(object)
     _cfg_cols={"Mín manual (un)":st.column_config.TextColumn("Mín manual (un)",help="Digite um número (unidades). Deixe em branco para usar o sugerido."),
                "Máx manual (un)":st.column_config.TextColumn("Máx manual (un)",help="Digite um número (unidades). Deixe em branco para usar o sugerido.")}
+    _cfg_cols["Mín manual (cx)"]=st.column_config.TextColumn("Mín manual (cx)",help="Digite em CAIXAS (só para produto com caixa cadastrada). O sistema converte para unidades ao salvar. Em cada produto use unidades OU caixas.")
+    _cfg_cols["Máx manual (cx)"]=st.column_config.TextColumn("Máx manual (cx)",help="Digite em CAIXAS (só para produto com caixa cadastrada). O sistema converte para unidades ao salvar. Em cada produto use unidades OU caixas.")
+    _cfg_cols["Un. por caixa"]=st.column_config.TextColumn("Un. por caixa",help="Quantas unidades vêm em cada caixa, do cadastro de lote e embalagem (Compras → Resultado → Opções do Motor). Em branco = produto sem caixa cadastrada.")
     _cfg_cols["Classe"]=st.column_config.TextColumn("Classe",help="Curva do produto. É ela que define os dias de Mín e Máx abaixo.")
     _cfg_cols["Mín (dias)"]=st.column_config.TextColumn("Mín (dias)",help="Dias de estoque em que a política da curva manda comprar. Vezes a demanda por dia dá o Mín sugerido em unidades. Em branco se o produto tem Mín/Máx manual ou ficou fora da previsão.")
     _cfg_cols["Máx (dias)"]=st.column_config.TextColumn("Máx (dias)",help="Dias de estoque até onde a compra repõe. Vezes a demanda por dia dá o Máx sugerido em unidades. Em branco se o produto tem Mín/Máx manual ou ficou fora da previsão.")
     _cfg_cols["Como foi calculado"]=st.column_config.TextColumn("Como foi calculado",help="A conta do Mín/Máx em dias deste produto: lead time + folga de segurança, ciclo e Máx. Aparece depois de rodar o Motor de Compras.",width="large")
     _ed=st.data_editor(_disp,hide_index=True,use_container_width=True,height=min(520,45+35*max(1,len(v))),
         key=f"mmun_ed_{st.session_state['mmun_ver']}_{abs(hash((_busca,_modo)))}",
-        disabled=["Produto","Situação","Estoque atual","Demanda prev./mês (un)","Mín sugerido (un)","Máx sugerido (un)","Classe","Mín (dias)","Máx (dias)","Como foi calculado"],column_config=_cfg_cols,
-        column_order=["Produto","Classe","Estoque atual","Situação","Demanda prev./mês (un)","Mín (dias)","Máx (dias)","Mín sugerido (un)","Máx sugerido (un)","Mín manual (un)","Máx manual (un)","Como foi calculado"])
+        disabled=["Produto","Situação","Estoque atual","Demanda prev./mês (un)","Mín sugerido (un)","Máx sugerido (un)","Un. por caixa","Mín sugerido (cx)","Máx sugerido (cx)","Classe","Mín (dias)","Máx (dias)","Como foi calculado"],column_config=_cfg_cols,
+        column_order=["Produto","Classe","Estoque atual","Situação","Demanda prev./mês (un)","Mín (dias)","Máx (dias)","Mín sugerido (un)","Máx sugerido (un)"]+(["Un. por caixa","Mín sugerido (cx)","Máx sugerido (cx)"] if _tem_cx else [])+["Mín manual (un)","Máx manual (un)"]+(["Mín manual (cx)","Máx manual (cx)"] if _tem_cx else [])+["Como foi calculado"])
     _tx=lambda c:_ed[c].fillna("").astype(str).str.strip().replace({"None":"","nan":""}).str.replace(",",".",regex=False)
     _t_mn=_tx("Mín manual (un)"); _t_mx=_tx("Máx manual (un)")
     _mn=pd.to_numeric(_t_mn.replace({"":np.nan}),errors="coerce"); _mx=pd.to_numeric(_t_mx.replace({"":np.nan}),errors="coerce")
+    _cx_ruim=_cx_sem=_cx_conf=pd.Series(False,index=_ed.index)
+    if _tem_cx:
+        _um_v=pd.to_numeric(v["Un. por caixa"],errors="coerce")
+        _txc=lambda c:_ed[c].fillna("").astype(str).str.strip().replace({"None":"","nan":""}).str.replace(",",".",regex=False)
+        _t_cmn=_txc("Mín manual (cx)"); _t_cmx=_txc("Máx manual (cx)")
+        _a_cmn=_t_cmn!=_disp["Mín manual (cx)"].astype(str); _a_cmx=_t_cmx!=_disp["Máx manual (cx)"].astype(str)
+        _a_un=(_t_mn!=_disp["Mín manual (un)"].astype(str))|(_t_mx!=_disp["Máx manual (un)"].astype(str))
+        _cmn=pd.to_numeric(_t_cmn.replace({"":np.nan}),errors="coerce"); _cmx=pd.to_numeric(_t_cmx.replace({"":np.nan}),errors="coerce")
+        _cx_ruim=(_a_cmn&(_t_cmn!="")&_cmn.isna())|(_a_cmx&(_t_cmx!="")&_cmx.isna())
+        _cx_sem=(_a_cmn|_a_cmx)&_um_v.isna()
+        _cx_conf=(_a_cmn|_a_cmx)&_a_un
+        _u_mn=_a_cmn&~_a_un&_um_v.notna()&~_cx_ruim; _u_mx=_a_cmx&~_a_un&_um_v.notna()&~_cx_ruim
+        _mn=_mn.where(~_u_mn,(_cmn*_um_v).round(0)); _mx=_mx.where(~_u_mx,(_cmx*_um_v).round(0))
+        _t_mn=_t_mn.mask(_u_mn,pd.Series(np.where(_mn.notna(),"x",""),index=_mn.index)); _t_mx=_t_mx.mask(_u_mx,pd.Series(np.where(_mx.notna(),"x",""),index=_mx.index))
     _texto_ruim=((_t_mn!="")&_mn.isna())|((_t_mx!="")&_mx.isna())
     _meio=(_mn.notna()!=_mx.notna())&~_texto_ruim
-    _inv=(_mn.notna()&_mx.notna()&(_mx<_mn))|(_mn<0)|(_mx<0)|_texto_ruim
+    _inv=(_mn.notna()&_mx.notna()&(_mx<_mn))|(_mn<0)|(_mx<0)|_texto_ruim|_cx_ruim
     if _meio.any(): st.markdown(f'<div class="al-w">⚠️ {int(_meio.sum())} produto(s) com só um dos campos preenchido. Preencha Mín e Máx, ou apague os dois.</div>',unsafe_allow_html=True)
     if _inv.any(): st.markdown(f'<div class="al-w">⚠️ {int(_inv.sum())} produto(s) com valor inválido (texto, negativo ou Máximo menor que o Mínimo). Corrija para poder salvar.</div>',unsafe_allow_html=True)
+    if _cx_sem.any(): st.markdown(f'<div class="al-w">⚠️ {int(_cx_sem.sum())} produto(s) com caixas digitadas, mas sem caixa cadastrada. Digite em unidades, ou cadastre quantos vêm por caixa.</div>',unsafe_allow_html=True)
+    if _cx_conf.any(): st.markdown(f'<div class="al-w">⚠️ {int(_cx_conf.sum())} produto(s) com unidades e caixas alteradas ao mesmo tempo. Altere só um dos dois.</div>',unsafe_allow_html=True)
     b1,b2,b3=st.columns(3)
-    _salvar=b1.button("💾 Salvar Mín/Máx manual",key="mmun_salvar",use_container_width=True,disabled=bool(_meio.any() or _inv.any()))
+    _salvar=b1.button("💾 Salvar Mín/Máx manual",key="mmun_salvar",use_container_width=True,disabled=bool(_meio.any() or _inv.any() or _cx_sem.any() or _cx_conf.any()))
     _copiar=b2.button("📋 Usar o sugerido como manual (itens exibidos)",key="mmun_copiar",use_container_width=True)
     _conf=b3.checkbox("Confirmo apagar todos os manuais desta filial",key="mmun_conf_limpar")
     _limpar=b3.button("🗑️ Limpar todos os manuais",key="mmun_limpar",use_container_width=True,disabled=not _conf)
@@ -26824,7 +26863,7 @@ elif pg=="gestao_estoque":
             df_morto_gs=None
 
     if df_res is None or df_res.empty:
-        st.markdown('<div class="al-w">⚠️ Rode o <b>Motor de Compras</b> primeiro para essa filial, para popular este painel.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="al-w">⚠️ Rode o <b>Motor de Compras</b> primeiro'+(' para essa filial' if _col_fil_ge else '')+', para popular este painel.</div>', unsafe_allow_html=True)
         st.stop()
 
     def fv(v):
@@ -27091,7 +27130,7 @@ elif pg=="gestao_estoque":
     _cap_status = ("⚪ Não calculado — rode o Motor de Compras" if df_morto_gs is None else ("🟢 Sem capital parado" if cap_parado==0 else "🔴 Capital imobilizado"))
     _cap_cor = "#059669" if cap_parado==0 else "#DC2626"
     if df_morto_gs is None:
-        _cap_status="⚪ Não calculado — abra o Compras em Todas as filiais"; _cap_cor="#6B7280"
+        _cap_status=("⚪ Não calculado — abra o Compras em Todas as filiais" if _col_fil_ge else "⚪ Não calculado — rode o Motor de Compras"); _cap_cor="#6B7280"
     k5.markdown(f'''<div class="ge-kpi-box" title="{TT_CAPITAL_PARADO}" style="cursor:help">
         <div style="font-size:16px;margin-bottom:3px"></div>
         <div class="ge-kpi-lbl">Capital Parado</div>
@@ -27114,7 +27153,7 @@ elif pg=="gestao_estoque":
         <div class="ge-kpi-lbl">Erro Médio</div>
         <div class="ge-kpi-val">{f"{mape_ml:.1f}%" if mape_ml else "—"}</div>
         <div class="ge-kpi-sub nt">precisão: {f"{_precisao:.1f}%" if _precisao else "—"}</div>
-        {_hc_linha}
+        {_hc_linha}<span></span>
         <div class="ge-kpi-sub" style="color:{_ml_cor};font-size:.62rem">{_ml_status if mape_ml else "sem dados"}</div>
     </div>''', unsafe_allow_html=True)
 
@@ -27148,7 +27187,7 @@ elif pg=="gestao_estoque":
         <div class="ge-kpi-lbl">Lead Time Padrão</div>
         <div class="ge-kpi-val">{_lt_global:.0f} dias</div>
         <div class="ge-kpi-sub nt" title="{_lt_exc_tip}">{_lt_exc_txt}</div>
-        {f'<div class="ge-kpi-sub nt">{_fg_txt}</div>' if _fg_txt else ''}
+        {f'<div class="ge-kpi-sub nt">{_fg_txt}</div>' if _fg_txt else ''}<span></span>
         <div class="ge-kpi-sub" style="color:{_lt_cor};font-size:.62rem">{_lt_status}</div>
     </div>''', unsafe_allow_html=True)
 
@@ -27454,9 +27493,9 @@ elif pg=="gestao_estoque":
         # misturar escopos fazia o card mostrar números de todas as filiais dentro
         # do painel de uma filial só.
         _gmroi_ge=load_gmroi_snap(st.session_state.cid,filial_sel_ge)
-    _escopo_ge_txt="todas as filiais" if (not filial_sel_ge or filial_sel_ge=="(Todas as filiais)") else f"filial {filial_sel_ge}"
+    _escopo_ge_txt=("todas as filiais" if _col_fil_ge else "a empresa") if (not filial_sel_ge or filial_sel_ge=="(Todas as filiais)") else f"filial {filial_sel_ge}"
     if st.session_state.cid and (_gmroi_ge is None or _gmroi_ge.empty):
-        st.caption(f"💰 GMROI ainda não calculado para {_escopo_ge_txt}. Rode em 📐 Pareto & GMROI (Visão por Produto) com esta filial selecionada.")
+        st.caption(f"💰 GMROI ainda não calculado para {_escopo_ge_txt}. Rode em 📐 Pareto & GMROI (Visão por Produto)"+(" com esta filial selecionada." if _col_fil_ge else "."))
     if _gmroi_ge is not None and not _gmroi_ge.empty and "Quadrante" in _gmroi_ge.columns:
         st.markdown(f'<div class="ge-sec">💰 GMROI — Capital que não está rendendo ({_escopo_ge_txt})</div>', unsafe_allow_html=True)
         _esc_snap_txt=str(_gmroi_ge["EscopoGMROI"].iloc[0]) if "EscopoGMROI" in _gmroi_ge.columns else "escopo não registrado (recalcule em Pareto & GMROI)"
