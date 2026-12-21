@@ -17,3 +17,4 @@
 {"timestamp": "2026-12-21T11:33:03.565506", "tipo": "ok", "acao": "'RADAR' aberto"}
 {"timestamp": "2026-12-21T16:43:38.574414", "tipo": "w", "acao": "Lead time/folga (consolidado) alterado: folga_global, folga_fornecedor, ultimo_nivel"}
 {"timestamp": "2026-12-21T16:46:06.359636", "tipo": "w", "acao": "Lead time/folga (consolidado) alterado: produto"}
+{"timestamp": "2026-12-21T16:47:50.880407", "tipo": "ok", "acao": "Motor de Compras: 60 produtos calculados"}
