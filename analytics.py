@@ -5248,7 +5248,7 @@ def aplicar_congelamento(cid,filial,df_res,df_cal):
         trav=load_plano_travado(cid,filial)
         novo_trav={}; travados={}; pend=[]
         def _dias(p,r):
-            for tp,v in (("Produto",p),("Categoria",cat.get(p,"")),("Classe",r.get("Classe","")),("Fornecedor",r.get("Fornecedor",""))):
+            for tp,v in (("Produto",p),("Categoria",cat.get(p,"")),("Classe",r.get("Classe","")),("Fornecedor",r.get("Fornecedor","")),("Todos","todos os produtos")):
                 k=(tp,str(v).strip().casefold())
                 if k in rd: return rd[k]
             return 0
@@ -5398,7 +5398,7 @@ def ui_congelamento():
     """Painel de congelamento de compras: regras por Produto/Classe/Categoria/Fornecedor e mudanças pendentes."""
     cid=st.session_state.get("cid"); filial=st.session_state.get("compras_filial_sel")
     with st.expander("🧊 Congelamento de compras — travar o que já está planejado"):
-        st.caption("Por padrão nada é congelado. Ao congelar, a próxima compra do produto, se cair dentro dos dias escolhidos, fica travada (data e quantidade). Se o Motor passar a sugerir outra coisa, aparece aqui como mudança pendente para você aceitar ou manter.")
+        st.caption("Por padrão nada é congelado. **O que é:** o congelamento trava a **próxima compra** de cada produto (a primeira do calendário), com a data e a quantidade que estão hoje. As compras seguintes do mesmo produto continuam seguindo o Motor. **Dias:** só trava se essa próxima compra cair dentro dos próximos N dias, contados a partir de hoje (máximo 90). Compra mais distante que isso não é travada. **Congelar por:** escolha um produto, uma classe, uma categoria, um fornecedor ou **Todos** (todos os produtos do calendário); a regra mais específica vale mais. Se o Motor passar a sugerir outra coisa para uma compra travada, aparece aqui como mudança pendente para você aceitar ou manter.")
         if not filial_cfg_ok(cid,filial):
             st.info("ℹ️ Escolha uma filial específica (não 'Todas as filiais') para usar o congelamento.")
             return
@@ -5410,10 +5410,11 @@ def ui_congelamento():
         if not _cong_on: st.markdown('<div class="al-w">⚠️ Congelamento desligado: as regras ficam guardadas, mas só valem quando você liga "🧊 Aplicar congelamento" nas Opções do Motor, no Calendário de Compras (logo acima).</div>',unsafe_allow_html=True)
         regras=load_cong_regras(cid,filial)
         cat_map=mapa_cat_cong()
-        tipos=["Produto","Classe","Categoria","Fornecedor"]
+        tipos=["Produto","Classe","Categoria","Fornecedor","Todos"]
         c1,c2,c3,c4=st.columns([1.2,2,1,1])
         tp=c1.selectbox("Congelar por",tipos,key="cg_tp")
-        if tp=="Produto": ops=sorted(dr_["Produto"].astype(str).unique())
+        if tp=="Todos": ops=["Todos os produtos"]
+        elif tp=="Produto": ops=sorted(dr_["Produto"].astype(str).unique())
         elif tp=="Classe": ops=sorted(dr_["Classe"].dropna().astype(str).unique()) if "Classe" in dr_.columns else []
         elif tp=="Fornecedor": ops=sorted([x for x in dr_["Fornecedor"].dropna().astype(str).unique() if x.strip()]) if "Fornecedor" in dr_.columns else []
         else: ops=sorted(set(cat_map.get(str(p),"") for p in dr_["Produto"].astype(str))-{""})
@@ -5422,7 +5423,7 @@ def ui_congelamento():
             val=None
         else:
             val=c2.selectbox(tp,ops,key=f"cg_val_{tp}")   # o nome do campo acompanha o que foi escolhido em «Congelar por»
-        dias=c3.number_input("Dias",min_value=1,max_value=90,value=7,step=1,key="cg_dias")
+        dias=c3.number_input("Dias",min_value=1,max_value=90,value=7,step=1,key="cg_dias",help="Trava a próxima compra de cada produto só se ela cair dentro desses dias, contados a partir de hoje. Máximo 90.")
         c4.write(""); c4.write("")
         if c4.button("🧊 Congelar",key="cg_add",use_container_width=True) and val:
             r2=regras[~((regras["Tipo"]==tp)&(regras["Valor"].astype(str).str.casefold()==str(val).casefold()))]
@@ -5431,7 +5432,7 @@ def ui_congelamento():
         if regras.empty:
             st.markdown('<div class="al-i">ℹ️ Nenhum congelamento ativo. Tudo segue o que o Motor sugerir.</div>',unsafe_allow_html=True)
         else:
-            st.markdown("**Regras ativas** (se houver mais de uma para o mesmo produto, vale a mais específica: Produto > Categoria > Classe > Fornecedor)")
+            st.markdown("**Regras ativas** (se houver mais de uma para o mesmo produto, vale a mais específica: Produto > Categoria > Classe > Fornecedor > Todos)")
             for i,r in regras.reset_index(drop=True).iterrows():
                 a,b=st.columns([5,1])
                 a.write(f"🧊 {r['Tipo']}: **{r['Valor']}** — {int(r['Dias'])} dias")
