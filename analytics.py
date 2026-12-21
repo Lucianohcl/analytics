@@ -8391,10 +8391,11 @@ def addlog(t,tp="ok"):
     completo — não é só hora:minuto como o log de sessão, é data e hora
     exatas, pra rastreabilidade real."""
     i={"ok":"✅","w":"⚠️","e":"❌","i":"ℹ️"}.get(tp,"•")
-    st.session_state.log.insert(0,f"{datetime.now().strftime('%H:%M')} {i} {t}")
+    from datetime import timedelta; _agora_br=datetime.utcnow()-timedelta(hours=3)   # horário de Brasília (o servidor da nuvem roda em UTC)
+    st.session_state.log.insert(0,f"{_agora_br.strftime('%H:%M')} {i} {t}")
     try:
         if st.session_state.get("cid"):
-            _entrada_audit={"timestamp":datetime.now().isoformat(),"tipo":tp,"acao":t}
+            _entrada_audit={"timestamp":_agora_br.isoformat(),"tipo":tp,"acao":t}
             with open(path_auditoria(st.session_state.cid),"a",encoding="utf-8") as f:
                 f.write(json.dumps(_entrada_audit,ensure_ascii=False)+"\n")
     except Exception:
