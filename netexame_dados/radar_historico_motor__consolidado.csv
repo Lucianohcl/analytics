@@ -1,61 +1,61 @@
 ﻿Data;Hora;Filial;Produto;Classe;Fornecedor;EstoqueAtual;DemandaPrevMes;MinDias;MaxDias;LeadTimeDias;Status;QtdSugerida;ValorSugerido;ModeloUsado;MinUn;MaxUn;OrigemMinMax;CustoUnitario;FolgaAtrasoDias;PedidoAbertoUn;PrimeiraCompraData;PrimeiraCompraQtd
-2026-12-21;20:06;;1CMGRF0312PTC68;A;CimentoForte Distribuidora;814,0;4,8;36,0;51,0;15,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;Sugerido;1969,98;0,0;0,0;;
-2026-12-21;20:06;;1CTBEP5575ZZ300;A;CimentoForte Distribuidora;112,0;70,3;35,0;50,0;15,0;🟢 OK;0,0;0,0;ARIMA;;;Sugerido;510,59;0,0;0,0;2027-01-03;36,0
-2026-12-21;20:06;;1CABTKRP03PTCAL;A;MixConcreto Insumos;495,0;610,9;23,0;38,0;15,0;🟢 OK;0,0;0,0;Holt;;;Sugerido;55,57;0,0;0,0;2026-12-23;320,0
-2026-12-21;20:06;;1CTBEP3265CZ300;A;MixConcreto Insumos;1016,0;107,8;29,0;44,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;147,84;0,0;0,0;;
-2026-12-21;20:06;;1CABTKRP04PTVIC;A;CimentoForte Distribuidora;238,0;241,8;28,0;43,0;15,0;🟢 OK;0,0;0,0;ARIMA;;;Sugerido;56,82;0,0;0,0;2026-12-23;125,0
-2026-12-21;20:06;;1EUFVBCBCRCZZZG;A;ProteMax Comercial;568,0;527,3;30,0;45,0;15,0;🟢 OK;0,0;0,0;SARIMAX;;;Sugerido;40,33;0,0;0,0;2026-12-24;276,0
-2026-12-21;20:06;;1EUFVBCBCRCZZZM;A;ProteMax Comercial;595,0;452,2;29,0;44,0;15,0;🟢 OK;0,0;0,0;Holt;;;Sugerido;40,33;0,0;0,0;2027-01-01;234,0
-2026-12-21;20:06;;1EUFVBCBSRCZZZM;A;SafetyPro Distribuidora;172,0;70,5;30,0;45,0;15,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;Sugerido;37,83;0,0;0,0;2027-02-03;37,0
-2026-12-21;20:06;;0ELVDKNISPAZZZG;A;ProteMax Comercial;553,0;374,2;43,0;58,0;15,0;🟢 OK;0,0;0,0;ARIMA;;;Sugerido;19,0;0,0;0,0;2026-12-23;195,0
-2026-12-21;20:06;;1EUFVBCBSRCZZZG;A;EquipSeg Industrial;357,0;106,4;31,0;46,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;37,83;0,0;0,0;2027-03-01;54,0
-2026-12-21;20:06;;0ELVZZVQTAZZP07;A;EquipSeg Industrial;234,0;553,0;30,0;45,0;15,0;🚨 RUPTURA IMINENTE;595,0;5061,37;ARIMA;;;Sugerido;8,5;0,0;0,0;2026-12-22;614,0
-2026-12-21;20:06;;1EUFVBCBCRCZZGG;A;CimentoForte Distribuidora;209,0;349,0;33,0;48,0;15,0;🔴 Comprar agora;349,0;14231,29;SARIMAX;;;Sugerido;40,73;0,0;0,0;2026-12-22;361,0
-2026-12-21;20:06;;0CACEKPRFSZZ005;A;CimentoForte Distribuidora;1544,0;716,6;30,1;45,2;40,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;720,0;1080,0;Manual (unidades);9,13;0,0;0,0;2027-01-25;374,0
-2026-12-21;20:06;;1EUFVBCMLCCZZZG;A;ProteMax Comercial;366,0;207,5;30,0;45,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;36,63;0,0;0,0;2027-01-13;104,0
-2026-12-21;20:06;;1EUFVBCMLCCZZZM;A;SafetyPro Distribuidora;338,0;170,7;29,0;44,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;36,63;0,0;0,0;2027-01-21;89,0
-2026-12-21;20:06;;0CGRMLVICTPT005;A;CimentoForte Distribuidora;402,0;1099,1;25,0;40,0;15,0;🚨 RUPTURA IMINENTE;1063,0;7040,22;Holt;;;Sugerido;6,62;0,0;0,0;2026-12-22;1100,0
-2026-12-21;20:06;;0ELVVKPVCVVD36V;A;SafetyPro Distribuidora;784,0;361,8;28,0;43,0;15,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;Sugerido;12,83;0,0;0,0;2027-01-21;222,0
-2026-12-21;20:06;;1CABTKRP55CZVIC;A;MixConcreto Insumos;115,0;82,0;33,0;48,0;15,0;🟢 OK;0,0;0,0;ExponentialSmoothing;;;Sugerido;85,59;0,0;0,0;2026-12-31;43,0
-2026-12-21;20:06;;1EUFVBCBCRCZZZP;A;EquipSeg Industrial;250,0;149,1;28,0;43,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;40,33;0,0;0,0;2027-01-13;78,0
-2026-12-21;20:06;;0EBTMA7B9PPTE42;A;SafetyPro Distribuidora;42,0;95,1;39,0;54,0;15,0;🚨 RUPTURA IMINENTE;129,0;10262,66;ExponentialSmoothing;;;Sugerido;79,4;0,0;0,0;2026-12-22;132,0
-2026-12-21;20:06;;0EBTMA7B9PPTE41;A;SafetyPro Distribuidora;149,0;53,9;40,0;55,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;79,4;0,0;0,0;2027-01-21;56,0
-2026-12-21;20:06;;1EUFVBCBSRCZZGG;A;ProteMax Comercial;185,0;70,5;31,0;46,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;37,83;0,0;0,0;2027-02-07;36,0
-2026-12-21;20:06;;0EBTMA7B9PPTE40;A;SafetyPro Distribuidora;187,0;164,9;41,0;56,0;15,0;🔴 Comprar agora;121,0;9596,0;ExponentialSmoothing;;;Sugerido;79,4;0,0;0,0;2026-12-22;126,0
-2026-12-21;20:06;;0CGRMLCALIPT003;A;MixConcreto Insumos;2361,0;1085,7;23,0;38,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;4,25;0,0;0,0;2027-02-02;543,0
-2026-12-21;20:06;;0EPRALPFF2AZVZZ;A;SafetyPro Distribuidora;570,0;3066,4;29,0;44,0;15,0;🚨 RUPTURA IMINENTE;3927,0;3141,87;LightGBM (pooled);;;Sugerido;0,8;0,0;0,0;2026-12-22;4030,0
-2026-12-21;20:06;;1EUFVBCMLCCZZGG;A;EquipSeg Industrial;396,0;101,1;31,0;46,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;36,63;0,0;0,0;2027-03-07;60,0
-2026-12-21;20:06;;0ELVVKPVCVVD46V;A;SafetyPro Distribuidora;464,0;240,8;60,0;75,0;15,0;🔴 Comprar agora;138,0;1781,47;LightGBM (pooled);;;Sugerido;12,91;0,0;0,0;2026-12-22;146,0
-2026-12-21;20:06;;0EIMBCCCFOAMEXG;A;EquipSeg Industrial;253,0;151,6;43,0;58,0;15,0;🟢 OK;0,0;0,0;LightGBM (pooled);;;Sugerido;13,62;0,0;0,0;2026-12-29;81,0
-2026-12-21;20:06;;1CABTKFX55CZVIC;A;MixConcreto Insumos;65,0;48,6;36,0;51,0;15,0;🟢 OK;0,0;0,0;ARIMA;;;Sugerido;95,81;0,0;0,0;2026-12-26;26,0
-2026-12-21;20:06;;1EUFVBCBSRCZZZP;A;SafetyPro Distribuidora;89,0;50,6;30,0;45,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;35,83;0,0;0,0;2027-01-13;26,0
-2026-12-21;20:06;;1CCVZZ9005ZZ250;A;ConstruBase Materiais;34,0;17,7;30,0;45,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;196,72;0,0;0,0;2027-01-18;9,0
-2026-12-21;20:06;;1EUFVBCMLSCZZZG;A;ProteMax Comercial;149,0;44,6;33,0;48,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;35,03;0,0;0,0;2027-01-23;47,0
-2026-12-21;20:06;;1EUFVBCMCCCZZZG;A;SafetyPro Distribuidora;26,0;108,4;32,0;47,0;15,0;🚨 RUPTURA IMINENTE;144,0;5294,71;ARIMA;;;Sugerido;36,83;0,0;0,0;2026-12-22;147,0
-2026-12-21;20:06;;1CRDEP0503ZZ090;A;ConstruBase Materiais;73,0;14,3;32,0;47,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;209,83;0,0;0,0;2027-04-17;8,0
-2026-12-21;20:06;;1EUFVBCMLSCZZZM;A;EquipSeg Industrial;149,0;53,7;37,0;52,0;15,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;Sugerido;35,03;0,0;0,0;2027-02-06;28,0
-2026-12-21;20:06;;0ELVVKSNSPAZZZG;A;ProteMax Comercial;39,0;353,1;52,0;67,0;15,0;🚨 RUPTURA IMINENTE;750,0;13866,87;SARIMAX;;;Sugerido;18,5;0,0;0,0;2026-12-22;761,0
-2026-12-21;20:06;;1CCVZZ9003ZZ500;A;MixConcreto Insumos;35,0;15,3;42,0;57,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;185,51;0,0;0,0;2027-01-17;8,0
-2026-12-21;20:06;;0EVEVCSTLGBRXXG;A;SafetyPro Distribuidora;529,0;203,2;52,0;67,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;9,54;0,0;0,0;2027-01-17;108,0
-2026-12-21;20:06;;0CGRMLREFOPT055;A;ConstruBase Materiais;73,0;247,4;30,0;45,0;15,0;🚨 RUPTURA IMINENTE;298,0;3100,9;ARIMA;;;Sugerido;10,4;0,0;0,0;2026-12-22;306,0
-2026-12-21;20:06;;1EUFVBCMCCCZZZM;A;EquipSeg Industrial;173,0;68,3;31,0;46,0;15,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;Sugerido;36,83;0,0;0,0;2027-02-03;36,0
-2026-12-21;20:06;;0EALATTYFTAM707;A;ProteMax Comercial;66,0;32,9;49,0;64,0;15,0;🟢 OK;0,0;0,0;Holt;;;Sugerido;111,14;0,0;0,0;2027-01-02;17,0
-2026-12-21;20:06;;0EUFVBMLFRCZLZG;A;EquipSeg Industrial;169,0;179,5;38,0;53,0;15,0;🔴 Comprar agora;148,0;4280,91;SARIMAX;;;Sugerido;28,9;0,0;0,0;2026-12-22;154,0
-2026-12-21;20:06;;1EUFVBCMCSCZZZG;A;EquipSeg Industrial;174,0;27,5;32,0;47,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;30,13;0,0;0,0;2027-06-05;14,0
-2026-12-21;20:06;;0EPA3MMUFLVHZ18;A;EquipSeg Industrial;43,0;59,7;39,0;54,0;15,0;🔴 Comprar agora;64,0;5790,25;LightGBM (pooled);;;Sugerido;89,81;0,0;0,0;2026-12-22;66,0
-2026-12-21;20:06;;0ELVVKTTLVPTZZG;A;SafetyPro Distribuidora;1973,0;1837,8;30,0;45,0;15,0;🟢 OK;0,0;0,0;ARIMA;;;Sugerido;2,09;0,0;0,0;2026-12-24;968,0
-2026-12-21;20:06;;0EPA3MMUFLVHC21;A;EquipSeg Industrial;50,0;70,4;44,0;59,0;15,0;🔴 Comprar agora;89,0;5193,87;LightGBM (pooled);;;Sugerido;58,67;0,0;0,0;2026-12-22;91,0
-2026-12-21;20:06;;0ELVDKNISPAZZZM;A;CimentoForte Distribuidora;358,0;206,5;37,0;52,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;19,0;0,0;0,0;2027-01-06;110,0
-2026-12-21;20:06;;0EBTMAVULPPTZ40;A;EquipSeg Industrial;259,0;104,0;30,0;45,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;40,07;0,0;0,0;2027-02-26;41,0
-2026-12-21;20:06;;0EBTMAVULAPTZ42;A;ProteMax Comercial;95,0;43,2;35,0;50,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;45,28;0,0;0,0;;
-2026-12-21;20:06;;0EBTMAVULPPTZ41;A;SafetyPro Distribuidora;145,0;58,7;33,0;48,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;40,07;0,0;0,0;2027-01-21;42,0
-2026-12-21;20:06;;1EUFVBCMCSCZZZM;A;SafetyPro Distribuidora;23,0;16,1;35,0;50,0;15,0;🟢 OK;0,0;0,0;Holt;;;Sugerido;30,13;0,0;0,0;2026-12-29;8,0
-2026-12-21;20:06;;1EUFVBCMCCCZZGG;A;ProteMax Comercial;20,0;83,8;35,0;50,0;15,0;🚨 RUPTURA IMINENTE;120,0;4141,72;ExponentialSmoothing;;;Sugerido;34,63;0,0;0,0;2026-12-22;122,0
-2026-12-21;20:06;;0EUFVBMLFRCZCZG;A;EquipSeg Industrial;93,0;137,7;37,0;52,0;15,0;🔴 Comprar agora;146,0;3917,66;Holt;;;Sugerido;26,9;0,0;0,0;2026-12-22;150,0
-2026-12-21;20:06;;0EUFVBMLFRCZLZM;A;SafetyPro Distribuidora;25,0;139,6;36,0;51,0;15,0;🚨 RUPTURA IMINENTE;212,0;6137,91;Holt;;;Sugerido;28,9;0,0;0,0;2026-12-22;217,0
-2026-12-21;20:06;;0EBTMAVULAPTZ41;A;EquipSeg Industrial;88,0;5,0;36,0;51,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;45,09;0,0;0,0;;
-2026-12-21;20:06;;0EBTMAVULAPTZ40;A;ProteMax Comercial;137,0;14,4;34,0;49,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;45,13;0,0;0,0;;
-2026-12-21;20:06;;1EUFVBCMLCCZZZP;A;ProteMax Comercial;353,0;54,0;35,0;50,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;36,63;0,0;0,0;2027-06-03;28,0
-2026-12-21;20:06;;0EUFSBSILKCZBCA;A;EquipSeg Industrial;272,0;140,3;30,0;45,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;12,8;0,0;0,0;2027-01-19;74,0
-2026-12-21;20:06;;0EBTMANOBKMRZ40;A;SafetyPro Distribuidora;23,0;9,0;33,0;48,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;102,07;0,0;0,0;2027-02-01;5,0
-2026-12-21;20:06;;0CGRMLVICTPT004;A;CimentoForte Distribuidora;802,0;353,3;27,0;42,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;5,31;0,0;0,0;2027-02-01;187,0
+2026-12-21;20:07;;1CMGRF0312PTC68;A;CimentoForte Distribuidora;814,0;4,8;36,0;51,0;15,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;Sugerido;1969,98;0,0;0,0;;
+2026-12-21;20:07;;1CTBEP5575ZZ300;A;CimentoForte Distribuidora;112,0;70,3;35,0;50,0;15,0;🟢 OK;0,0;0,0;ARIMA;;;Sugerido;510,59;0,0;0,0;2027-01-03;36,0
+2026-12-21;20:07;;1CABTKRP03PTCAL;A;MixConcreto Insumos;495,0;610,9;23,0;38,0;15,0;🟢 OK;0,0;0,0;Holt;;;Sugerido;55,57;0,0;0,0;2026-12-23;320,0
+2026-12-21;20:07;;1CTBEP3265CZ300;A;MixConcreto Insumos;1016,0;107,8;29,0;44,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;147,84;0,0;0,0;;
+2026-12-21;20:07;;1CABTKRP04PTVIC;A;CimentoForte Distribuidora;238,0;241,8;28,0;43,0;15,0;🟢 OK;0,0;0,0;ARIMA;;;Sugerido;56,82;0,0;0,0;2026-12-23;125,0
+2026-12-21;20:07;;1EUFVBCBCRCZZZG;A;ProteMax Comercial;568,0;527,3;30,0;45,0;15,0;🟢 OK;0,0;0,0;SARIMAX;;;Sugerido;40,33;0,0;0,0;2026-12-24;276,0
+2026-12-21;20:07;;1EUFVBCBCRCZZZM;A;ProteMax Comercial;595,0;452,2;29,0;44,0;15,0;🟢 OK;0,0;0,0;Holt;;;Sugerido;40,33;0,0;0,0;2027-01-01;234,0
+2026-12-21;20:07;;1EUFVBCBSRCZZZM;A;SafetyPro Distribuidora;172,0;70,5;30,0;45,0;15,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;Sugerido;37,83;0,0;0,0;2027-02-03;37,0
+2026-12-21;20:07;;0ELVDKNISPAZZZG;A;ProteMax Comercial;553,0;374,2;43,0;58,0;15,0;🟢 OK;0,0;0,0;ARIMA;;;Sugerido;19,0;0,0;0,0;2026-12-23;195,0
+2026-12-21;20:07;;1EUFVBCBSRCZZZG;A;EquipSeg Industrial;357,0;106,4;31,0;46,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;37,83;0,0;0,0;2027-03-01;54,0
+2026-12-21;20:07;;0ELVZZVQTAZZP07;A;EquipSeg Industrial;234,0;553,0;30,0;45,0;15,0;🚨 RUPTURA IMINENTE;595,0;5061,37;ARIMA;;;Sugerido;8,5;0,0;0,0;2026-12-22;614,0
+2026-12-21;20:07;;1EUFVBCBCRCZZGG;A;CimentoForte Distribuidora;209,0;349,0;33,0;48,0;15,0;🔴 Comprar agora;349,0;14231,29;SARIMAX;;;Sugerido;40,73;0,0;0,0;2026-12-22;361,0
+2026-12-21;20:07;;0CACEKPRFSZZ005;A;CimentoForte Distribuidora;1544,0;716,6;30,1;45,2;40,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;720,0;1080,0;Manual (unidades);9,13;0,0;0,0;2027-01-25;374,0
+2026-12-21;20:07;;1EUFVBCMLCCZZZG;A;ProteMax Comercial;366,0;207,5;30,0;45,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;36,63;0,0;0,0;2027-01-13;104,0
+2026-12-21;20:07;;1EUFVBCMLCCZZZM;A;SafetyPro Distribuidora;338,0;170,7;29,0;44,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;36,63;0,0;0,0;2027-01-21;89,0
+2026-12-21;20:07;;0CGRMLVICTPT005;A;CimentoForte Distribuidora;402,0;1099,1;25,0;40,0;15,0;🚨 RUPTURA IMINENTE;1063,0;7040,22;Holt;;;Sugerido;6,62;0,0;0,0;2026-12-22;1100,0
+2026-12-21;20:07;;0ELVVKPVCVVD36V;A;SafetyPro Distribuidora;784,0;361,8;28,0;43,0;15,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;Sugerido;12,83;0,0;0,0;2027-01-21;222,0
+2026-12-21;20:07;;1CABTKRP55CZVIC;A;MixConcreto Insumos;115,0;82,0;33,0;48,0;15,0;🟢 OK;0,0;0,0;ExponentialSmoothing;;;Sugerido;85,59;0,0;0,0;2026-12-31;43,0
+2026-12-21;20:07;;1EUFVBCBCRCZZZP;A;EquipSeg Industrial;250,0;149,1;28,0;43,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;40,33;0,0;0,0;2027-01-13;78,0
+2026-12-21;20:07;;0EBTMA7B9PPTE42;A;SafetyPro Distribuidora;42,0;95,1;39,0;54,0;15,0;🚨 RUPTURA IMINENTE;129,0;10262,66;ExponentialSmoothing;;;Sugerido;79,4;0,0;0,0;2026-12-22;132,0
+2026-12-21;20:07;;0EBTMA7B9PPTE41;A;SafetyPro Distribuidora;149,0;53,9;40,0;55,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;79,4;0,0;0,0;2027-01-21;56,0
+2026-12-21;20:07;;1EUFVBCBSRCZZGG;A;ProteMax Comercial;185,0;70,5;31,0;46,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;37,83;0,0;0,0;2027-02-07;36,0
+2026-12-21;20:07;;0EBTMA7B9PPTE40;A;SafetyPro Distribuidora;187,0;164,9;41,0;56,0;15,0;🔴 Comprar agora;121,0;9596,0;ExponentialSmoothing;;;Sugerido;79,4;0,0;0,0;2026-12-22;126,0
+2026-12-21;20:07;;0CGRMLCALIPT003;A;MixConcreto Insumos;2361,0;1085,7;23,0;38,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;4,25;0,0;0,0;2027-02-02;543,0
+2026-12-21;20:07;;0EPRALPFF2AZVZZ;A;SafetyPro Distribuidora;570,0;3066,4;29,0;44,0;15,0;🚨 RUPTURA IMINENTE;3927,0;3141,87;LightGBM (pooled);;;Sugerido;0,8;0,0;0,0;2026-12-22;4030,0
+2026-12-21;20:07;;1EUFVBCMLCCZZGG;A;EquipSeg Industrial;396,0;101,1;31,0;46,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;36,63;0,0;0,0;2027-03-07;60,0
+2026-12-21;20:07;;0ELVVKPVCVVD46V;A;SafetyPro Distribuidora;464,0;240,8;60,0;75,0;15,0;🔴 Comprar agora;138,0;1781,47;LightGBM (pooled);;;Sugerido;12,91;0,0;0,0;2026-12-22;146,0
+2026-12-21;20:07;;0EIMBCCCFOAMEXG;A;EquipSeg Industrial;253,0;151,6;43,0;58,0;15,0;🟢 OK;0,0;0,0;LightGBM (pooled);;;Sugerido;13,62;0,0;0,0;2026-12-29;81,0
+2026-12-21;20:07;;1CABTKFX55CZVIC;A;MixConcreto Insumos;65,0;48,6;36,0;51,0;15,0;🟢 OK;0,0;0,0;ARIMA;;;Sugerido;95,81;0,0;0,0;2026-12-26;26,0
+2026-12-21;20:07;;1EUFVBCBSRCZZZP;A;SafetyPro Distribuidora;89,0;50,6;30,0;45,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;35,83;0,0;0,0;2027-01-13;26,0
+2026-12-21;20:07;;1CCVZZ9005ZZ250;A;ConstruBase Materiais;34,0;17,7;30,0;45,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;196,72;0,0;0,0;2027-01-18;9,0
+2026-12-21;20:07;;1EUFVBCMLSCZZZG;A;ProteMax Comercial;149,0;44,6;33,0;48,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;35,03;0,0;0,0;2027-01-23;47,0
+2026-12-21;20:07;;1EUFVBCMCCCZZZG;A;SafetyPro Distribuidora;26,0;108,4;32,0;47,0;15,0;🚨 RUPTURA IMINENTE;144,0;5294,71;ARIMA;;;Sugerido;36,83;0,0;0,0;2026-12-22;147,0
+2026-12-21;20:07;;1CRDEP0503ZZ090;A;ConstruBase Materiais;73,0;14,3;32,0;47,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;209,83;0,0;0,0;2027-04-17;8,0
+2026-12-21;20:07;;1EUFVBCMLSCZZZM;A;EquipSeg Industrial;149,0;53,7;37,0;52,0;15,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;Sugerido;35,03;0,0;0,0;2027-02-06;28,0
+2026-12-21;20:07;;0ELVVKSNSPAZZZG;A;ProteMax Comercial;39,0;353,1;52,0;67,0;15,0;🚨 RUPTURA IMINENTE;750,0;13866,87;SARIMAX;;;Sugerido;18,5;0,0;0,0;2026-12-22;761,0
+2026-12-21;20:07;;1CCVZZ9003ZZ500;A;MixConcreto Insumos;35,0;15,3;42,0;57,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;185,51;0,0;0,0;2027-01-17;8,0
+2026-12-21;20:07;;0EVEVCSTLGBRXXG;A;SafetyPro Distribuidora;529,0;203,2;52,0;67,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;9,54;0,0;0,0;2027-01-17;108,0
+2026-12-21;20:07;;0CGRMLREFOPT055;A;ConstruBase Materiais;73,0;247,4;30,0;45,0;15,0;🚨 RUPTURA IMINENTE;298,0;3100,9;ARIMA;;;Sugerido;10,4;0,0;0,0;2026-12-22;306,0
+2026-12-21;20:07;;1EUFVBCMCCCZZZM;A;EquipSeg Industrial;173,0;68,3;31,0;46,0;15,0;🟡 Estoque excessivo;0,0;0,0;LightGBM (pooled);;;Sugerido;36,83;0,0;0,0;2027-02-03;36,0
+2026-12-21;20:07;;0EALATTYFTAM707;A;ProteMax Comercial;66,0;32,9;49,0;64,0;15,0;🟢 OK;0,0;0,0;Holt;;;Sugerido;111,14;0,0;0,0;2027-01-02;17,0
+2026-12-21;20:07;;0EUFVBMLFRCZLZG;A;EquipSeg Industrial;169,0;179,5;38,0;53,0;15,0;🔴 Comprar agora;148,0;4280,91;SARIMAX;;;Sugerido;28,9;0,0;0,0;2026-12-22;154,0
+2026-12-21;20:07;;1EUFVBCMCSCZZZG;A;EquipSeg Industrial;174,0;27,5;32,0;47,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;30,13;0,0;0,0;2027-06-05;14,0
+2026-12-21;20:07;;0EPA3MMUFLVHZ18;A;EquipSeg Industrial;43,0;59,7;39,0;54,0;15,0;🔴 Comprar agora;64,0;5790,25;LightGBM (pooled);;;Sugerido;89,81;0,0;0,0;2026-12-22;66,0
+2026-12-21;20:07;;0ELVVKTTLVPTZZG;A;SafetyPro Distribuidora;1973,0;1837,8;30,0;45,0;15,0;🟢 OK;0,0;0,0;ARIMA;;;Sugerido;2,09;0,0;0,0;2026-12-24;968,0
+2026-12-21;20:07;;0EPA3MMUFLVHC21;A;EquipSeg Industrial;50,0;70,4;44,0;59,0;15,0;🔴 Comprar agora;89,0;5193,87;LightGBM (pooled);;;Sugerido;58,67;0,0;0,0;2026-12-22;91,0
+2026-12-21;20:07;;0ELVDKNISPAZZZM;A;CimentoForte Distribuidora;358,0;206,5;37,0;52,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;19,0;0,0;0,0;2027-01-06;110,0
+2026-12-21;20:07;;0EBTMAVULPPTZ40;A;EquipSeg Industrial;259,0;104,0;30,0;45,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;40,07;0,0;0,0;2027-02-26;41,0
+2026-12-21;20:07;;0EBTMAVULAPTZ42;A;ProteMax Comercial;95,0;43,2;35,0;50,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;45,28;0,0;0,0;;
+2026-12-21;20:07;;0EBTMAVULPPTZ41;A;SafetyPro Distribuidora;145,0;58,7;33,0;48,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;40,07;0,0;0,0;2027-01-21;42,0
+2026-12-21;20:07;;1EUFVBCMCSCZZZM;A;SafetyPro Distribuidora;23,0;16,1;35,0;50,0;15,0;🟢 OK;0,0;0,0;Holt;;;Sugerido;30,13;0,0;0,0;2026-12-29;8,0
+2026-12-21;20:07;;1EUFVBCMCCCZZGG;A;ProteMax Comercial;20,0;83,8;35,0;50,0;15,0;🚨 RUPTURA IMINENTE;120,0;4141,72;ExponentialSmoothing;;;Sugerido;34,63;0,0;0,0;2026-12-22;122,0
+2026-12-21;20:07;;0EUFVBMLFRCZCZG;A;EquipSeg Industrial;93,0;137,7;37,0;52,0;15,0;🔴 Comprar agora;146,0;3917,66;Holt;;;Sugerido;26,9;0,0;0,0;2026-12-22;150,0
+2026-12-21;20:07;;0EUFVBMLFRCZLZM;A;SafetyPro Distribuidora;25,0;139,6;36,0;51,0;15,0;🚨 RUPTURA IMINENTE;212,0;6137,91;Holt;;;Sugerido;28,9;0,0;0,0;2026-12-22;217,0
+2026-12-21;20:07;;0EBTMAVULAPTZ41;A;EquipSeg Industrial;88,0;5,0;36,0;51,0;15,0;🟡 Estoque excessivo;0,0;0,0;Holt;;;Sugerido;45,09;0,0;0,0;;
+2026-12-21;20:07;;0EBTMAVULAPTZ40;A;ProteMax Comercial;137,0;14,4;34,0;49,0;15,0;🟡 Estoque excessivo;0,0;0,0;ExponentialSmoothing;;;Sugerido;45,13;0,0;0,0;;
+2026-12-21;20:07;;1EUFVBCMLCCZZZP;A;ProteMax Comercial;353,0;54,0;35,0;50,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;36,63;0,0;0,0;2027-06-03;28,0
+2026-12-21;20:07;;0EUFSBSILKCZBCA;A;EquipSeg Industrial;272,0;140,3;30,0;45,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;12,8;0,0;0,0;2027-01-19;74,0
+2026-12-21;20:07;;0EBTMANOBKMRZ40;A;SafetyPro Distribuidora;23,0;9,0;33,0;48,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;102,07;0,0;0,0;2027-02-01;5,0
+2026-12-21;20:07;;0CGRMLVICTPT004;A;CimentoForte Distribuidora;802,0;353,3;27,0;42,0;15,0;🟡 Estoque excessivo;0,0;0,0;ARIMA;;;Sugerido;5,31;0,0;0,0;2027-02-01;187,0
